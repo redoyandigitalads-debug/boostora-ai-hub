@@ -3,181 +3,204 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boostora AI Hub | Admin</title>
+<title>Boostora AI Hub Admin</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07130e;color:#eafff2;font-family:Arial,sans-serif}
-button,input{font:inherit}
-.wrap{max-width:430px;margin:65px auto;padding:22px}
-.login,.panel{background:#0d2016;border:1px solid #205239;border-radius:18px;padding:25px}
-.logo{color:#4af19a;font-size:23px;font-weight:bold;margin-bottom:25px}
-h2{margin-top:0}
-p{color:#9bb5a4;font-size:14px;line-height:1.6}
-input{width:100%;padding:14px;margin:8px 0 15px;border-radius:9px;border:1px solid #315c43;background:#07160e;color:white}
-button{cursor:pointer;border:0;border-radius:9px;padding:13px;background:#24ce7b;color:#06180e;font-weight:bold}
-.primary{width:100%}
-#error{color:#ff9292}
-#dashboard{display:none}
-.layout{display:flex;min-height:100vh}
-aside{width:210px;background:#0b1c13;padding:22px;border-right:1px solid #20412d}
-aside .logo{font-size:19px}
-nav button{display:block;width:100%;margin:7px 0;text-align:left;background:transparent;color:#b5d0bf}
-nav button:hover{background:#16452d;color:#55f3a0}
-main{padding:25px;flex:1;min-width:0}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-header h2{font-size:23px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:22px 0}
-.card{background:#10291c;border:1px solid #24553a;border-radius:13px;padding:18px}
-.card small{color:#9bb5a4}
-.card h2{color:#4af19a}
-.content{background:#0d2016;border:1px solid #205239;border-radius:15px;padding:20px;margin-top:15px}
-.content p{line-height:1.8}
-#message{color:#ffaaaa}
-@media(max-width:650px){
-.layout{display:block}
-aside{width:auto;padding:14px}
-nav{display:flex;flex-wrap:wrap}
-nav button{width:auto;padding:10px}
-main{padding:15px}
+body{
+ margin:0;
+ background:#07130e;
+ color:#eafff2;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
 }
+.login{
+ width:100%;
+ max-width:400px;
+ background:#0d2016;
+ border:1px solid #205239;
+ border-radius:18px;
+ padding:25px;
+}
+.logo{
+ color:#4af19a;
+ font-size:25px;
+ font-weight:bold;
+ margin-bottom:25px;
+}
+h2{margin-top:0}
+p{color:#9bb5a4;line-height:1.6}
+label{display:block;margin-top:15px}
+input{
+ width:100%;
+ padding:14px;
+ margin-top:8px;
+ border-radius:9px;
+ border:1px solid #315c43;
+ background:#07160e;
+ color:white;
+ font-size:16px;
+}
+button{
+ width:100%;
+ padding:14px;
+ margin-top:20px;
+ border:0;
+ border-radius:9px;
+ background:#24ce7b;
+ color:#06180e;
+ font-weight:bold;
+ font-size:16px;
+ cursor:pointer;
+}
+#error{color:#ff9292;font-size:14px}
+#dashboard{display:none}
 </style>
 </head>
 <body>
 
-<div id="loginPage" class="wrap">
- <div class="login">
-  <div class="logo">Boostora AI Hub</div>
-  <h2>Admin Login</h2>
-  <p>Sign in to your administration account.</p>
-  <form id="loginForm">
-   <label>Email Address</label>
-   <input id="email" type="email" placeholder="Admin email" required>
-   <label>Password</label>
-   <input id="password" type="password" placeholder="Password" required>
-   <button class="primary" type="submit">Login to Dashboard</button>
-  </form>
-  <p id="error"></p>
- </div>
+<div class="login" id="loginPage">
+ <div class="logo">Boostora AI Hub</div>
+ <h2>Admin Login</h2>
+ <p>Sign in to your administration account.</p>
+
+ <form id="loginForm">
+  <label>Email Address</label>
+  <input id="email" type="email"
+   placeholder="Admin email" required>
+
+  <label>Password</label>
+  <input id="password" type="password"
+   placeholder="Password" required>
+
+  <button type="submit" id="loginButton">
+   Login to Dashboard
+  </button>
+ </form>
+
+ <p id="error"></p>
 </div>
 
-<div id="dashboard" class="layout">
- <aside>
-  <div class="logo">Boostora AI Hub</div>
-  <nav>
-   <button onclick="showPage('Dashboard')">Dashboard</button>
-   <button onclick="showPage('Products')">Products</button>
-   <button onclick="showPage('Orders')">Orders</button>
-   <button onclick="showPage('Payments')">Payments</button>
-   <button onclick="showPage('Customers')">Customers</button>
-  </nav>
- </aside>
- <main>
-  <header>
-   <h2 id="pageTitle">Dashboard</h2>
-   <button id="logout">Logout</button>
-  </header>
-  <div id="pageContent">
-   <div class="cards">
-    <div class="card"><small>Total Products</small><h2>—</h2></div>
-    <div class="card"><small>Total Orders</small><h2>—</h2></div>
-    <div class="card"><small>Pending Orders</small><h2>—</h2></div>
-    <div class="card"><small>Total Revenue</small><h2>৳ —</h2></div>
-   </div>
-   <div class="content">
-    <h3>Welcome to Boostora AI Hub</h3>
-    <p>Admin dashboard is connected to the login interface. Database management will be enabled after security policies are configured.</p>
-   </div>
-  </div>
- </main>
+<div class="login" id="dashboard">
+ <div class="logo">Boostora AI Hub</div>
+ <h2>Admin Dashboard</h2>
+ <p>Welcome to your Admin Panel.</p>
+ <p id="adminEmail"></p>
+ <button id="logout">Logout</button>
 </div>
 
 <script type="module">
 import { createClient } from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-// নিজের Supabase Project URL বসাবে
-const SUPABASE_URL = "https://ytqymmayhzgdzqvbmfxy.supabase.co";
+// Supabase Project URL
+const SUPABASE_URL =
+"https://ytqymmayhzgdzqvbmfxy.supabase.co";
 
-// নিজের Publishable Key বসাবে
-const SUPABASE_KEY = "sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
+// Supabase Publishable Key
+const SUPABASE_KEY =
+"sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
 
-// Supabase-এ তৈরি করা Admin-এর Email বসাবে
+// Admin Email
 const ADMIN_EMAIL = "redoyanmd991@gmail.com";
 
-const client = createClient(SUPABASE_URL, SUPABASE_KEY);
+const client = createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
 
-const loginPage = document.getElementById('loginPage');
-const dashboard = document.getElementById('dashboard');
-const errorBox = document.getElementById('error');
+const loginPage = document.getElementById("loginPage");
+const dashboard = document.getElementById("dashboard");
+const errorBox = document.getElementById("error");
+const loginButton = document.getElementById("loginButton");
 
-function showDashboard(){
- loginPage.style.display='none';
- dashboard.style.display='flex';
+function showDashboard(email){
+ loginPage.style.display = "none";
+ dashboard.style.display = "block";
+ document.getElementById("adminEmail").textContent =
+ "Logged in as: " + email;
 }
 
 function showLogin(){
- dashboard.style.display='none';
- loginPage.style.display='block';
+ dashboard.style.display = "none";
+ loginPage.style.display = "block";
 }
 
-async function checkUser(){
- const {data,error} = await client.auth.getSession();
- if(error || !data.session){
+async function checkSession(){
+ try{
+  const {data,error} = await client.auth.getSession();
+
+  if(error) throw error;
+
+  if(data.session){
+   const email = data.session.user.email || "";
+
+   if(email.toLowerCase() === ADMIN_EMAIL.toLowerCase()){
+    showDashboard(email);
+   }else{
+    await client.auth.signOut();
+    showLogin();
+   }
+  }else{
+   showLogin();
+  }
+ }catch(error){
   showLogin();
-  return;
+  errorBox.textContent = error.message;
  }
- const user = data.session.user;
- if(user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
-  await client.auth.signOut();
-  showLogin();
-  errorBox.textContent='This account is not authorized.';
-  return;
- }
- showDashboard();
 }
 
-document.getElementById('loginForm').addEventListener('submit',async(e)=>{
+document.getElementById("loginForm")
+.addEventListener("submit",async function(e){
+
  e.preventDefault();
- errorBox.textContent='Checking login...';
 
- if(SUPABASE_URL.includes('PASTE_') ||
-    SUPABASE_KEY.includes('PASTE_') ||
-    ADMIN_EMAIL.includes('YOUR_')){
-  errorBox.textContent='Please configure your Supabase details first.';
-  return;
+ errorBox.textContent = "";
+ loginButton.disabled = true;
+ loginButton.textContent = "Please wait...";
+
+ const email =
+ document.getElementById("email").value.trim();
+
+ const password =
+ document.getElementById("password").value;
+
+ try{
+  const {data,error} =
+  await client.auth.signInWithPassword({
+   email:email,
+   password:password
+  });
+
+  if(error) throw error;
+
+  if(!data.user ||
+  data.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+   await client.auth.signOut();
+   throw new Error("This account is not authorized.");
+  }
+
+  showDashboard(data.user.email);
+
+ }catch(error){
+  errorBox.textContent = error.message;
+ }finally{
+  loginButton.disabled = false;
+  loginButton.textContent = "Login to Dashboard";
  }
-
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
-
- const {data,error}=await client.auth.signInWithPassword({email,password});
-
- if(error){
-  errorBox.textContent=error.message;
-  return;
- }
-
- if(data.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
-  await client.auth.signOut();
-  errorBox.textContent='This account is not authorized.';
-  return;
- }
-
- showDashboard();
 });
 
-document.getElementById('logout').addEventListener('click',async()=>{
+document.getElementById("logout")
+.addEventListener("click",async()=>{
  await client.auth.signOut();
  showLogin();
 });
 
-window.showPage=function(name){
- document.getElementById('pageTitle').textContent=name;
- document.getElementById('pageContent').innerHTML=
- '<div class="content"><h3>'+name+'</h3><p>Database connection and secure access policies are not configured yet.</p></div>';
-};
-
-checkUser();
+checkSession();
 </script>
+
 </body>
 </html>
