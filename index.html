@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080713">
+<title>Boostora AI Hub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#080713;--card:#141225;--purple:#8b35ff;--blue:#4169ff;--muted:#aaa5c2}
+body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif;padding-bottom:90px}
+button{font:inherit;cursor:pointer}
+header{padding:20px 17px 15px;background:linear-gradient(120deg,#17102e,#0d1530);border-bottom:1px solid #30204d}
+.brand{display:flex;align-items:center;gap:11px}
+.crown{font-size:35px;filter:drop-shadow(0 0 10px #a33cff)}
+.brand h1{font-size:19px;margin:0;letter-spacing:.5px}
+.brand h1 span{color:#a66bff}
+.brand small{display:block;color:#aaa5c2;margin-top:4px;font-size:11px}
+.container{max-width:600px;margin:auto;padding:17px}
+.hero{position:relative;overflow:hidden;padding:23px 19px;border-radius:20px;background:linear-gradient(115deg,#301078,#111c51 70%,#10132b);border:1px solid #7043b5;box-shadow:0 0 25px #6025a533}
+.hero:after{content:"🤖";position:absolute;right:15px;bottom:13px;font-size:78px;opacity:.9;filter:drop-shadow(0 0 15px #469cff)}
+.hero h2{font-size:23px;line-height:1.3;margin:0 0 9px;max-width:70%}
+.hero p{font-size:12px;color:#d0c8ef;max-width:65%;line-height:1.6}
+.primary{border:0;color:white;background:linear-gradient(100deg,#8b35ff,#405fff);border-radius:12px;padding:12px 17px;font-weight:bold;box-shadow:0 5px 18px #743cff55}
+.section{display:flex;justify-content:space-between;align-items:center;margin:24px 0 13px}
+.section h3{margin:0;font-size:17px}
+.link{background:none;border:0;color:#bb7cff;font-size:12px}
+.search{width:100%;margin-top:17px;padding:14px 15px;border:1px solid #34304e;background:#17152b;color:white;border-radius:13px;outline:none}
+.search:focus{border-color:#975aff}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.category{padding:13px 4px;text-align:center;background:linear-gradient(145deg,#19142f,#101326);border:1px solid #35305c;border-radius:14px;color:#eee;font-size:11px}
+.category b{display:block;font-size:25px;margin-bottom:7px}
+.category:active,.category.selected{border-color:#a45aff;box-shadow:0 0 14px #8b35ff55}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.product{background:linear-gradient(145deg,#19172e,#101222);border:1px solid #302c4e;border-radius:16px;padding:13px;min-width:0}
+.product-icon{width:49px;height:49px;border-radius:13px;display:grid;place-items:center;font-size:26px;background:linear-gradient(140deg,#174e57,#13203d);margin-bottom:12px}
+.product h4{font-size:14px;margin:0 0 6px}
+.product p{font-size:11px;color:var(--muted);line-height:1.4;min-height:29px;margin:0}
+.product .price{color:#bd8aff;font-size:12px;font-weight:bold;margin:12px 0}
+.product button{width:100%;padding:10px 4px;border:0;border-radius:9px;color:white;background:linear-gradient(100deg,#772bdf,#405fff);font-size:12px;font-weight:bold}
+.page{display:none}
+.page.active{display:block}
+.balance{padding:20px;border:1px solid #7044bc;border-radius:17px;background:linear-gradient(120deg,#42118a,#192c68)}
+.balance small{color:#d5c4ff}
+.balance h2{font-size:29px;margin:10px 0}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.action{background:#19162d;border:1px solid #393052;border-radius:13px;color:white;padding:15px 5px;font-size:12px}
+.action b{display:block;font-size:22px;margin-bottom:7px}
+.rowitem{padding:14px;background:#171528;border:1px solid #302b49;border-radius:13px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rowitem small{display:block;color:var(--muted);margin-top:5px;font-size:11px}
+.empty{text-align:center;padding:38px 15px;color:var(--muted);background:#141225;border-radius:15px}
+.empty b{display:block;font-size:38px;margin-bottom:12px}
+.profile{text-align:center;padding:25px;background:#151328;border:1px solid #302b49;border-radius:17px}
+.avatar{font-size:48px}
+.profile h3{margin-bottom:5px}
+.profile p{font-size:12px;color:var(--muted)}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#100e20;border-top:1px solid #34274f;display:flex;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom))}
+.nav{background:none;border:0;color:#aaa4c3;font-size:10px;min-width:0;flex:1}
+.nav span{display:block;font-size:21px;margin-bottom:4px}
+.nav.active{color:#bc79ff}
+.nav.cartnav span{display:inline-grid;place-items:center;width:43px;height:43px;border-radius:50%;background:linear-gradient(120deg,#a02cff,#475bff);font-size:23px;margin-top:-20px;box-shadow:0 0 17px #8b35ff66}
+.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:flex-end}
+.modal-bg.show{display:flex}
+.modal{width:100%;max-width:600px;margin:auto;background:#17142a;border:1px solid #573b83;border-radius:22px 22px 0 0;padding:23px;max-height:85vh;overflow:auto}
+.modal h2{margin:7px 0}
+.modal p{color:var(--muted);font-size:13px;line-height:1.6}
+.modal .close{float:right;background:#29233d;border:0;color:white;border-radius:8px;padding:8px 12px}
+.notice{font-size:11px;color:#aaa4c3;line-height:1.6;margin:20px 2px}
+footer{text-align:center;color:#77718e;font-size:10px;padding:20px}
+input,textarea{font:inherit}
+.field{width:100%;padding:13px;background:#0e0c1b;border:1px solid #39304f;color:white;border-radius:10px;margin:7px 0 13px}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <div class="crown">👑</div>
+  <div><h1>Boostora <span>AI Hub</span></h1><small>YOUR ULTIMATE DIGITAL STORE</small></div>
+ </div>
+</header>
+
+<main class="container">
+
+<section class="page active" id="home">
+ <div class="hero">
+  <h2>Smarter Tools.<br>Greater Possibilities.</h2>
+  <p>AI Tools • VPN • Digital Services</p>
+  <button class="primary" onclick="go('shop')">Explore Now →</button>
+ </div>
+ <input class="search" placeholder="⌕  Search products..." oninput="searchProducts(this.value)">
+ <div class="section"><h3>Categories</h3><button class="link" onclick="go('shop')">View All →</button></div>
+ <div class="categories">
+  <button class="category" onclick="filterCat('AI Tools')"><b>⚡</b>AI Tools</button>
+  <button class="category" onclick="filterCat('VPN')"><b>🛡️</b>VPN</button>
+  <button class="category" onclick="filterCat('Digital Services')"><b>💎</b>Digital</button>
+  <button class="category" onclick="go('support')"><b>🎧</b>Support</button>
+ </div>
+ <div class="section"><h3>Popular Products</h3><button class="link" onclick="go('shop')">View All →</button></div>
+ <div class="grid" id="homeProducts"></div>
+ <div class="notice">✨ Browse our digital services. Product prices and availability will be confirmed before ordering.</div>
+</section>
+
+<section class="page" id="shop">
+ <div class="section"><h3>All Products</h3></div>
+ <input class="search" placeholder="⌕ Search products..." oninput="searchProducts(this.value)">
+ <div class="categories" style="margin:15px 0">
+  <button class="category selected" onclick="filterCat('All',this)">All</button>
+  <button class="category" onclick="filterCat('AI Tools',this)">AI</button>
+  <button class="category" onclick="filterCat('VPN',this)">VPN</button>
+  <button class="category" onclick="filterCat('Digital Services',this)">Digital</button>
+ </div>
+ <div class="grid" id="shopProducts"></div>
+</section>
+
+<section class="page" id="cart">
+ <div class="section"><h3>🛒 My Cart</h3></div>
+ <div id="cartContent"></div>
+</section>
+
+<section class="page" id="wallet">
+ <div class="section"><h3>My Wallet</h3></div>
+ <div class="balance"><small>Available Balance</small><h2>৳ 0.00</h2><small>Wallet connection pending</small></div>
+ <div class="actions">
+  <button class="action" onclick="message('Deposit will be enabled after secure payment setup.')"><b>➕</b>Add Money</button>
+  <button class="action" onclick="message('Transaction history will appear after backend setup.')"><b>↻</b>History</button>
+  <button class="action" onclick="go('orders')"><b>📦</b>Orders</button>
+ </div>
+ <p class="notice">Wallet is a visual preview. No real balance or payment is processed yet.</p>
+</section>
+
+<section class="page" id="orders">
+ <div class="section"><h3>📦 My Orders</h3></div>
+ <div class="empty"><b>🧾</b>No orders yet.<br>Start exploring our shop!</div>
+ <button class="primary" style="width:100%;margin-top:15px" onclick="go('shop')">Explore Shop</button>
+</section>
+
+<section class="page" id="profile">
+ <div class="profile">
+  <div class="avatar">👤</div>
+  <h3>My Profile</h3>
+  <p id="userName">Welcome to Boostora AI Hub</p>
+ </div>
+ <div class="rowitem" onclick="go('orders')">📦 My Orders <span>›</span></div>
+ <div class="rowitem" onclick="go('wallet')">💳 My Wallet <span>›</span></div>
+ <div class="rowitem" onclick="go('support')">🎧 Customer Support <span>›</span></div>
+</section>
+
+<section class="page" id="support">
+ <div class="section"><h3>🎧 Customer Support</h3></div>
+ <div class="profile">
+  <div class="avatar">💬</div>
+  <h3>Need Help?</h3>
+  <p>Contact our support team for product information and assistance.</p>
+  <button class="primary" onclick="message('Support contact will be added after setup.')">Contact Support</button>
+ </div>
+</section>
+
+<footer>BOOSTORA AI HUB · DIGITAL STORE</footer>
+</main>
+
+<nav class="bottom">
+ <button class="nav active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button>
+ <button class="nav" data-page="shop" onclick="go('shop')"><span>▣</span>Shop</button>
+ <button class="nav cartnav" data-page="cart" onclick="go('cart')"><span>🛒</span>Cart</button>
+ <button class="nav" data-page="wallet" onclick="go('wallet')"><span>▤</span>Wallet</button>
+ <button class="nav" data-page="profile" onclick="go('profile')"><span>♙</span>Profile</button>
+</nav>
+
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="modal" id="modalContent"></div>
+</div>
+<div id="toast" style="display:none;position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#30234d;border:1px solid #7044bc;padding:12px 17px;border-radius:12px;z-index:30;font-size:12px;max-width:90%;text-align:center"></div>
+
+<script>
+const products=[
+ {id:1,name:"AI Writing Tools",cat:"AI Tools",icon:"✍️",desc:"Smart writing and productivity tools"},
+ {id:2,name:"AI Design Tools",cat:"AI Tools",icon:"🎨",desc:"Creative design solutions"},
+ {id:3,name:"AI Assistant",cat:"AI Tools",icon:"🤖",desc:"AI-powered assistance"},
+ {id:4,name:"VPN Subscription",cat:"VPN",icon:"🛡️",desc:"Authorized VPN services"},
+ {id:5,name:"Digital Software",cat:"Digital Services",icon:"💻",desc:"Useful software and services"},
+ {id:6,name:"Business Tools",cat:"Digital Services",icon:"💎",desc:"Tools for digital businesses"}
+];
+let cart=[];
+let category="All";
+let searchText="";
+
+function card(p){
+ return `<div class="product">
+ <div class="product-icon">${p.icon}</div>
+ <h4>${p.name}</h4><p>${p.desc}</p>
+ <div class="price">Price on request</div>
+ <button onclick="details(${p.id})">View Details →</button>
+ </div>`;
+}
+function render(){
+ let list=products.filter(p=>(category==="All"||p.cat===category)&&
+ (p.name.toLowerCase().includes(searchText)||p.desc.toLowerCase().includes(searchText)));
+ document.getElementById("homeProducts").innerHTML=products.slice(0,4).map(card).join("");
+ document.getElementById("shopProducts").innerHTML=list.map(card).join("")||'<div class="empty">No products found.</div>';
+}
+function go(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===id));
+ if(id==="cart")renderCart();
+ window.scrollTo(0,0);
+}
+function filterCat(cat,el){
+ category=cat;searchText="";
+ if(el){document.querySelectorAll(".category").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");}
+ go("shop");render();
+}
+function searchProducts(v){searchText=v.toLowerCase();category="All";render();if(!document.getElementById("shop").classList.contains("active"))go("shop");}
+function details(id){
+ let p=products.find(x=>x.id===id);
+ document.getElementById("modalContent").innerHTML=`
+ <button class="close" onclick="closeModal()">✕</button>
+ <div style="font-size:48px;margin:15px 0">${p.icon}</div>
+ <h2>${p.name}</h2><p>${p.desc}</p>
+ <p>Category: ${p.cat}</p>
+ <h3 style="color:#bb8aff">Price on request</h3>
+ <p>Availability and authorized supply will be confirmed before an order is accepted.</p>
+ <button class="primary" style="width:100%" onclick="addCart(${p.id})">🛒 Add to Cart</button>`;
+ document.getElementById("modal").classList.add("show");
+}
+function addCart(id){
+ if(!cart.includes(id))cart.push(id);
+ closeModal();message("Product added to your cart!");renderCart();
+}
+function closeModal(){document.getElementById("modal").classList.remove("show");}
+function renderCart(){
+ let el=document.getElementById("cartContent");
+ if(!cart.length){el.innerHTML='<div class="empty"><b>🛒</b>Your cart is empty.</div>';return;}
+ el.innerHTML=cart.map(id=>{
+ let p=products.find(x=>x.id===id);
+ return `<div class="rowitem"><div>${p.icon} <b>${p.name}</b><small>Price on request</small></div><button class="link" onclick="removeCart(${id})">Remove</button></div>`;
+ }).join("")+`<button class="primary" style="width:100%;margin-top:12px" onclick="message('Order submission will be enabled after secure backend setup.')">Continue to Order</button>`;
+}
+function removeCart(id){cart=cart.filter(x=>x!==id);renderCart();}
+let toastTimer;
+function message(t){
+ let el=document.getElementById("toast");
+ el.textContent=t;el.style.display="block";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>el.style.display="none",2800);
+}
+if(window.Telegram&&window.Telegram.WebApp){
+ Telegram.WebApp.ready();
+ Telegram.WebApp.expand();
+ let user=Telegram.WebApp.initDataUnsafe?.user;
+ if(user)document.getElementById("userName").textContent="Hello, "+(user.first_name||"Customer");
+}
+render();
+</script>
+</body>
+    </html>
