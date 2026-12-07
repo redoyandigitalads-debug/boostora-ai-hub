@@ -9,10 +9,10 @@
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-/* SUPABASE CONFIG */
 const SUPABASE_URL = "https://ytqymmayhzgdzqvbmfxy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
 const ADMIN_EMAIL = "redoyanmd991@gmail.com";
+const BUCKET = "product-images";
 
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
@@ -20,8 +20,8 @@ const $ = id => document.getElementById(id);
 let editingId = null;
 let currentImageUrl = "";
 
-function notify(text, error = false) {
-  $("message").textContent = text;
+function notify(message, error = false) {
+  $("message").textContent = message;
   $("message").className = error ? "message error" : "message success";
 }
 
@@ -32,38 +32,59 @@ function setBusy(busy) {
     : editingId ? "Save Changes" : "＋ Add Product";
 }
 
+function showError(error, prefix = "Error") {
+  console.error(prefix, error);
+  const details = [
+    error?.message,
+    error?.error,
+    error?.statusCode ? "Status: " + error.statusCode : "",
+    error?.hint
+  ].filter(Boolean).join(" | ");
+
+  notify(prefix + ": " + (details || "Unknown error. Check internet and Supabase."), true);
+}
+
 /* LOGIN */
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   notify("Signing in...");
 
-  const { error } = await db.auth.signInWithPassword({
-    email: $("email").value.trim(),
-    password: $("password").value
-  });
+  try {
+    const { error } = await db.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
 
-  if (error) return notify(error.message, true);
-  await checkLogin();
+    if (error) throw error;
+    await checkLogin();
+  } catch (error) {
+    showError(error, "Login failed");
+  }
 });
 
 async function checkLogin() {
-  const { data, error } = await db.auth.getSession();
-  if (error) return notify(error.message, true);
+  try {
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
 
-  const user = data.session?.user;
-  if (!user) return;
+    const user = data.session?.user;
+    if (!user) return;
 
-  if (user.email !== ADMIN_EMAIL) {
-    await db.auth.signOut();
-    return notify("Unauthorized account.", true);
+    if (user.email !== ADMIN_EMAIL) {
+      await db.auth.signOut();
+      notify("Unauthorized account.", true);
+      return;
+    }
+
+    $("login").hidden = true;
+    $("dashboard").hidden = false;
+    $("logout").hidden = false;
+
+    await loadProducts();
+    await loadOrders();
+  } catch (error) {
+    showError(error, "Session error");
   }
-
-  $("login").hidden = true;
-  $("dashboard").hidden = false;
-  $("logout").hidden = false;
-
-  await loadProducts();
-  await loadOrders();
 }
 
 $("logout").onclick = async () => {
@@ -77,7 +98,7 @@ $("imageFile").addEventListener("change", () => {
   if (!file) return;
 
   if (!file.type.startsWith("image/")) {
-    notify("Please choose an image file.", true);
+    notify("Please choose a valid image.", true);
     $("imageFile").value = "";
     return;
   }
@@ -90,8 +111,69 @@ $("imageFile").addEventListener("change", () => {
 
   $("preview").src = URL.createObjectURL(file);
   $("previewBox").hidden = false;
-  $("imageHint").textContent = "New image selected";
+  $("imageHint").textContent = "Image selected: " + file.name;
+  notify("Image ready to upload.");
 });
+
+/* IMAGE UPLOAD */
+async function uploadImage(file) {
+  const { data: sessionData, error: sessionError } =
+    await db.auth.getSession();
+
+  if (sessionError) throw sessionError;
+
+  const user = sessionData.session?.user;
+
+  if (!user) {
+    throw new Error("Please login again before uploading.");
+  }
+
+  if (user.email !== ADMIN_EMAIL) {
+    throw new Error("This account is not authorized.");
+  }
+
+  const extension = file.name.includes(".")
+    ? file.name.split(".").pop().toLowerCase()
+    : "";
+
+  const allowed = ["jpg", "jpeg", "png", "webp", "gif"];
+  const safeExtension = allowed.includes(extension)
+    ? extension
+    : "jpg";
+
+  const path = Date.now() + "-" +
+    crypto.randomUUID() + "." + safeExtension;
+
+  const options = {
+    cacheControl: "3600",
+    upsert: false
+  };
+
+  if (file.type) options.contentType = file.type;
+
+  const { data, error } = await db.storage
+    .from(BUCKET)
+    .upload(path, file, options);
+
+  if (error) {
+    console.error("BOOSTORA IMAGE UPLOAD ERROR:", error);
+    throw new Error(
+      "Image Upload Failed: " +
+      (error.message || JSON.stringify(error)) +
+      (error.statusCode ? " | Status: " + error.statusCode : "")
+    );
+  }
+
+  const { data: publicData } = db.storage
+    .from(BUCKET)
+    .getPublicUrl(data.path);
+
+  if (!publicData?.publicUrl) {
+    throw new Error("Image uploaded but public URL could not be created.");
+  }
+
+  return publicData.publicUrl;
+}
 
 /* PRODUCT FORM */
 $("productForm").addEventListener("submit", async e => {
@@ -101,39 +183,20 @@ $("productForm").addEventListener("submit", async e => {
   const price = Number($("pprice").value);
 
   if (!name || !Number.isFinite(price) || price < 0) {
-    return notify("Enter a valid product name and price.", true);
+    notify("Enter a valid product name and price.", true);
+    return;
   }
 
   setBusy(true);
-  notify("Saving product...");
+  notify("Checking and saving product...");
 
   try {
     let imageUrl = currentImageUrl;
     const file = $("imageFile").files[0];
 
     if (file) {
-      const extension = file.name.split(".").pop().toLowerCase();
-      const safeExtension = ["jpg", "jpeg", "png", "webp", "gif"].includes(extension)
-        ? extension : "jpg";
-
-      const path = Date.now() + "-" +
-        Math.random().toString(36).slice(2) + "." + safeExtension;
-
-      const { error: uploadError } = await db.storage
-        .from("product-images")
-        .upload(path, file, {
-          cacheControl: "3600",
-          upsert: false,
-          contentType: file.type
-        });
-
-      if (uploadError) throw uploadError;
-
-      const { data } = db.storage
-        .from("product-images")
-        .getPublicUrl(path);
-
-      imageUrl = data.publicUrl;
+      notify("Uploading product image...");
+      imageUrl = await uploadImage(file);
     }
 
     const product = {
@@ -142,8 +205,10 @@ $("productForm").addEventListener("submit", async e => {
       price,
       category: $("pcategory").value.trim(),
       is_active: $("pactive").checked,
-      image_url: imageUrl
+      image_url: imageUrl || null
     };
+
+    notify("Saving product information...");
 
     const result = editingId
       ? await db.from("products").update(product).eq("id", editingId)
@@ -151,12 +216,15 @@ $("productForm").addEventListener("submit", async e => {
 
     if (result.error) throw result.error;
 
-    notify(editingId ? "Product updated successfully!" : "Product added successfully!");
+    notify(editingId
+      ? "Product updated successfully!"
+      : "Product added successfully!");
+
     resetForm();
     await loadProducts();
 
   } catch (error) {
-    notify(error.message || "Something went wrong.", true);
+    showError(error, "Product save failed");
   } finally {
     setBusy(false);
   }
@@ -180,180 +248,192 @@ $("cancelEdit").onclick = resetForm;
 async function loadProducts() {
   $("products").innerHTML = '<div class="loading">Loading products...</div>';
 
-  const { data, error } = await db.from("products")
-    .select("*").order("id", { ascending: false });
+  try {
+    const { data, error } = await db.from("products")
+      .select("*").order("id", { ascending: false });
 
-  if (error) {
-    $("products").textContent = error.message;
-    return notify(error.message, true);
-  }
+    if (error) throw error;
 
-  $("productCount").textContent = (data || []).length;
-  $("activeCount").textContent = (data || []).filter(p => p.is_active).length;
+    $("productCount").textContent = (data || []).length;
+    $("activeCount").textContent =
+      (data || []).filter(p => p.is_active).length;
 
-  $("products").replaceChildren();
+    $("products").replaceChildren();
 
-  if (!data?.length) {
-    $("products").innerHTML =
-      '<div class="empty">No products yet. Add your first service above.</div>';
-    return;
-  }
-
-  data.forEach(p => {
-    const card = document.createElement("article");
-    card.className = "product-card";
-
-    const imageBox = document.createElement("div");
-    imageBox.className = "product-photo";
-
-    if (p.image_url) {
-      const img = document.createElement("img");
-      img.src = p.image_url;
-      img.alt = p.name || "Product";
-      img.loading = "lazy";
-      img.onerror = () => {
-        imageBox.textContent = "Image unavailable";
-      };
-      imageBox.append(img);
-    } else {
-      imageBox.textContent = "✦";
-      imageBox.classList.add("placeholder");
+    if (!data?.length) {
+      $("products").innerHTML =
+        '<div class="empty">No products yet. Add your first service.</div>';
+      return;
     }
 
-    const info = document.createElement("div");
-    info.className = "product-info";
+    data.forEach(p => {
+      const card = document.createElement("article");
+      card.className = "product-card";
 
-    const category = document.createElement("span");
-    category.className = "category-tag";
-    category.textContent = p.category || "Other";
+      const photo = document.createElement("div");
+      photo.className = "product-photo";
 
-    const title = document.createElement("h3");
-    title.textContent = p.name || "Untitled Product";
-
-    const description = document.createElement("p");
-    description.className = "product-description";
-    description.textContent = p.description || "No description";
-
-    const price = document.createElement("strong");
-    price.className = "price";
-    price.textContent = "৳" + p.price;
-
-    const status = document.createElement("span");
-    status.className = p.is_active ? "status active" : "status inactive";
-    status.textContent = p.is_active ? "● Active" : "● Inactive";
-
-    info.append(category, title, description, price, status);
-
-    const actions = document.createElement("div");
-    actions.className = "card-actions";
-
-    const edit = document.createElement("button");
-    edit.className = "edit-btn";
-    edit.textContent = "Edit";
-    edit.onclick = () => {
-      editingId = p.id;
-      currentImageUrl = p.image_url || "";
-
-      $("pname").value = p.name || "";
-      $("pdescription").value = p.description || "";
-      $("pprice").value = p.price ?? "";
-      $("pcategory").value = p.category || "";
-      $("pactive").checked = !!p.is_active;
-      $("imageFile").value = "";
-
-      if (currentImageUrl) {
-        $("preview").src = currentImageUrl;
-        $("previewBox").hidden = false;
-        $("imageHint").textContent = "Current image — choose another to replace";
+      if (p.image_url) {
+        const img = document.createElement("img");
+        img.src = p.image_url;
+        img.alt = p.name || "Product";
+        img.onerror = () => {
+          photo.textContent = "Image unavailable";
+        };
+        photo.append(img);
       } else {
-        $("previewBox").hidden = true;
-        $("imageHint").textContent = "Choose an image from your Gallery";
+        photo.textContent = "✦";
       }
 
-      $("saveProduct").textContent = "Save Changes";
-      $("cancelEdit").hidden = false;
-      $("formPanel").scrollIntoView({ behavior: "smooth" });
-    };
+      const info = document.createElement("div");
+      info.className = "product-info";
 
-    const del = document.createElement("button");
-    del.className = "delete-btn";
-    del.textContent = "Delete";
-    del.onclick = async () => {
-      if (!confirm("Are you sure you want to delete this product?")) return;
+      const category = document.createElement("span");
+      category.className = "category-tag";
+      category.textContent = p.category || "Other";
 
-      const { error } = await db.from("products").delete().eq("id", p.id);
-      if (error) return notify(error.message, true);
+      const title = document.createElement("h3");
+      title.textContent = p.name || "Untitled Product";
 
-      notify("Product deleted.");
-      await loadProducts();
-    };
+      const description = document.createElement("p");
+      description.className = "product-description";
+      description.textContent = p.description || "No description";
 
-    actions.append(edit, del);
-    card.append(imageBox, info, actions);
-    $("products").append(card);
-  });
+      const price = document.createElement("strong");
+      price.className = "price";
+      price.textContent = "৳" + p.price;
+
+      const status = document.createElement("span");
+      status.className = p.is_active ? "status active" : "status inactive";
+      status.textContent = p.is_active ? "● Active" : "● Inactive";
+
+      info.append(category, title, description, price, status);
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const edit = document.createElement("button");
+      edit.className = "edit-btn";
+      edit.textContent = "Edit";
+
+      edit.onclick = () => {
+        editingId = p.id;
+        currentImageUrl = p.image_url || "";
+
+        $("pname").value = p.name || "";
+        $("pdescription").value = p.description || "";
+        $("pprice").value = p.price ?? "";
+        $("pcategory").value = p.category || "";
+        $("pactive").checked = !!p.is_active;
+        $("imageFile").value = "";
+
+        if (currentImageUrl) {
+          $("preview").src = currentImageUrl;
+          $("previewBox").hidden = false;
+          $("imageHint").textContent = "Current image — select another to replace";
+        } else {
+          $("previewBox").hidden = true;
+          $("imageHint").textContent = "Choose an image from your Gallery";
+        }
+
+        $("saveProduct").textContent = "Save Changes";
+        $("cancelEdit").hidden = false;
+        $("formPanel").scrollIntoView({ behavior: "smooth" });
+      };
+
+      const del = document.createElement("button");
+      del.className = "delete-btn";
+      del.textContent = "Delete";
+
+      del.onclick = async () => {
+        if (!confirm("Are you sure you want to delete this product?")) return;
+
+        const { error } = await db.from("products")
+          .delete().eq("id", p.id);
+
+        if (error) return showError(error, "Delete failed");
+
+        notify("Product deleted.");
+        await loadProducts();
+      };
+
+      actions.append(edit, del);
+      card.append(photo, info, actions);
+      $("products").append(card);
+    });
+
+  } catch (error) {
+    $("products").textContent = error.message || "Could not load products.";
+    showError(error, "Product loading failed");
+  }
 }
 
 /* ORDERS */
 async function loadOrders() {
   $("orders").innerHTML = '<div class="loading">Loading orders...</div>';
 
-  const { data, error } = await db.from("orders")
-    .select("*").order("id", { ascending: false });
+  try {
+    const { data, error } = await db.from("orders")
+      .select("*").order("id", { ascending: false });
 
-  if (error) {
-    $("orders").textContent = error.message;
-    return;
-  }
+    if (error) throw error;
 
-  $("orderCount").textContent = (data || []).length;
-  $("orders").replaceChildren();
+    $("orderCount").textContent = (data || []).length;
+    $("orders").replaceChildren();
 
-  if (!data?.length) {
-    $("orders").innerHTML = '<div class="empty">No orders yet.</div>';
-    return;
-  }
+    if (!data?.length) {
+      $("orders").innerHTML = '<div class="empty">No orders yet.</div>';
+      return;
+    }
 
-  data.forEach(o => {
-    const card = document.createElement("div");
-    card.className = "order-card";
+    data.forEach(o => {
+      const card = document.createElement("div");
+      card.className = "order-card";
 
-    const info = document.createElement("div");
-    const name = document.createElement("strong");
-    name.textContent = o.customer_name || "Customer";
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = o.customer_name || "Customer";
 
-    const detail = document.createElement("p");
-    detail.textContent =
-      `Order #${o.id} · ৳${o.amount} · ${o.transaction_id || "No transaction ID"}`;
+      const detail = document.createElement("p");
+      detail.textContent =
+        `Order #${o.id} · ৳${o.amount} · ${o.transaction_id || "No transaction ID"}`;
 
-    info.append(name, detail);
+      info.append(name, detail);
 
-    const select = document.createElement("select");
-    ["pending", "paid", "completed", "cancelled"].forEach(s => {
-      const option = document.createElement("option");
-      option.value = s;
-      option.textContent = s;
-      select.append(option);
+      const select = document.createElement("select");
+
+      ["pending", "paid", "completed", "cancelled"].forEach(s => {
+        const option = document.createElement("option");
+        option.value = s;
+        option.textContent = s;
+        select.append(option);
+      });
+
+      select.value = o.status || "pending";
+
+      select.onchange = async () => {
+        const previous = o.status || "pending";
+
+        const { error } = await db.from("orders")
+          .update({ status: select.value }).eq("id", o.id);
+
+        if (error) {
+          select.value = previous;
+          showError(error, "Order update failed");
+        } else {
+          o.status = select.value;
+          notify("Order status updated.");
+        }
+      };
+
+      card.append(info, select);
+      $("orders").append(card);
     });
 
-    select.value = o.status || "pending";
-    select.onchange = async () => {
-      const previous = o.status || "pending";
-      const { error } = await db.from("orders")
-        .update({ status: select.value }).eq("id", o.id);
-
-      if (error) {
-        select.value = previous;
-        notify(error.message, true);
-      } else {
-        o.status = select.value;
-        notify("Order status updated.");
-      }
-    };
-
-    card.append(info, select);
-    $("orders").append(card);
-  });
+  } catch (error) {
+    $("orders").textContent = error.message || "Could not load orders.";
+    showError(error, "Order loading failed");
+  }
 }
 
 checkLogin();
@@ -364,16 +444,13 @@ checkLogin();
 :root{
   --bg:#06100c;
   --panel:#0d1d15;
-  --panel2:#10251a;
   --green:#39e69a;
-  --green2:#18b878;
   --text:#edfff4;
   --muted:#91b3a0;
   --border:#214632;
 }
 body{
-  margin:0;
-  padding:20px;
+  margin:0;padding:18px;
   background:
     radial-gradient(ellipse at 10% 0%,#123c29 0%,transparent 36%),
     radial-gradient(ellipse at 100% 30%,#0c3021 0%,transparent 30%),
@@ -383,85 +460,63 @@ body{
 }
 .wrap{max-width:1100px;margin:auto}
 header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:15px 0 25px;
-  gap:12px;
+  display:flex;justify-content:space-between;
+  align-items:center;padding:15px 0 25px;gap:12px;
 }
 .brand{display:flex;align-items:center;gap:12px}
 .logo{
-  width:45px;height:45px;
-  display:grid;place-items:center;
-  border-radius:14px;
-  color:#062016;
+  width:45px;height:45px;display:grid;place-items:center;
+  border-radius:14px;color:#062016;
   background:linear-gradient(145deg,#65f5b6,#16b876);
   font-size:24px;font-weight:900;
   box-shadow:0 0 25px #39e69a30;
 }
-h1{font-size:23px;margin:0;color:#eafff3}
+h1{font-size:23px;margin:0}
 .brand small{color:var(--green);letter-spacing:2px;font-size:10px}
 button{cursor:pointer;font-weight:700}
+button:disabled{opacity:.55;cursor:wait}
 #logout{
   background:#1b3025;color:#d9f7e5;
-  border:1px solid #345b43;
-  padding:11px 17px;border-radius:10px;
+  border:1px solid #345b43;padding:11px 17px;border-radius:10px;
 }
 .hero{
-  padding:25px;
-  border:1px solid var(--border);
-  border-radius:20px;
-  background:linear-gradient(120deg,#123322,#0c1b13);
+  padding:25px;border:1px solid var(--border);
+  border-radius:20px;background:linear-gradient(120deg,#123322,#0c1b13);
   margin-bottom:20px;
 }
 .hero small{color:var(--green);letter-spacing:2px}
 .hero h2{font-size:25px;margin:9px 0}
 .hero p{color:var(--muted);margin:0;font-size:14px}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;margin:18px 0;
-}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
 .stat{
-  padding:19px;
-  border:1px solid var(--border);
-  background:#0d1d15eF;
-  border-radius:15px;
+  padding:19px;border:1px solid var(--border);
+  background:#0d1d15;border-radius:15px;
 }
 .stat span{color:var(--muted);font-size:12px}
 .stat strong{display:block;color:var(--green);font-size:25px;margin-top:8px}
 .panel{
   background:linear-gradient(145deg,#102319,#0a1911);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:22px;
-  margin:18px 0;
-  box-shadow:0 12px 35px #0003;
+  border:1px solid var(--border);border-radius:18px;
+  padding:22px;margin:18px 0;box-shadow:0 12px 35px #0003;
 }
 .panel-heading{
   display:flex;justify-content:space-between;
-  align-items:center;gap:10px;flex-wrap:wrap;
-  margin-bottom:18px;
+  align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;
 }
-h2{font-size:19px;margin:0}
+.panel-heading h2{font-size:19px;margin:0}
 .panel-heading span{font-size:12px;color:var(--muted)}
 label{display:block;color:#c5e4d0;font-size:13px;margin:13px 0 6px}
 input,textarea,select{
-  width:100%;padding:13px;
-  background:#07150e;
-  color:white;border:1px solid #294c37;
-  border-radius:10px;font-size:14px;
-  outline:none;
+  width:100%;padding:13px;background:#07150e;color:white;
+  border:1px solid #294c37;border-radius:10px;font-size:14px;outline:none;
 }
 input:focus,textarea:focus,select:focus{border-color:var(--green)}
 textarea{min-height:90px;resize:vertical}
 #pactive{width:auto;accent-color:var(--green)}
 .active-label{display:flex;align-items:center;gap:9px;margin:15px 0}
 .upload-area{
-  border:1px dashed #3d9567;
-  background:#091a11;
-  padding:18px;border-radius:14px;
-  text-align:center;margin-top:8px;
+  border:1px dashed #3d9567;background:#091a11;
+  padding:18px;border-radius:14px;text-align:center;margin-top:8px;
 }
 .upload-icon{font-size:30px;color:var(--green)}
 .upload-area p{color:var(--muted);font-size:13px}
@@ -469,72 +524,51 @@ textarea{min-height:90px;resize:vertical}
 #preview{max-width:100%;max-height:200px;border-radius:12px;object-fit:contain}
 .primary-btn{
   background:linear-gradient(120deg,#48edaa,#17b875);
-  color:#042015;border:0;padding:13px 20px;
-  border-radius:10px;font-size:14px;
+  color:#042015;border:0;padding:13px 20px;border-radius:10px;font-size:14px;
 }
 .secondary-btn{
   background:#263a2d;color:white;border:1px solid #45634f;
   padding:13px 16px;border-radius:10px;
 }
 .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
-.product-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-  gap:16px;
-}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
 .product-card{
-  overflow:hidden;
-  border:1px solid #254b35;
+  overflow:hidden;border:1px solid #254b35;
   background:#091810;border-radius:15px;
-  transition:transform .2s,border-color .2s;
 }
-.product-card:hover{transform:translateY(-3px);border-color:#3fbd80}
 .product-photo{
-  height:155px;background:#142b1d;
-  display:grid;place-items:center;
-  color:var(--green);font-size:35px;
-  overflow:hidden;
+  height:155px;background:#142b1d;display:grid;
+  place-items:center;color:var(--green);font-size:35px;overflow:hidden;
 }
 .product-photo img{width:100%;height:100%;object-fit:cover}
 .product-info{padding:14px}
 .category-tag{
-  display:inline-block;
-  background:#143b27;color:#6ef0ad;
-  border:1px solid #286340;
-  border-radius:30px;padding:5px 9px;
-  font-size:10px;
+  display:inline-block;background:#143b27;color:#6ef0ad;
+  border:1px solid #286340;border-radius:30px;padding:5px 9px;font-size:10px;
 }
 .product-info h3{font-size:16px;margin:12px 0 7px}
-.product-description{
-  color:var(--muted);font-size:12px;
-  line-height:1.5;min-height:34px;
-}
+.product-description{color:var(--muted);font-size:12px;line-height:1.5;min-height:34px}
 .price{display:block;color:var(--green);font-size:20px;margin:10px 0}
 .status{font-size:11px}
 .status.active{color:#51e9a2}
 .status.inactive{color:#ff8585}
 .card-actions{display:flex;gap:8px;padding:0 14px 14px}
-.card-actions button{
-  flex:1;padding:10px;border-radius:8px;border:0;
-}
+.card-actions button{flex:1;padding:10px;border-radius:8px;border:0}
 .edit-btn{background:#183b29;color:#8bf2b9}
 .delete-btn{background:#44212a;color:#ff9ba7}
 .order-card{
-  display:flex;align-items:center;
-  justify-content:space-between;gap:12px;
-  flex-wrap:wrap;padding:15px;
-  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;padding:15px;border:1px solid var(--border);
   background:#091810;border-radius:12px;margin:10px 0;
 }
 .order-card p{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .order-card select{width:auto;min-width:130px}
-.message{min-height:22px;font-size:13px}
+.message{min-height:22px;font-size:13px;overflow-wrap:anywhere}
 .success{color:#50e6a0}
 .error{color:#ff8989}
 .empty,.loading{
-  padding:25px;text-align:center;
-  color:var(--muted);border:1px dashed #31543d;
-  border-radius:12px;font-size:13px;
+  padding:25px;text-align:center;color:var(--muted);
+  border:1px dashed #31543d;border-radius:12px;font-size:13px;
 }
 [hidden]{display:none!important}
 @media(max-width:600px){
@@ -557,7 +591,6 @@ textarea{min-height:90px;resize:vertical}
 
 <body>
 <div class="wrap">
-
 <header>
   <div class="brand">
     <div class="logo">B</div>
@@ -587,7 +620,6 @@ textarea{min-height:90px;resize:vertical}
 </section>
 
 <main id="dashboard" hidden>
-
   <section class="hero">
     <small>BOOSTORA CONTROL CENTER</small>
     <h2>Manage Your Digital Store ✦</h2>
@@ -595,18 +627,9 @@ textarea{min-height:90px;resize:vertical}
   </section>
 
   <section class="stats">
-    <div class="stat">
-      <span>Total Products</span>
-      <strong id="productCount">0</strong>
-    </div>
-    <div class="stat">
-      <span>Active Products</span>
-      <strong id="activeCount">0</strong>
-    </div>
-    <div class="stat">
-      <span>Total Orders</span>
-      <strong id="orderCount">0</strong>
-    </div>
+    <div class="stat"><span>Total Products</span><strong id="productCount">0</strong></div>
+    <div class="stat"><span>Active Products</span><strong id="activeCount">0</strong></div>
+    <div class="stat"><span>Total Orders</span><strong id="orderCount">0</strong></div>
   </section>
 
   <section class="panel" id="formPanel">
@@ -617,7 +640,7 @@ textarea{min-height:90px;resize:vertical}
 
     <form id="productForm">
       <label>Product Name</label>
-      <input id="pname" placeholder="Example: ChatGPT Plus" required>
+      <input id="pname" placeholder="Example: AI Tool Subscription" required>
 
       <label>Description</label>
       <textarea id="pdescription" placeholder="Write about your service..."></textarea>
@@ -667,7 +690,6 @@ textarea{min-height:90px;resize:vertical}
     </div>
     <div id="orders">Loading...</div>
   </section>
-
 </main>
 </div>
 </body>
