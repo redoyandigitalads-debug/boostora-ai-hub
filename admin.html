@@ -2,45 +2,66 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Boostora AI Hub | Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07110d">
+<title>Boostora AI Hub — Admin</title>
+
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
+/* SUPABASE CONFIG */
 const SUPABASE_URL = "https://ytqymmayhzgdzqvbmfxy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
 const ADMIN_EMAIL = "redoyanmd991@gmail.com";
 
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-let editingId = null;
-
 const $ = id => document.getElementById(id);
-const msg = (text, error=false) => {
-  $("message").textContent = text;
-  $("message").style.color = error ? "#ff7777" : "#43e6a0";
-};
 
+let editingId = null;
+let currentImageUrl = "";
+
+function notify(text, error = false) {
+  $("message").textContent = text;
+  $("message").className = error ? "message error" : "message success";
+}
+
+function setBusy(busy) {
+  $("saveProduct").disabled = busy;
+  $("saveProduct").textContent = busy
+    ? "Please wait..."
+    : editingId ? "Save Changes" : "＋ Add Product";
+}
+
+/* LOGIN */
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
-  msg("Logging in...");
+  notify("Signing in...");
+
   const { error } = await db.auth.signInWithPassword({
     email: $("email").value.trim(),
     password: $("password").value
   });
-  if (error) return msg(error.message, true);
+
+  if (error) return notify(error.message, true);
   await checkLogin();
 });
 
 async function checkLogin() {
-  const { data } = await db.auth.getSession();
+  const { data, error } = await db.auth.getSession();
+  if (error) return notify(error.message, true);
+
   const user = data.session?.user;
   if (!user) return;
+
   if (user.email !== ADMIN_EMAIL) {
     await db.auth.signOut();
-    return msg("Unauthorized account.", true);
+    return notify("Unauthorized account.", true);
   }
+
   $("login").hidden = true;
   $("dashboard").hidden = false;
+  $("logout").hidden = false;
+
   await loadProducts();
   await loadOrders();
 }
@@ -50,128 +71,287 @@ $("logout").onclick = async () => {
   location.reload();
 };
 
-$("productForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const product = {
-    name: $("pname").value.trim(),
-    description: $("pdescription").value.trim(),
-    price: Number($("pprice").value),
-    category: $("pcategory").value.trim(),
-    is_active: $("pactive").checked
-  };
+/* IMAGE PREVIEW */
+$("imageFile").addEventListener("change", () => {
+  const file = $("imageFile").files[0];
+  if (!file) return;
 
-  if (!product.name || !Number.isFinite(product.price) || product.price < 0) {
-    return msg("Enter a valid product name and price.", true);
+  if (!file.type.startsWith("image/")) {
+    notify("Please choose an image file.", true);
+    $("imageFile").value = "";
+    return;
   }
 
-  const result = editingId
-    ? await db.from("products").update(product).eq("id", editingId)
-    : await db.from("products").insert(product);
+  if (file.size > 5 * 1024 * 1024) {
+    notify("Image must be smaller than 5 MB.", true);
+    $("imageFile").value = "";
+    return;
+  }
 
-  if (result.error) return msg(result.error.message, true);
+  $("preview").src = URL.createObjectURL(file);
+  $("previewBox").hidden = false;
+  $("imageHint").textContent = "New image selected";
+});
 
-  msg(editingId ? "Product updated!" : "Product added!");
-  resetForm();
-  await loadProducts();
+/* PRODUCT FORM */
+$("productForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const name = $("pname").value.trim();
+  const price = Number($("pprice").value);
+
+  if (!name || !Number.isFinite(price) || price < 0) {
+    return notify("Enter a valid product name and price.", true);
+  }
+
+  setBusy(true);
+  notify("Saving product...");
+
+  try {
+    let imageUrl = currentImageUrl;
+    const file = $("imageFile").files[0];
+
+    if (file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+      const safeExtension = ["jpg", "jpeg", "png", "webp", "gif"].includes(extension)
+        ? extension : "jpg";
+
+      const path = Date.now() + "-" +
+        Math.random().toString(36).slice(2) + "." + safeExtension;
+
+      const { error: uploadError } = await db.storage
+        .from("product-images")
+        .upload(path, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data } = db.storage
+        .from("product-images")
+        .getPublicUrl(path);
+
+      imageUrl = data.publicUrl;
+    }
+
+    const product = {
+      name,
+      description: $("pdescription").value.trim(),
+      price,
+      category: $("pcategory").value.trim(),
+      is_active: $("pactive").checked,
+      image_url: imageUrl
+    };
+
+    const result = editingId
+      ? await db.from("products").update(product).eq("id", editingId)
+      : await db.from("products").insert(product);
+
+    if (result.error) throw result.error;
+
+    notify(editingId ? "Product updated successfully!" : "Product added successfully!");
+    resetForm();
+    await loadProducts();
+
+  } catch (error) {
+    notify(error.message || "Something went wrong.", true);
+  } finally {
+    setBusy(false);
+  }
 });
 
 function resetForm() {
   editingId = null;
+  currentImageUrl = "";
   $("productForm").reset();
   $("pactive").checked = true;
-  $("saveProduct").textContent = "Add Product";
+  $("previewBox").hidden = true;
+  $("preview").src = "";
+  $("imageHint").textContent = "Choose an image from your Gallery";
   $("cancelEdit").hidden = true;
+  $("saveProduct").textContent = "＋ Add Product";
 }
 
 $("cancelEdit").onclick = resetForm;
 
+/* PRODUCT LIST */
 async function loadProducts() {
+  $("products").innerHTML = '<div class="loading">Loading products...</div>';
+
   const { data, error } = await db.from("products")
     .select("*").order("id", { ascending: false });
 
-  if (error) return msg(error.message, true);
+  if (error) {
+    $("products").textContent = error.message;
+    return notify(error.message, true);
+  }
+
+  $("productCount").textContent = (data || []).length;
+  $("activeCount").textContent = (data || []).filter(p => p.is_active).length;
 
   $("products").replaceChildren();
-  (data || []).forEach(p => {
-    const card = document.createElement("div");
-    card.className = "item";
+
+  if (!data?.length) {
+    $("products").innerHTML =
+      '<div class="empty">No products yet. Add your first service above.</div>';
+    return;
+  }
+
+  data.forEach(p => {
+    const card = document.createElement("article");
+    card.className = "product-card";
+
+    const imageBox = document.createElement("div");
+    imageBox.className = "product-photo";
+
+    if (p.image_url) {
+      const img = document.createElement("img");
+      img.src = p.image_url;
+      img.alt = p.name || "Product";
+      img.loading = "lazy";
+      img.onerror = () => {
+        imageBox.textContent = "Image unavailable";
+      };
+      imageBox.append(img);
+    } else {
+      imageBox.textContent = "✦";
+      imageBox.classList.add("placeholder");
+    }
 
     const info = document.createElement("div");
-    const name = document.createElement("strong");
-    name.textContent = p.name;
-    const detail = document.createElement("p");
-    detail.textContent = `${p.category || "Other"} • ৳${p.price} • ${p.is_active ? "Active" : "Inactive"}`;
-    info.append(name, detail);
+    info.className = "product-info";
+
+    const category = document.createElement("span");
+    category.className = "category-tag";
+    category.textContent = p.category || "Other";
+
+    const title = document.createElement("h3");
+    title.textContent = p.name || "Untitled Product";
+
+    const description = document.createElement("p");
+    description.className = "product-description";
+    description.textContent = p.description || "No description";
+
+    const price = document.createElement("strong");
+    price.className = "price";
+    price.textContent = "৳" + p.price;
+
+    const status = document.createElement("span");
+    status.className = p.is_active ? "status active" : "status inactive";
+    status.textContent = p.is_active ? "● Active" : "● Inactive";
+
+    info.append(category, title, description, price, status);
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
 
     const edit = document.createElement("button");
+    edit.className = "edit-btn";
     edit.textContent = "Edit";
     edit.onclick = () => {
       editingId = p.id;
+      currentImageUrl = p.image_url || "";
+
       $("pname").value = p.name || "";
       $("pdescription").value = p.description || "";
       $("pprice").value = p.price ?? "";
       $("pcategory").value = p.category || "";
       $("pactive").checked = !!p.is_active;
-      $("saveProduct").textContent = "Update Product";
+      $("imageFile").value = "";
+
+      if (currentImageUrl) {
+        $("preview").src = currentImageUrl;
+        $("previewBox").hidden = false;
+        $("imageHint").textContent = "Current image — choose another to replace";
+      } else {
+        $("previewBox").hidden = true;
+        $("imageHint").textContent = "Choose an image from your Gallery";
+      }
+
+      $("saveProduct").textContent = "Save Changes";
       $("cancelEdit").hidden = false;
-      window.scrollTo({top: 0, behavior: "smooth"});
+      $("formPanel").scrollIntoView({ behavior: "smooth" });
     };
 
     const del = document.createElement("button");
+    del.className = "delete-btn";
     del.textContent = "Delete";
-    del.className = "danger";
     del.onclick = async () => {
-      if (!confirm("Delete this product?")) return;
+      if (!confirm("Are you sure you want to delete this product?")) return;
+
       const { error } = await db.from("products").delete().eq("id", p.id);
-      if (error) return msg(error.message, true);
-      msg("Product deleted.");
+      if (error) return notify(error.message, true);
+
+      notify("Product deleted.");
       await loadProducts();
     };
 
-    card.append(info, edit, del);
+    actions.append(edit, del);
+    card.append(imageBox, info, actions);
     $("products").append(card);
   });
 }
 
+/* ORDERS */
 async function loadOrders() {
+  $("orders").innerHTML = '<div class="loading">Loading orders...</div>';
+
   const { data, error } = await db.from("orders")
     .select("*").order("id", { ascending: false });
 
-  if (error) return msg("Orders: " + error.message, true);
+  if (error) {
+    $("orders").textContent = error.message;
+    return;
+  }
 
+  $("orderCount").textContent = (data || []).length;
   $("orders").replaceChildren();
-  (data || []).forEach(o => {
+
+  if (!data?.length) {
+    $("orders").innerHTML = '<div class="empty">No orders yet.</div>';
+    return;
+  }
+
+  data.forEach(o => {
     const card = document.createElement("div");
-    card.className = "item";
+    card.className = "order-card";
+
     const info = document.createElement("div");
     const name = document.createElement("strong");
     name.textContent = o.customer_name || "Customer";
+
     const detail = document.createElement("p");
     detail.textContent =
-      `Order #${o.id} • ৳${o.amount} • Transaction: ${o.transaction_id || "N/A"}`;
+      `Order #${o.id} · ৳${o.amount} · ${o.transaction_id || "No transaction ID"}`;
+
     info.append(name, detail);
 
-    const status = document.createElement("select");
+    const select = document.createElement("select");
     ["pending", "paid", "completed", "cancelled"].forEach(s => {
       const option = document.createElement("option");
       option.value = s;
       option.textContent = s;
-      status.append(option);
+      select.append(option);
     });
-    status.value = o.status || "pending";
-    status.onchange = async () => {
+
+    select.value = o.status || "pending";
+    select.onchange = async () => {
+      const previous = o.status || "pending";
       const { error } = await db.from("orders")
-        .update({status: status.value}).eq("id", o.id);
+        .update({ status: select.value }).eq("id", o.id);
+
       if (error) {
-        msg(error.message, true);
-        status.value = o.status || "pending";
+        select.value = previous;
+        notify(error.message, true);
       } else {
-        o.status = status.value;
-        msg("Order status updated.");
+        o.status = select.value;
+        notify("Order status updated.");
       }
     };
 
-    card.append(info, status);
+    card.append(info, select);
     $("orders").append(card);
   });
 }
@@ -181,73 +361,314 @@ checkLogin();
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07110e;color:#eafff4;font-family:Arial,sans-serif;padding:18px}
-.wrap{max-width:850px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{color:#45e6a0;font-size:23px}
-h2{color:#45e6a0;font-size:19px}
-.panel{background:#10221b;border:1px solid #244b39;border-radius:14px;padding:18px;margin:18px 0}
-input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;background:#071a12;border:1px solid #315a43;border-radius:8px;color:white}
-textarea{min-height:75px}
-button{background:#35d995;color:#062014;border:0;border-radius:8px;padding:11px 15px;font-weight:bold;margin:4px;cursor:pointer}
-.danger{background:#a83c49;color:white}
-.item{background:#0a1912;border:1px solid #244b39;border-radius:10px;padding:12px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.item p{color:#a9c7b5;font-size:13px;overflow-wrap:anywhere}
-small{color:#9bbba8}
-#message{min-height:22px}
+:root{
+  --bg:#06100c;
+  --panel:#0d1d15;
+  --panel2:#10251a;
+  --green:#39e69a;
+  --green2:#18b878;
+  --text:#edfff4;
+  --muted:#91b3a0;
+  --border:#214632;
+}
+body{
+  margin:0;
+  padding:20px;
+  background:
+    radial-gradient(ellipse at 10% 0%,#123c29 0%,transparent 36%),
+    radial-gradient(ellipse at 100% 30%,#0c3021 0%,transparent 30%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+.wrap{max-width:1100px;margin:auto}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 0 25px;
+  gap:12px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:45px;height:45px;
+  display:grid;place-items:center;
+  border-radius:14px;
+  color:#062016;
+  background:linear-gradient(145deg,#65f5b6,#16b876);
+  font-size:24px;font-weight:900;
+  box-shadow:0 0 25px #39e69a30;
+}
+h1{font-size:23px;margin:0;color:#eafff3}
+.brand small{color:var(--green);letter-spacing:2px;font-size:10px}
+button{cursor:pointer;font-weight:700}
+#logout{
+  background:#1b3025;color:#d9f7e5;
+  border:1px solid #345b43;
+  padding:11px 17px;border-radius:10px;
+}
+.hero{
+  padding:25px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:linear-gradient(120deg,#123322,#0c1b13);
+  margin-bottom:20px;
+}
+.hero small{color:var(--green);letter-spacing:2px}
+.hero h2{font-size:25px;margin:9px 0}
+.hero p{color:var(--muted);margin:0;font-size:14px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;margin:18px 0;
+}
+.stat{
+  padding:19px;
+  border:1px solid var(--border);
+  background:#0d1d15eF;
+  border-radius:15px;
+}
+.stat span{color:var(--muted);font-size:12px}
+.stat strong{display:block;color:var(--green);font-size:25px;margin-top:8px}
+.panel{
+  background:linear-gradient(145deg,#102319,#0a1911);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:22px;
+  margin:18px 0;
+  box-shadow:0 12px 35px #0003;
+}
+.panel-heading{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;flex-wrap:wrap;
+  margin-bottom:18px;
+}
+h2{font-size:19px;margin:0}
+.panel-heading span{font-size:12px;color:var(--muted)}
+label{display:block;color:#c5e4d0;font-size:13px;margin:13px 0 6px}
+input,textarea,select{
+  width:100%;padding:13px;
+  background:#07150e;
+  color:white;border:1px solid #294c37;
+  border-radius:10px;font-size:14px;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--green)}
+textarea{min-height:90px;resize:vertical}
+#pactive{width:auto;accent-color:var(--green)}
+.active-label{display:flex;align-items:center;gap:9px;margin:15px 0}
+.upload-area{
+  border:1px dashed #3d9567;
+  background:#091a11;
+  padding:18px;border-radius:14px;
+  text-align:center;margin-top:8px;
+}
+.upload-icon{font-size:30px;color:var(--green)}
+.upload-area p{color:var(--muted);font-size:13px}
+.upload-area input{border:0;background:transparent}
+#preview{max-width:100%;max-height:200px;border-radius:12px;object-fit:contain}
+.primary-btn{
+  background:linear-gradient(120deg,#48edaa,#17b875);
+  color:#042015;border:0;padding:13px 20px;
+  border-radius:10px;font-size:14px;
+}
+.secondary-btn{
+  background:#263a2d;color:white;border:1px solid #45634f;
+  padding:13px 16px;border-radius:10px;
+}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.product-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:16px;
+}
+.product-card{
+  overflow:hidden;
+  border:1px solid #254b35;
+  background:#091810;border-radius:15px;
+  transition:transform .2s,border-color .2s;
+}
+.product-card:hover{transform:translateY(-3px);border-color:#3fbd80}
+.product-photo{
+  height:155px;background:#142b1d;
+  display:grid;place-items:center;
+  color:var(--green);font-size:35px;
+  overflow:hidden;
+}
+.product-photo img{width:100%;height:100%;object-fit:cover}
+.product-info{padding:14px}
+.category-tag{
+  display:inline-block;
+  background:#143b27;color:#6ef0ad;
+  border:1px solid #286340;
+  border-radius:30px;padding:5px 9px;
+  font-size:10px;
+}
+.product-info h3{font-size:16px;margin:12px 0 7px}
+.product-description{
+  color:var(--muted);font-size:12px;
+  line-height:1.5;min-height:34px;
+}
+.price{display:block;color:var(--green);font-size:20px;margin:10px 0}
+.status{font-size:11px}
+.status.active{color:#51e9a2}
+.status.inactive{color:#ff8585}
+.card-actions{display:flex;gap:8px;padding:0 14px 14px}
+.card-actions button{
+  flex:1;padding:10px;border-radius:8px;border:0;
+}
+.edit-btn{background:#183b29;color:#8bf2b9}
+.delete-btn{background:#44212a;color:#ff9ba7}
+.order-card{
+  display:flex;align-items:center;
+  justify-content:space-between;gap:12px;
+  flex-wrap:wrap;padding:15px;
+  border:1px solid var(--border);
+  background:#091810;border-radius:12px;margin:10px 0;
+}
+.order-card p{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.order-card select{width:auto;min-width:130px}
+.message{min-height:22px;font-size:13px}
+.success{color:#50e6a0}
+.error{color:#ff8989}
+.empty,.loading{
+  padding:25px;text-align:center;
+  color:var(--muted);border:1px dashed #31543d;
+  border-radius:12px;font-size:13px;
+}
 [hidden]{display:none!important}
+@media(max-width:600px){
+  body{padding:12px}
+  .stats{gap:8px}
+  .stat{padding:13px}
+  .stat strong{font-size:21px}
+  .panel{padding:16px}
+  .hero{padding:20px}
+  .hero h2{font-size:21px}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .product-photo{height:120px}
+  .product-info{padding:10px}
+  .product-info h3{font-size:14px}
+  .card-actions{padding:0 9px 10px;gap:5px}
+  .card-actions button{font-size:12px;padding:9px 5px}
+}
 </style>
 </head>
 
 <body>
 <div class="wrap">
+
 <header>
-<h1>Boostora AI Hub</h1>
-<button id="logout" hidden>Logout</button>
+  <div class="brand">
+    <div class="logo">B</div>
+    <div>
+      <h1>Boostora AI Hub</h1>
+      <small>ADMIN CONTROL CENTER</small>
+    </div>
+  </div>
+  <button id="logout" hidden>Logout ↗</button>
 </header>
 
-<p id="message"></p>
+<p id="message" class="message"></p>
 
 <section id="login" class="panel">
-<h2>Admin Login</h2>
-<form id="loginForm">
-<label>Email</label>
-<input id="email" type="email" required>
-<label>Password</label>
-<input id="password" type="password" required>
-<button type="submit">Login</button>
-</form>
+  <div class="hero">
+    <small>WELCOME BACK</small>
+    <h2>Admin Login</h2>
+    <p>Sign in to manage your digital store.</p>
+  </div>
+  <form id="loginForm">
+    <label>Email Address</label>
+    <input id="email" type="email" placeholder="Admin email" required>
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Your password" required>
+    <button class="primary-btn" type="submit">Login to Dashboard →</button>
+  </form>
 </section>
 
 <main id="dashboard" hidden>
-<section class="panel">
-<h2>➕ Add / Edit Product</h2>
-<form id="productForm">
-<label>Product Name</label>
-<input id="pname" required>
-<label>Description</label>
-<textarea id="pdescription"></textarea>
-<label>Price (BDT)</label>
-<input id="pprice" type="number" min="0" step="0.01" required>
-<label>Category</label>
-<input id="pcategory" placeholder="AI Tools, VPN, Services">
-<label><input id="pactive" type="checkbox" checked style="width:auto"> Active Product</label>
-<button id="saveProduct" type="submit">Add Product</button>
-<button id="cancelEdit" type="button" hidden>Cancel Edit</button>
-</form>
-</section>
 
-<section class="panel">
-<h2>📦 Products</h2>
-<div id="products">Loading...</div>
-</section>
+  <section class="hero">
+    <small>BOOSTORA CONTROL CENTER</small>
+    <h2>Manage Your Digital Store ✦</h2>
+    <p>Add services, upload images and manage your products.</p>
+  </section>
 
-<section class="panel">
-<h2>🧾 Customer Orders</h2>
-<div id="orders">Loading...</div>
-</section>
+  <section class="stats">
+    <div class="stat">
+      <span>Total Products</span>
+      <strong id="productCount">0</strong>
+    </div>
+    <div class="stat">
+      <span>Active Products</span>
+      <strong id="activeCount">0</strong>
+    </div>
+    <div class="stat">
+      <span>Total Orders</span>
+      <strong id="orderCount">0</strong>
+    </div>
+  </section>
+
+  <section class="panel" id="formPanel">
+    <div class="panel-heading">
+      <h2>＋ Add New Service</h2>
+      <span>PRODUCT MANAGEMENT</span>
+    </div>
+
+    <form id="productForm">
+      <label>Product Name</label>
+      <input id="pname" placeholder="Example: ChatGPT Plus" required>
+
+      <label>Description</label>
+      <textarea id="pdescription" placeholder="Write about your service..."></textarea>
+
+      <label>Price (BDT ৳)</label>
+      <input id="pprice" type="number" min="0" step="0.01" placeholder="Example: 500" required>
+
+      <label>Category</label>
+      <input id="pcategory" placeholder="AI Tools / VPN / Digital Services">
+
+      <label>Product Image</label>
+      <div class="upload-area">
+        <div class="upload-icon">⇧</div>
+        <strong>Upload Service Image</strong>
+        <p id="imageHint">Choose an image from your Gallery</p>
+        <input id="imageFile" type="file" accept="image/*">
+        <div id="previewBox" hidden>
+          <img id="preview" alt="Product image preview">
+        </div>
+        <p>Maximum size: 5 MB</p>
+      </div>
+
+      <label class="active-label">
+        <input id="pactive" type="checkbox" checked>
+        Active Product
+      </label>
+
+      <div class="form-actions">
+        <button class="primary-btn" id="saveProduct" type="submit">＋ Add Product</button>
+        <button class="secondary-btn" id="cancelEdit" type="button" hidden>Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>✦ Your Products</h2>
+      <span>PRODUCT GALLERY</span>
+    </div>
+    <div id="products" class="product-grid">Loading...</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>▤ Customer Orders</h2>
+      <span>ORDER MANAGEMENT</span>
+    </div>
+    <div id="orders">Loading...</div>
+  </section>
+
 </main>
 </div>
 </body>
-<!-- Boostora Admin Dashboard Update -->
 </html>
