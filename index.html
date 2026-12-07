@@ -1,184 +1,328 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#031006">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Boostora AI Hub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#020904;--panel:#06170b;--panel2:#092111;--green:#48ff35;--lime:#c9ff19;--gold:#ffd52a;--muted:#a8c5ad;--line:rgba(89,255,57,.42);--shadow:0 0 22px rgba(55,255,35,.13)}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 13%,#0a3b1b 0,transparent 32%),radial-gradient(ellipse at 5% 65%,#073014 0,transparent 28%),var(--bg);color:#f4fff4;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;min-height:100vh;padding-bottom:94px}
-button,input,select{font:inherit}button{cursor:pointer}
-.app{max-width:520px;margin:auto;min-height:100vh;position:relative;overflow:hidden}
-.earth{position:absolute;z-index:-1;top:92px;right:-145px;width:390px;height:235px;border-radius:50%;transform:rotate(-17deg);opacity:.24;background:radial-gradient(ellipse at 40% 45%,#b7ff5c 0 1px,transparent 2px),radial-gradient(ellipse at 55% 48%,#35e94a 0 2px,transparent 3px),radial-gradient(ellipse at 50% 50%,#0d9b42 0,#06411d 35%,#02120a 67%,transparent 70%);background-size:19px 17px,31px 27px,100% 100%;box-shadow:inset -18px -18px 40px #000,0 0 40px #20ff4b}
-header{display:flex;align-items:center;gap:12px;padding:20px 18px 12px}
-.logo{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px solid var(--lime);background:linear-gradient(145deg,#143e12,#010501 70%);box-shadow:0 0 18px #51ff35;color:#9aff29;font-weight:1000;font-size:39px;font-style:italic;text-shadow:0 0 12px #4fff28}
-.brand{font-size:19px;font-weight:850;line-height:1.15}.brand small{display:block;color:#b5d4b7;font-size:12px;font-weight:500;margin-top:4px}
-.head-actions{margin-left:auto;display:flex;gap:9px}.round{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#06130b;color:#eaffdf;font-size:18px}
-.hero{padding:20px 20px 23px;min-height:195px;display:flex;align-items:center;position:relative}
-.hero-copy{max-width:78%;position:relative;z-index:1}.hero h1{font-size:34px;line-height:1.02;margin:0 0 10px;font-weight:900;letter-spacing:-1px}.hero h1 span{color:var(--lime)}.hero p{margin:0;color:#c4e8c8;font-size:14px}.hero-mark{position:absolute;right:18px;top:25px;font-size:88px;font-weight:1000;font-style:italic;color:rgba(85,255,41,.13);text-shadow:0 0 25px rgba(71,255,45,.2)}
-.panel{margin:12px 16px;padding:16px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,rgba(8,39,16,.94),rgba(1,10,4,.96));box-shadow:var(--shadow)}
-.balance{display:flex;align-items:center;gap:13px}.wallet-icon{width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#baff23,#16b62b);color:#04200a;display:grid;place-items:center;font-size:28px}
-.balance-info{flex:1}.balance-info small{display:block;color:#b5d3b8;font-size:12px}.amount{font-size:25px;font-weight:850;margin-top:2px}.primary{border:0;border-radius:14px;padding:12px 16px;background:linear-gradient(100deg,#b9ff26,#55f326);color:#041505;font-weight:900;box-shadow:0 0 16px rgba(99,255,32,.25)}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 18px 12px}.section-head h2{font-size:18px;margin:0}.link{border:0;background:none;color:var(--lime);font-weight:800}
-.services{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 16px}
-.service{min-height:150px;border:1px solid var(--line);border-radius:20px;padding:15px 8px 12px;background:linear-gradient(150deg,#0b3116,#020b05);text-align:center;box-shadow:var(--shadow);color:#fff}
-.service .emoji{font-size:37px;display:block;margin:2px 0 10px;filter:drop-shadow(0 0 8px #55ff38)}.service b{display:block;font-size:14px;line-height:1.2}.service small{display:block;color:#b9d4bb;font-size:11px;margin-top:6px}
-.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:0 16px}.quick{border:1px solid var(--line);border-radius:16px;background:#06170b;color:#efffed;padding:12px 4px;font-size:11px;min-height:76px}.quick span{display:block;font-size:23px;margin-bottom:5px}
-.note{color:#a9c8ad;font-size:12px;line-height:1.5}
-.page{display:none;padding:4px 0 24px}.page.active{display:block}
-.page-title{margin:18px 18px 8px;font-size:23px}.sub{margin:0 18px 16px;color:var(--muted);font-size:13px}
-.row{display:flex;gap:10px}.field{margin:12px 0}.field label{display:block;font-size:13px;color:#c8e7cb;margin-bottom:7px}.field input,.field select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#020b05;color:white;outline:none}.field input:focus,.field select:focus{border-color:var(--lime)}
-.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.method{border:1px solid var(--line);border-radius:13px;background:#06170b;color:white;padding:13px 4px}.method.selected{border:2px solid var(--lime);background:#103314}.method strong{display:block;font-size:13px}.method small{color:#a9c8ad;font-size:10px}
-.full{width:100%;margin-top:10px}.status{padding:10px;border-radius:12px;background:#0b2913;color:#c8efc8;font-size:12px;line-height:1.5}
-.list-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(135,255,120,.13)}.list-item:last-child{border:0}.list-icon{width:40px;height:40px;border-radius:13px;background:#103218;display:grid;place-items:center;font-size:20px}.list-item div:nth-child(2){flex:1}.list-item b{font-size:13px}.list-item small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-.bottom{position:fixed;z-index:5;bottom:10px;left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px;border:1px solid var(--line);border-radius:22px;background:rgba(1,12,5,.96);box-shadow:0 0 22px rgba(55,255,35,.18);backdrop-filter:blur(12px)}
-.nav{border:0;background:none;color:#b6cbb9;font-size:10px;padding:5px 1px}.nav span{display:block;font-size:21px;margin-bottom:3px}.nav.active{color:var(--lime);font-weight:850}
-.toast{position:fixed;z-index:10;bottom:100px;left:50%;transform:translateX(-50%);background:#d5ff70;color:#061606;border-radius:12px;padding:10px 15px;font-size:13px;font-weight:750;display:none;max-width:90%;text-align:center}
-@media(min-width:520px){body{padding-top:15px}.app{border:1px solid #15351b;border-radius:28px;min-height:calc(100vh - 30px)}.bottom{bottom:22px}}
+:root {
+  --bg:#06140e;
+  --panel:#0d2117;
+  --panel2:#122b1d;
+  --green:#19e68c;
+  --lime:#c5ff69;
+  --text:#f2fff6;
+  --muted:#8ba697;
+  --border:rgba(119,255,174,.13);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+  padding-bottom:90px;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:520px;margin:auto;padding:18px 16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:47px;height:47px;filter:drop-shadow(0 0 9px #19e68c)}
+.brand-name{font-size:17px;font-weight:800;color:var(--lime)}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.avatar{
+ width:40px;height:40px;border-radius:14px;
+ background:linear-gradient(135deg,#19e68c,#a6ff61);
+ color:#052015;display:grid;place-items:center;font-weight:900;
+}
+.page{display:none;animation:show .25s ease}
+.page.active{display:block}
+@keyframes show{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.hello{font-size:14px;color:var(--muted)}
+h1{font-size:25px;margin:7px 0 20px}
+h2{font-size:19px;margin:25px 0 13px}
+.hero{
+ padding:22px;border-radius:24px;
+ background:linear-gradient(135deg,#123c27,#087b4c 65%,#0a3725);
+ border:1px solid rgba(169,255,192,.2);
+ box-shadow:0 15px 40px rgba(0,210,110,.10);
+ position:relative;overflow:hidden;
+}
+.hero:after{
+ content:"";position:absolute;width:170px;height:170px;
+ border:1px solid #75ffad33;border-radius:50%;
+ right:-65px;top:-60px;box-shadow:0 0 0 20px #75ffad0c,0 0 0 40px #75ffad08;
+}
+.hero-label{font-size:12px;color:#c3f9d4}
+.hero-title{font-size:25px;font-weight:800;margin:12px 0 8px;line-height:1.3}
+.hero p{font-size:12px;color:#d0f5dd;line-height:1.6;margin:0 0 17px}
+.primary{
+ border:0;border-radius:12px;padding:12px 17px;
+ background:linear-gradient(110deg,var(--lime),var(--green));
+ color:#062116;font-weight:800;
+}
+.balance{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:20px;padding:18px;margin-top:15px;
+}
+.balance-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.amount{font-size:28px;font-weight:800;margin:12px 0}
+.actions{display:flex;gap:9px}
+.secondary{
+ border:1px solid var(--border);background:var(--panel2);
+ color:var(--text);padding:11px 15px;border-radius:11px;font-size:12px;
+}
+.section-head{display:flex;justify-content:space-between;align-items:center}
+.section-head h2{margin:25px 0 13px}
+.link{color:var(--green);font-size:12px;background:none;border:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.category,.service,.info-card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;padding:15px;
+}
+.category-icon{
+ width:42px;height:42px;border-radius:13px;
+ background:linear-gradient(135deg,#164b30,#0c2c1c);
+ display:grid;place-items:center;font-size:21px;margin-bottom:12px;
+}
+.category strong{font-size:13px}
+.category small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.service{padding:14px}
+.service .emoji{font-size:24px}
+.service h3{font-size:14px;margin:10px 0 5px}
+.service p{font-size:11px;color:var(--muted);line-height:1.5;min-height:30px}
+.price{color:var(--lime);font-weight:800;font-size:14px}
+.buy{
+ width:100%;border:1px solid #1c6943;background:#123a27;
+ color:var(--green);padding:10px;border-radius:10px;margin-top:12px;
+ font-weight:700;font-size:12px;
+}
+.page-title{font-size:24px;margin:12px 0 7px}
+.description{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:20px}
+.field{margin:15px 0}
+.field label{display:block;font-size:12px;color:#b8d4c4;margin-bottom:8px}
+.field input,.field select{
+ width:100%;padding:14px;border-radius:12px;
+ background:var(--panel);border:1px solid var(--border);
+ color:var(--text);outline:none;
+}
+.note{
+ background:#17331f;border:1px solid #517b3d55;color:#c7e9b6;
+ border-radius:13px;padding:13px;font-size:11px;line-height:1.7;
+}
+.payment-option{
+ display:flex;align-items:center;gap:12px;
+ padding:15px;background:var(--panel);
+ border:1px solid var(--border);border-radius:14px;margin:10px 0;
+}
+.pay-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:white;font-weight:900}
+.bk{background:#d91d5c}.ng{background:#ed8c21}
+.payment-option small{display:block;color:var(--muted);margin-top:4px}
+.list-row{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:15px 0;border-bottom:1px solid var(--border);font-size:13px;
+}
+.muted{color:var(--muted);font-size:11px}
+.empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--panel);border-radius:17px}
+.bottom{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ background:#091a11f5;backdrop-filter:blur(15px);
+ border-top:1px solid var(--border);
+ display:flex;justify-content:space-around;padding:10px 4px 17px;
+ max-width:520px;margin:auto;
+}
+.nav-btn{background:none;border:0;color:var(--muted);font-size:10px;min-width:55px}
+.nav-btn span{display:block;font-size:19px;margin-bottom:5px}
+.nav-btn.active{color:var(--green)}
+.footer{text-align:center;color:#668171;font-size:10px;padding:25px 0}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="earth"></div>
-<header>
-  <div class="logo">B</div>
-  <div class="brand">Boostora AI Hub<small>Mini App · Smart Services</small></div>
-  <div class="head-actions"><button class="round" onclick="toast('নোটিফিকেশন শিগগিরই যুক্ত হবে')">♧</button><button class="round" onclick="showPage('profile')">☰</button></div>
+
+<header class="topbar">
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 100 100" aria-label="Boostora AI Hub logo">
+   <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+     <stop stop-color="#d5ff70"/>
+     <stop offset="1" stop-color="#00c978"/>
+    </linearGradient>
+   </defs>
+   <circle cx="50" cy="50" r="44" fill="#0b2417" stroke="url(#g)" stroke-width="3"/>
+   <path d="M31 24h26c23 0 24 25 0 26 26 1 23 26 0 26H31z"
+    fill="none" stroke="url(#g)" stroke-width="8" stroke-linejoin="round"/>
+   <path d="M31 50h25" stroke="#d5ff70" stroke-width="7"/>
+   <path d="M16 30Q50 0 82 24" fill="none" stroke="#b9ff73" stroke-width="2" opacity=".8"/>
+  </svg>
+  <div>
+   <div class="brand-name">Boostora AI Hub</div>
+   <div class="brand-sub">YOUR DIGITAL SERVICE HUB</div>
+  </div>
+ </div>
+ <div class="avatar" id="avatar">B</div>
 </header>
 
-<main>
-<section id="home" class="page active">
-  <div class="hero"><div class="hero-copy"><h1>Smart Services.<br><span>Better Life.</span></h1><p>তোমার প্রয়োজনীয় ডিজিটাল সার্ভিস, এক জায়গায়।</p></div><div class="hero-mark">B</div></div>
-  <div class="panel balance"><div class="wallet-icon">▣</div><div class="balance-info"><small>Your Balance</small><div class="amount" id="balance">৳ 0.00</div></div><button class="primary" onclick="showPage('deposit')">＋ Deposit</button></div>
-  <div class="section-head"><h2>✦ Our Services</h2><button class="link" onclick="showPage('services')">View all →</button></div>
-  <div class="services">
-    <button class="service" onclick="openService('AI Tools')"><span class="emoji">✧</span><b>AI Tools</b><small>Chat · Create · More</small></button>
-    <button class="service" onclick="openService('Social Media Services')"><span class="emoji">◎</span><b>Social Media</b><small>Grow · Manage</small></button>
-    <button class="service" onclick="openService('VPN Services')"><span class="emoji">⛨</span><b>VPN Services</b><small>Fast · Secure</small></button>
+<!-- HOME -->
+<section class="page active" id="home">
+ <div class="hello">Welcome back,</div>
+ <h1 id="welcome">Welcome to Boostora 👋</h1>
+
+ <div class="hero">
+  <div class="hero-label">YOUR DIGITAL WORLD</div>
+  <div class="hero-title">Everything you need,<br>in one hub.</div>
+  <p>Explore digital tools and services in one simple place.</p>
+  <button class="primary" onclick="go('services')">Explore Services →</button>
+ </div>
+
+ <div class="balance">
+  <div class="balance-top"><span>MY WALLET</span><span>● Demo Account</span></div>
+  <div class="amount">৳ 0.00</div>
+  <div class="actions">
+   <button class="primary" onclick="go('wallet')">＋ Deposit</button>
+   <button class="secondary" onclick="go('orders')">My Orders</button>
   </div>
-  <div class="section-head"><h2>Quick Access</h2></div>
-  <div class="quick-grid">
-    <button class="quick" onclick="showPage('deposit')"><span>＋</span>Deposit</button>
-    <button class="quick" onclick="showPage('history')"><span>◷</span>History</button>
-    <button class="quick" onclick="showPage('referral')"><span>♧</span>Referral</button>
-    <button class="quick" onclick="showPage('support')"><span>☏</span>Support</button>
-  </div>
-  <div class="panel"><b>Welcome to Boostora AI Hub 💚</b><p class="note">সার্ভিস বেছে নাও, অর্ডার করার আগে মূল্য ও বিবরণ দেখে নাও।</p></div>
+ </div>
+
+ <div class="section-head"><h2>Explore Categories</h2><button class="link" onclick="go('services')">View all →</button></div>
+ <div class="grid">
+  <div class="category" onclick="go('services')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>AI digital services</small></div>
+  <div class="category" onclick="go('services')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Digital connectivity</small></div>
+  <div class="category" onclick="go('services')"><div class="category-icon">📱</div><strong>Social Media</strong><small>Social media services</small></div>
+  <div class="category" onclick="go('services')"><div class="category-icon">✨</div><strong>More Services</strong><small>Explore our shop</small></div>
+ </div>
+
+ <div class="section-head"><h2>Featured Services</h2><button class="link" onclick="go('services')">See all →</button></div>
+ <div class="grid">
+  <div class="service"><div class="emoji">🧠</div><h3>AI Tools</h3><p>Explore available AI subscriptions.</p><div class="price">Price coming soon</div><button class="buy" onclick="go('services')">Explore</button></div>
+  <div class="service"><div class="emoji">🛡️</div><h3>VPN Services</h3><p>Browse available VPN plans.</p><div class="price">Price coming soon</div><button class="buy" onclick="go('services')">Explore</button></div>
+ </div>
 </section>
 
-<section id="services" class="page">
-  <h1 class="page-title">Our Services</h1><p class="sub">তোমার প্রয়োজনীয় ক্যাটাগরি বেছে নাও।</p>
-  <div class="services">
-    <button class="service" onclick="openService('AI Tools')"><span class="emoji">✧</span><b>AI Tools</b><small>AI subscription & tools</small></button>
-    <button class="service" onclick="openService('Social Media Services')"><span class="emoji">◎</span><b>Social Media</b><small>Social media services</small></button>
-    <button class="service" onclick="openService('VPN Services')"><span class="emoji">⛨</span><b>VPN Services</b><small>VPN plans</small></button>
-  </div>
-  <div class="panel"><p class="note">প্রতিটি সার্ভিসের আসল প্যাকেজ, মূল্য, সরবরাহের সময় এবং শর্ত Admin Panel থেকে যুক্ত করতে হবে।</p></div>
+<!-- SERVICES -->
+<section class="page" id="services">
+ <div class="page-title">Our Services</div>
+ <div class="description">Explore digital services available at Boostora AI Hub.</div>
+ <div class="grid">
+  <div class="service"><div class="emoji">🤖</div><h3>AI Tools</h3><p>AI subscriptions and productivity tools.</p><div class="price">Price not set</div><button class="buy" onclick="serviceInfo('AI Tools')">View Details</button></div>
+  <div class="service"><div class="emoji">🌐</div><h3>VPN</h3><p>VPN subscriptions and digital plans.</p><div class="price">Price not set</div><button class="buy" onclick="serviceInfo('VPN')">View Details</button></div>
+  <div class="service"><div class="emoji">📱</div><h3>Social Media</h3><p>Available social media services.</p><div class="price">Price not set</div><button class="buy" onclick="serviceInfo('Social Media')">View Details</button></div>
+  <div class="service"><div class="emoji">✨</div><h3>Other Services</h3><p>More digital services coming soon.</p><div class="price">Price not set</div><button class="buy" onclick="serviceInfo('Other Services')">View Details</button></div>
+ </div>
+ <div class="note" style="margin-top:16px">সার্ভিস ও দাম Admin Panel যুক্ত হওয়ার পর এখানে যোগ করা যাবে।</div>
 </section>
 
-<section id="deposit" class="page">
-  <h1 class="page-title">Deposit</h1><p class="sub">পেমেন্টের তথ্য দিয়ে ডিপোজিট রিকোয়েস্ট পাঠাও।</p>
-  <div class="panel">
-    <div class="field"><label>পেমেন্ট মাধ্যম নির্বাচন</label><div class="method-grid">
-      <button class="method selected" data-method="bKash" onclick="selectMethod(this)"><strong>🩷 bKash</strong><small>Personal / Merchant</small></button>
-      <button class="method" data-method="Nagad" onclick="selectMethod(this)"><strong>🟠 Nagad</strong><small>Personal / Merchant</small></button>
-      <button class="method" data-method="Rocket" onclick="selectMethod(this)"><strong>🟣 Rocket</strong><small>Personal / Merchant</small></button>
-    </div></div>
-    <div class="status" id="paymentInfo">পেমেন্ট নম্বর Admin Panel থেকে যোগ করতে হবে। টাকা পাঠানোর আগে অফিসিয়াল নম্বর যাচাই করো।</div>
-    <div class="field"><label>ডিপোজিটের পরিমাণ (৳)</label><input id="depositAmount" type="number" min="1" placeholder="যেমন: 500"></div>
-    <div class="field"><label>যে নম্বর থেকে পাঠিয়েছ</label><input id="sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>
-    <div class="field"><label>Transaction ID</label><input id="trx" placeholder="TrxID লিখো"></div>
-    <button class="primary full" onclick="submitDeposit()">Submit Deposit Request</button>
-    <p class="note">রিকোয়েস্ট পাঠালেই ব্যালেন্স বাড়বে না। Admin পেমেন্ট যাচাই করে অনুমোদন করলে ব্যালেন্স আপডেট হবে।</p>
-  </div>
+<!-- WALLET -->
+<section class="page" id="wallet">
+ <div class="page-title">My Wallet</div>
+ <div class="description">Manage your deposits and payment information.</div>
+ <div class="balance">
+  <div class="balance-top"><span>AVAILABLE BALANCE</span><span>৳</span></div>
+  <div class="amount">৳ 0.00</div>
+  <div class="muted">Demo balance — real balance is not connected.</div>
+ </div>
+ <h2>Deposit Method</h2>
+ <div class="payment-option"><div class="pay-icon bk">b</div><div><strong>bKash</strong><small>Manual payment</small></div></div>
+ <div class="payment-option"><div class="pay-icon ng">N</div><div><strong>Nagad</strong><small>Manual payment</small></div></div>
+ <div class="note">এটি এখন শুধু ডিজাইন। আসল নম্বর, Transaction ID যাচাই এবং ব্যালেন্স যোগ করার ব্যবস্থা Backend তৈরির পর চালু হবে।</div>
+ <button class="primary" style="width:100%;margin-top:16px" onclick="go('deposit')">Continue to Deposit</button>
 </section>
 
-<section id="wallet" class="page">
-  <h1 class="page-title">My Wallet</h1><p class="sub">ব্যালেন্স ও ডিপোজিটের অবস্থা দেখো।</p>
-  <div class="panel balance"><div class="wallet-icon">▣</div><div class="balance-info"><small>Available Balance</small><div class="amount" id="walletBalance">৳ 0.00</div></div></div>
-  <div class="quick-grid">
-    <button class="quick" onclick="showPage('deposit')"><span>＋</span>Deposit</button>
-    <button class="quick" onclick="showPage('history')"><span>◷</span>History</button>
-  </div>
-  <div class="panel"><b>Wallet Notice</b><p class="note">এই ডেমোতে আসল টাকা গ্রহণ বা ব্যালেন্স পরিবর্তন হয় না। নিরাপদ পেমেন্ট যাচাইয়ের জন্য সার্ভার ও Admin approval প্রয়োজন।</p></div>
+<!-- DEPOSIT -->
+<section class="page" id="deposit">
+ <div class="page-title">Deposit</div>
+ <div class="description">Choose a payment method and enter your transaction details.</div>
+ <div class="field"><label>Payment Method</label>
+  <select id="method"><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select>
+ </div>
+ <div class="field"><label>Amount (৳)</label><input id="amount" type="number" min="1" placeholder="Enter amount"></div>
+ <div class="field"><label>Transaction ID</label><input id="trx" type="text" placeholder="Enter Transaction ID"></div>
+ <div class="note">Demo form only. এখন কোনো পেমেন্ট নম্বর বা টাকা পাঠাবে না। এই ফর্ম এখনো কোনো তথ্য সার্ভারে জমা করে না।</div>
+ <button class="primary" style="width:100%;margin-top:17px" onclick="demoSubmit()">Submit Deposit Request</button>
 </section>
 
-<section id="history" class="page">
-  <h1 class="page-title">Transaction History</h1><p class="sub">তোমার ডিপোজিট রিকোয়েস্টের তালিকা।</p>
-  <div class="panel" id="historyList"><p class="note">এখনো কোনো রিকোয়েস্ট নেই।</p></div>
+<!-- ORDERS -->
+<section class="page" id="orders">
+ <div class="page-title">My Orders</div>
+ <div class="description">Track your service orders.</div>
+ <div class="empty"><div style="font-size:35px">📦</div><h3>No orders yet</h3><p>When you place an order, it will appear here.</p><button class="primary" onclick="go('services')">Browse Services</button></div>
 </section>
 
-<section id="profile" class="page">
-  <h1 class="page-title">My Profile</h1><p class="sub">অ্যাকাউন্টের তথ্য ও সেটিংস।</p>
-  <div class="panel">
-    <div class="list-item"><div class="list-icon">👤</div><div><b>Telegram User</b><small>লাইভ ইউজার তথ্য যুক্ত করতে Telegram WebApp SDK ও backend লাগবে।</small></div></div>
-    <div class="list-item"><div class="list-icon">⚙</div><div><b>Settings</b><small>অ্যাকাউন্ট ও পছন্দ</small></div></div>
-    <div class="list-item"><div class="list-icon">🔒</div><div><b>Privacy & Terms</b><small>গোপনীয়তা ও ব্যবহারের শর্ত</small></div></div>
-    <div class="list-item"><div class="list-icon">ℹ</div><div><b>About Boostora</b><small>ডিজিটাল সার্ভিস প্ল্যাটফর্ম</small></div></div>
-  </div>
+<!-- PROFILE -->
+<section class="page" id="profile">
+ <div class="page-title">My Profile</div>
+ <div class="description">Your account information.</div>
+ <div class="info-card">
+  <div class="list-row"><span>Name</span><strong id="profileName">Guest User</strong></div>
+  <div class="list-row"><span>Telegram ID</span><strong id="profileId">Not connected</strong></div>
+  <div class="list-row"><span>Account</span><strong>Demo</strong></div>
+ </div>
+ <h2>More</h2>
+ <div class="info-card">
+  <div class="list-row"><span>📦 Order History</span><button class="link" onclick="go('orders')">Open</button></div>
+  <div class="list-row"><span>💳 Wallet</span><button class="link" onclick="go('wallet')">Open</button></div>
+  <div class="list-row"><span>💬 Support</span><button class="link" onclick="go('support')">Open</button></div>
+ </div>
 </section>
 
-<section id="referral" class="page">
-  <h1 class="page-title">Referral Program</h1><p class="sub">বন্ধুদের আমন্ত্রণের ফিচার।</p>
-  <div class="panel"><div style="font-size:42px">♧</div><b>Invite Friends</b><p class="note">রেফারেল লিংক ও রিওয়ার্ড backend থেকে তৈরি ও যাচাই করতে হবে।</p><button class="primary full" onclick="toast('Referral link backend যুক্ত হলে এখানে আসবে')">Copy Referral Link</button></div>
+<!-- SUPPORT -->
+<section class="page" id="support">
+ <div class="page-title">Support</div>
+ <div class="description">Need help? Contact our support team.</div>
+ <div class="info-card">
+  <div style="font-size:28px">💬</div>
+  <h3>Customer Support</h3>
+  <p class="muted">Support contact will be added before launch.</p>
+ </div>
 </section>
 
-<section id="support" class="page">
-  <h1 class="page-title">Support</h1><p class="sub">সাহায্য প্রয়োজন হলে যোগাযোগ করো।</p>
-  <div class="panel"><div class="list-item"><div class="list-icon">☏</div><div><b>Customer Support</b><small>এখানে তোমার অফিসিয়াল Telegram support link যুক্ত হবে।</small></div></div><p class="note">সাপোর্ট লিংক Admin Panel বা কোডের কনফিগারেশন থেকে বসাতে হবে।</p></div>
-</section>
-
-<section id="offers" class="page">
-  <h1 class="page-title">Offers</h1><p class="sub">চলমান অফার ও ডিসকাউন্ট।</p>
-  <div class="panel"><b>কোনো অফার এখনো যোগ করা হয়নি</b><p class="note">সত্যিকারের অফার থাকলে Admin Panel থেকে প্রকাশ করো।</p></div>
-</section>
-</main>
+<div class="footer">BOOSTORA AI HUB · DIGITAL SERVICES</div>
+</div>
 
 <nav class="bottom">
- <button class="nav active" data-page="home" onclick="showPage('home')"><span>⌂</span>Home</button>
- <button class="nav" data-page="services" onclick="showPage('services')"><span>▦</span>Services</button>
- <button class="nav" data-page="wallet" onclick="showPage('wallet')"><span>▣</span>Wallet</button>
- <button class="nav" data-page="offers" onclick="showPage('offers')"><span>◇</span>Offers</button>
- <button class="nav" data-page="profile" onclick="showPage('profile')"><span>♙</span>Profile</button>
+ <button class="nav-btn active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button>
+ <button class="nav-btn" data-page="services" onclick="go('services')"><span>▦</span>Services</button>
+ <button class="nav-btn" data-page="wallet" onclick="go('wallet')"><span>◈</span>Wallet</button>
+ <button class="nav-btn" data-page="orders" onclick="go('orders')"><span>▤</span>Orders</button>
+ <button class="nav-btn" data-page="profile" onclick="go('profile')"><span>◎</span>Profile</button>
 </nav>
-<div class="toast" id="toast"></div>
-</div>
+
 <script>
-let selectedMethod='bKash';
-let requests=[];
-function showPage(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
- document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id));
+const tg = window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+function go(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const target=document.getElementById(page);
+ if(target) target.classList.add('active');
+ document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===page);
+ });
  window.scrollTo({top:0,behavior:'smooth'});
 }
-function toast(message){
- const el=document.getElementById('toast');el.textContent=message;el.style.display='block';
- clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2600);
+
+function serviceInfo(name){
+ alert(name+" details will be added when the service catalog and admin panel are ready.");
 }
-function openService(name){toast(name+' প্যাকেজ যুক্ত করতে Admin থেকে সার্ভিস যোগ করতে হবে।')}
-function selectMethod(button){
- selectedMethod=button.dataset.method;
- document.querySelectorAll('.method').forEach(m=>m.classList.toggle('selected',m===button));
-}
-function submitDeposit(){
- const amount=Number(document.getElementById('depositAmount').value);
- const sender=document.getElementById('sender').value.trim();
+
+function demoSubmit(){
+ const amount=document.getElementById('amount').value;
  const trx=document.getElementById('trx').value.trim();
- if(!amount||amount<=0){toast('সঠিক ডিপোজিটের পরিমাণ লিখো।');return}
- if(!sender||!trx){toast('পেমেন্ট নম্বর ও Transaction ID পূরণ করো।');return}
- if(requests.some(r=>r.trx.toLowerCase()===trx.toLowerCase())){toast('এই Transaction ID আগেই দেওয়া হয়েছে।');return}
- requests.unshift({amount,method:selectedMethod,sender,trx,status:'Pending',date:new Date().toLocaleString('bn-BD')});
- renderHistory();showPage('history');toast('ডেমো রিকোয়েস্ট তৈরি হয়েছে; এটি সার্ভারে পাঠানো হয়নি।');
- document.getElementById('depositAmount').value='';
- document.getElementById('sender').value='';document.getElementById('trx').value='';
+ if(!amount || Number(amount)<=0 || !trx){
+  alert("Please enter an amount and Transaction ID.");
+  return;
+ }
+ alert("এটি Demo Form। কোনো পেমেন্ট রিকোয়েস্ট জমা হয়নি। Backend যুক্ত হলে এই ব্যবস্থা চালু হবে।");
 }
-function renderHistory(){
- const box=document.getElementById('historyList');
- if(!requests.length){box.innerHTML='<p class="note">এখনো কোনো রিকোয়েস্ট নেই।</p>';return}
- box.innerHTML=requests.map(r=>`<div class="list-item"><div class="list-icon">৳</div><div><b>${r.method} · ৳ ${r.amount.toFixed(2)}</b><small>${r.date}<br>TrxID: ${escapeHtml(r.trx)}</small></div><span style="color:#ffe16a;font-size:11px">${r.status}</span></div>`).join('');
+
+if(tg?.initDataUnsafe?.user){
+ const user=tg.initDataUnsafe.user;
+ const name=user.first_name || "User";
+ document.getElementById('welcome').textContent="Welcome, "+name+" 👋";
+ document.getElementById('profileName').textContent=name;
+ document.getElementById('profileId').textContent=user.id || "Connected";
+ document.getElementById('avatar').textContent=name.charAt(0).toUpperCase();
 }
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script>
 </body>
 </html>
