@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boostora AI Hub | Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07130f;color:#eafff2;font-family:Arial,sans-serif}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#0b1c15;border-right:1px solid #193c2a;padding:25px 16px}
+.logo{font-size:21px;font-weight:800;color:#35ed91;margin-bottom:35px}
+.logo span{color:#b3ffd2}
+.menu-title{font-size:11px;color:#648675;margin:22px 10px 10px}
+.nav{display:block;width:100%;text-align:left;padding:13px 14px;margin:5px 0;border:0;border-radius:10px;background:transparent;color:#a9c5b5;font-size:14px;cursor:pointer}
+.nav.active,.nav:hover{background:#123b27;color:#54f5a0}
+.main{flex:1;padding:28px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.top h1{font-size:25px}
+.status{color:#52ed9b;font-size:12px;background:#103522;padding:9px 13px;border-radius:20px}
+.sub{color:#829c8d;font-size:13px;margin-top:7px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:25px 0}
+.card{background:linear-gradient(145deg,#10291d,#0b1b14);border:1px solid #1c4931;border-radius:15px;padding:20px}
+.card p{font-size:13px;color:#91ad9c}
+.card h2{font-size:27px;margin-top:13px;color:#58f3a0}
+.panel{background:#0c1e15;border:1px solid #1b3d2b;border-radius:15px;padding:22px;margin-top:18px}
+.panel h3{font-size:17px;margin-bottom:12px}
+.muted{font-size:13px;color:#8da998;line-height:1.7}
+.action{background:#19bd70;color:#04170d;border:0;padding:11px 16px;border-radius:9px;font-weight:700;cursor:pointer}
+.action:hover{background:#48e997}
+.section{display:none}
+.section.active{display:block}
+table{width:100%;border-collapse:collapse;margin-top:15px;font-size:13px}
+th,td{text-align:left;padding:13px 9px;border-bottom:1px solid #1c3829}
+th{color:#8eae9b}
+.mobile-menu{display:none}
+@media(max-width:850px){
+.sidebar{width:205px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.main{padding:18px}
+}
+@media(max-width:600px){
+.app{display:block}
+.sidebar{width:100%;padding:15px}
+.logo{margin-bottom:12px}
+.menu-title{display:none}
+.nav{display:inline-block;width:auto;padding:10px;margin:3px;font-size:12px}
+.main{padding:17px}
+.top h1{font-size:20px}
+.cards{gap:10px}
+.card{padding:15px}
+.card h2{font-size:23px}
+.panel{padding:16px;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="logo">Boostora <span>AI Hub</span></div>
+<div class="menu-title">MAIN MENU</div>
+<button class="nav active" onclick="show('dashboard',this)">▦ Dashboard</button>
+<button class="nav" onclick="show('products',this)">◇ Products</button>
+<button class="nav" onclick="show('orders',this)">▤ Orders</button>
+<button class="nav" onclick="show('payments',this)">৳ Payments</button>
+<button class="nav" onclick="show('customers',this)">♙ Customers</button>
+<div class="menu-title">SYSTEM</div>
+<button class="nav" onclick="show('settings',this)">⚙ Settings</button>
+</aside>
+
+<main class="main">
+<div class="top">
+<div>
+<h1 id="pageTitle">Dashboard</h1>
+<p class="sub">Welcome to your control center.</p>
+</div>
+<div class="status">● Admin Panel Preview</div>
+</div>
+
+<section id="dashboard" class="section active">
+<div class="cards">
+<div class="card"><p>Total Products</p><h2>—</h2></div>
+<div class="card"><p>Total Orders</p><h2>—</h2></div>
+<div class="card"><p>Pending Orders</p><h2>—</h2></div>
+<div class="card"><p>Total Revenue</p><h2>৳ —</h2></div>
+</div>
+<div class="panel">
+<h3>Welcome to Boostora AI Hub</h3>
+<p class="muted">Your digital services management dashboard. Connect your secure Supabase backend to display real products, orders and payment information.</p>
+</div>
+<div class="panel">
+<h3>Quick Overview</h3>
+<p class="muted">Products, customer orders and payment verification will appear here after backend integration.</p>
+</div>
+</section>
+
+<section id="products" class="section">
+<div class="panel">
+<h3>Products Management</h3>
+<p class="muted">Manage your AI tools, subscriptions, VPN and other digital services.</p>
+<button class="action" onclick="alert('Backend connection is not enabled yet.')">+ Add Product</button>
+</div>
+</section>
+
+<section id="orders" class="section">
+<div class="panel">
+<h3>Customer Orders</h3>
+<p class="muted">Customer orders will appear here after secure database connection.</p>
+</div>
+</section>
+
+<section id="payments" class="section">
+<div class="panel">
+<h3>Payment Verification</h3>
+<p class="muted">Review transaction IDs and payment status after backend integration.</p>
+</div>
+</section>
+
+<section id="customers" class="section">
+<div class="panel">
+<h3>Customers</h3>
+<p class="muted">Customer information will be available here with proper access permissions.</p>
+</div>
+</section>
+
+<section id="settings" class="section">
+<div class="panel">
+<h3>Settings</h3>
+<p class="muted">Admin account and application settings.</p>
+</div>
+</section>
+</main>
+</div>
+<script>
+function show(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');
+document.getElementById('pageTitle').textContent=
+id.charAt(0).toUpperCase()+id.slice(1);
+}
+</script>
+</body>
+</html>
