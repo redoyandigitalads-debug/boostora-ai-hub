@@ -2,205 +2,251 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boostora AI Hub Admin</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#07130e;
- color:#eafff2;
- font-family:Arial,sans-serif;
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
-}
-.login{
- width:100%;
- max-width:400px;
- background:#0d2016;
- border:1px solid #205239;
- border-radius:18px;
- padding:25px;
-}
-.logo{
- color:#4af19a;
- font-size:25px;
- font-weight:bold;
- margin-bottom:25px;
-}
-h2{margin-top:0}
-p{color:#9bb5a4;line-height:1.6}
-label{display:block;margin-top:15px}
-input{
- width:100%;
- padding:14px;
- margin-top:8px;
- border-radius:9px;
- border:1px solid #315c43;
- background:#07160e;
- color:white;
- font-size:16px;
-}
-button{
- width:100%;
- padding:14px;
- margin-top:20px;
- border:0;
- border-radius:9px;
- background:#24ce7b;
- color:#06180e;
- font-weight:bold;
- font-size:16px;
- cursor:pointer;
-}
-#error{color:#ff9292;font-size:14px}
-#dashboard{display:none}
-</style>
-</head>
-<body>
-
-<div class="login" id="loginPage">
- <div class="logo">Boostora AI Hub</div>
- <h2>Admin Login</h2>
- <p>Sign in to your administration account.</p>
-
- <form id="loginForm">
-  <label>Email Address</label>
-  <input id="email" type="email"
-   placeholder="Admin email" required>
-
-  <label>Password</label>
-  <input id="password" type="password"
-   placeholder="Password" required>
-
-  <button type="submit" id="loginButton">
-   Login to Dashboard
-  </button>
- </form>
-
- <p id="error"></p>
-</div>
-
-<div class="login" id="dashboard">
- <div class="logo">Boostora AI Hub</div>
- <h2>Admin Dashboard</h2>
- <p>Welcome to your Admin Panel.</p>
- <p id="adminEmail"></p>
- <button id="logout">Logout</button>
-</div>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boostora AI Hub | Admin</title>
 <script type="module">
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-// Supabase Project URL
-const SUPABASE_URL =
-"https://ytqymmayhzgdzqvbmfxy.supabase.co";
-
-// Supabase Publishable Key
-const SUPABASE_KEY =
-"sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
-
-// Admin Email
+const SUPABASE_URL = "https://ytqymmayhzgdzqvbmfxy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
 const ADMIN_EMAIL = "redoyanmd991@gmail.com";
 
-const client = createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+let editingId = null;
 
-const loginPage = document.getElementById("loginPage");
-const dashboard = document.getElementById("dashboard");
-const errorBox = document.getElementById("error");
-const loginButton = document.getElementById("loginButton");
+const $ = id => document.getElementById(id);
+const msg = (text, error=false) => {
+  $("message").textContent = text;
+  $("message").style.color = error ? "#ff7777" : "#43e6a0";
+};
 
-function showDashboard(email){
- loginPage.style.display = "none";
- dashboard.style.display = "block";
- document.getElementById("adminEmail").textContent =
- "Logged in as: " + email;
-}
-
-function showLogin(){
- dashboard.style.display = "none";
- loginPage.style.display = "block";
-}
-
-async function checkSession(){
- try{
-  const {data,error} = await client.auth.getSession();
-
-  if(error) throw error;
-
-  if(data.session){
-   const email = data.session.user.email || "";
-
-   if(email.toLowerCase() === ADMIN_EMAIL.toLowerCase()){
-    showDashboard(email);
-   }else{
-    await client.auth.signOut();
-    showLogin();
-   }
-  }else{
-   showLogin();
-  }
- }catch(error){
-  showLogin();
-  errorBox.textContent = error.message;
- }
-}
-
-document.getElementById("loginForm")
-.addEventListener("submit",async function(e){
-
- e.preventDefault();
-
- errorBox.textContent = "";
- loginButton.disabled = true;
- loginButton.textContent = "Please wait...";
-
- const email =
- document.getElementById("email").value.trim();
-
- const password =
- document.getElementById("password").value;
-
- try{
-  const {data,error} =
-  await client.auth.signInWithPassword({
-   email:email,
-   password:password
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  msg("Logging in...");
+  const { error } = await db.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
   });
+  if (error) return msg(error.message, true);
+  await checkLogin();
+});
 
-  if(error) throw error;
+async function checkLogin() {
+  const { data } = await db.auth.getSession();
+  const user = data.session?.user;
+  if (!user) return;
+  if (user.email !== ADMIN_EMAIL) {
+    await db.auth.signOut();
+    return msg("Unauthorized account.", true);
+  }
+  $("login").hidden = true;
+  $("dashboard").hidden = false;
+  await loadProducts();
+  await loadOrders();
+}
 
-  if(!data.user ||
-  data.user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
-   await client.auth.signOut();
-   throw new Error("This account is not authorized.");
+$("logout").onclick = async () => {
+  await db.auth.signOut();
+  location.reload();
+};
+
+$("productForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const product = {
+    name: $("pname").value.trim(),
+    description: $("pdescription").value.trim(),
+    price: Number($("pprice").value),
+    category: $("pcategory").value.trim(),
+    is_active: $("pactive").checked
+  };
+
+  if (!product.name || !Number.isFinite(product.price) || product.price < 0) {
+    return msg("Enter a valid product name and price.", true);
   }
 
-  showDashboard(data.user.email);
+  const result = editingId
+    ? await db.from("products").update(product).eq("id", editingId)
+    : await db.from("products").insert(product);
 
- }catch(error){
-  errorBox.textContent = error.message;
- }finally{
-  loginButton.disabled = false;
-  loginButton.textContent = "Login to Dashboard";
- }
+  if (result.error) return msg(result.error.message, true);
+
+  msg(editingId ? "Product updated!" : "Product added!");
+  resetForm();
+  await loadProducts();
 });
 
-document.getElementById("logout")
-.addEventListener("click",async()=>{
- await client.auth.signOut();
- showLogin();
-});
+function resetForm() {
+  editingId = null;
+  $("productForm").reset();
+  $("pactive").checked = true;
+  $("saveProduct").textContent = "Add Product";
+  $("cancelEdit").hidden = true;
+}
 
-checkSession();
+$("cancelEdit").onclick = resetForm;
+
+async function loadProducts() {
+  const { data, error } = await db.from("products")
+    .select("*").order("id", { ascending: false });
+
+  if (error) return msg(error.message, true);
+
+  $("products").replaceChildren();
+  (data || []).forEach(p => {
+    const card = document.createElement("div");
+    card.className = "item";
+
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = p.name;
+    const detail = document.createElement("p");
+    detail.textContent = `${p.category || "Other"} • ৳${p.price} • ${p.is_active ? "Active" : "Inactive"}`;
+    info.append(name, detail);
+
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.onclick = () => {
+      editingId = p.id;
+      $("pname").value = p.name || "";
+      $("pdescription").value = p.description || "";
+      $("pprice").value = p.price ?? "";
+      $("pcategory").value = p.category || "";
+      $("pactive").checked = !!p.is_active;
+      $("saveProduct").textContent = "Update Product";
+      $("cancelEdit").hidden = false;
+      window.scrollTo({top: 0, behavior: "smooth"});
+    };
+
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+    del.className = "danger";
+    del.onclick = async () => {
+      if (!confirm("Delete this product?")) return;
+      const { error } = await db.from("products").delete().eq("id", p.id);
+      if (error) return msg(error.message, true);
+      msg("Product deleted.");
+      await loadProducts();
+    };
+
+    card.append(info, edit, del);
+    $("products").append(card);
+  });
+}
+
+async function loadOrders() {
+  const { data, error } = await db.from("orders")
+    .select("*").order("id", { ascending: false });
+
+  if (error) return msg("Orders: " + error.message, true);
+
+  $("orders").replaceChildren();
+  (data || []).forEach(o => {
+    const card = document.createElement("div");
+    card.className = "item";
+    const info = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = o.customer_name || "Customer";
+    const detail = document.createElement("p");
+    detail.textContent =
+      `Order #${o.id} • ৳${o.amount} • Transaction: ${o.transaction_id || "N/A"}`;
+    info.append(name, detail);
+
+    const status = document.createElement("select");
+    ["pending", "paid", "completed", "cancelled"].forEach(s => {
+      const option = document.createElement("option");
+      option.value = s;
+      option.textContent = s;
+      status.append(option);
+    });
+    status.value = o.status || "pending";
+    status.onchange = async () => {
+      const { error } = await db.from("orders")
+        .update({status: status.value}).eq("id", o.id);
+      if (error) {
+        msg(error.message, true);
+        status.value = o.status || "pending";
+      } else {
+        o.status = status.value;
+        msg("Order status updated.");
+      }
+    };
+
+    card.append(info, status);
+    $("orders").append(card);
+  });
+}
+
+checkLogin();
 </script>
 
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07110e;color:#eafff4;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:850px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{color:#45e6a0;font-size:23px}
+h2{color:#45e6a0;font-size:19px}
+.panel{background:#10221b;border:1px solid #244b39;border-radius:14px;padding:18px;margin:18px 0}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;background:#071a12;border:1px solid #315a43;border-radius:8px;color:white}
+textarea{min-height:75px}
+button{background:#35d995;color:#062014;border:0;border-radius:8px;padding:11px 15px;font-weight:bold;margin:4px;cursor:pointer}
+.danger{background:#a83c49;color:white}
+.item{background:#0a1912;border:1px solid #244b39;border-radius:10px;padding:12px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.item p{color:#a9c7b5;font-size:13px;overflow-wrap:anywhere}
+small{color:#9bbba8}
+#message{min-height:22px}
+[hidden]{display:none!important}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+<header>
+<h1>Boostora AI Hub</h1>
+<button id="logout" hidden>Logout</button>
+</header>
+
+<p id="message"></p>
+
+<section id="login" class="panel">
+<h2>Admin Login</h2>
+<form id="loginForm">
+<label>Email</label>
+<input id="email" type="email" required>
+<label>Password</label>
+<input id="password" type="password" required>
+<button type="submit">Login</button>
+</form>
+</section>
+
+<main id="dashboard" hidden>
+<section class="panel">
+<h2>➕ Add / Edit Product</h2>
+<form id="productForm">
+<label>Product Name</label>
+<input id="pname" required>
+<label>Description</label>
+<textarea id="pdescription"></textarea>
+<label>Price (BDT)</label>
+<input id="pprice" type="number" min="0" step="0.01" required>
+<label>Category</label>
+<input id="pcategory" placeholder="AI Tools, VPN, Services">
+<label><input id="pactive" type="checkbox" checked style="width:auto"> Active Product</label>
+<button id="saveProduct" type="submit">Add Product</button>
+<button id="cancelEdit" type="button" hidden>Cancel Edit</button>
+</form>
+</section>
+
+<section class="panel">
+<h2>📦 Products</h2>
+<div id="products">Loading...</div>
+</section>
+
+<section class="panel">
+<h2>🧾 Customer Orders</h2>
+<div id="orders">Loading...</div>
+</section>
+</main>
+</div>
 </body>
 </html>
