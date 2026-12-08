@@ -1,677 +1,747 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07110d">
-<title>Boostora AI Hub — Admin</title>
-
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-const SUPABASE_URL = "https://ytqymmayhzgdzqvbmfxy.supabase.co";
-const SUPABASE_KEY = "sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
-const ADMIN_EMAIL = "redoyanmd991@gmail.com";
-const BUCKET = "product-images";
-
-const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = id => document.getElementById(id);
-
-let editingId = null;
-let currentImageUrl = "";
-
-function notify(message, error = false) {
-  $("message").textContent = message;
-  $("message").className = error ? "message error" : "message success";
-}
-
-function showError(error, prefix = "Error") {
-  console.error(prefix, error);
-  notify(prefix + ": " + (error?.message || "Unknown error"), true);
-}
-
-function setBusy(busy) {
-  $("saveProduct").disabled = busy;
-  $("saveProduct").textContent = busy
-    ? "Please wait..."
-    : editingId ? "Save Changes" : "＋ Add Product";
-}
-
-/* LOGIN */
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  notify("Signing in...");
-
-  try {
-    const { error } = await db.auth.signInWithPassword({
-      email: $("email").value.trim(),
-      password: $("password").value
-    });
-    if (error) throw error;
-    await checkLogin();
-  } catch (error) {
-    showError(error, "Login failed");
-  }
-});
-
-async function checkLogin() {
-  try {
-    const { data, error } = await db.auth.getSession();
-    if (error) throw error;
-
-    const user = data.session?.user;
-    if (!user) return;
-
-    if (user.email !== ADMIN_EMAIL) {
-      await db.auth.signOut();
-      notify("Unauthorized account.", true);
-      return;
-    }
-
-    $("login").hidden = true;
-    $("dashboard").hidden = false;
-    $("logout").hidden = false;
-
-    await loadProducts();
-    await loadOrders();
-  } catch (error) {
-    showError(error, "Session error");
-  }
-}
-
-$("logout").onclick = async () => {
-  await db.auth.signOut();
-  location.reload();
-};
-
-/* IMAGE PREVIEW */
-$("imageFile").addEventListener("change", () => {
-  const file = $("imageFile").files[0];
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    notify("Choose a valid image.", true);
-    $("imageFile").value = "";
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    notify("Image must be smaller than 5 MB.", true);
-    $("imageFile").value = "";
-    return;
-  }
-
-  $("preview").src = URL.createObjectURL(file);
-  $("previewBox").hidden = false;
-  $("imageHint").textContent = "Selected: " + file.name;
-  notify("Image ready.");
-});
-
-/* IMAGE UPLOAD */
-async function uploadImage(file) {
-  const { data: sessionData, error: sessionError } =
-    await db.auth.getSession();
-
-  if (sessionError) throw sessionError;
-
-  const user = sessionData.session?.user;
-  if (!user || user.email !== ADMIN_EMAIL) {
-    throw new Error("Please login with the admin account.");
-  }
-
-  const extension = file.name.includes(".")
-    ? file.name.split(".").pop().toLowerCase()
-    : "jpg";
-
-  const allowed = ["jpg", "jpeg", "png", "webp", "gif"];
-  const safeExtension = allowed.includes(extension) ? extension : "jpg";
-  const path = Date.now() + "-" + crypto.randomUUID() + "." + safeExtension;
-
-  const { data, error } = await db.storage
-    .from(BUCKET)
-    .upload(path, file, {
-      cacheControl: "3600",
-      upsert: false,
-      contentType: file.type || undefined
-    });
-
-  if (error) throw error;
-
-  const { data: publicData } = db.storage
-    .from(BUCKET)
-    .getPublicUrl(data.path);
-
-  if (!publicData?.publicUrl) {
-    throw new Error("Could not create image URL.");
-  }
-
-  return publicData.publicUrl;
-}
-
-/* PRODUCT FORM */
-$("productForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const name = $("pname").value.trim();
-  const price = Number($("pprice").value);
-
-  if (!name || !Number.isFinite(price) || price < 0) {
-    notify("Enter a valid product name and price.", true);
-    return;
-  }
-
-  setBusy(true);
-
-  try {
-    let imageUrl = currentImageUrl;
-    const file = $("imageFile").files[0];
-
-    if (file) {
-      notify("Uploading image...");
-      imageUrl = await uploadImage(file);
-    }
-
-    const product = {
-      name,
-      description: $("pdescription").value.trim(),
-      price,
-      category: $("pcategory").value.trim(),
-      is_active: $("pactive").checked,
-      image_url: imageUrl || null
-    };
-
-    notify("Saving product...");
-
-    const result = editingId
-      ? await db.from("products").update(product).eq("id", editingId)
-      : await db.from("products").insert(product);
-
-    if (result.error) throw result.error;
-
-    notify(editingId ? "Product updated!" : "Product added!");
-    resetForm();
-    await loadProducts();
-
-  } catch (error) {
-    showError(error, "Product save failed");
-  } finally {
-    setBusy(false);
-  }
-});
-
-function resetForm() {
-  editingId = null;
-  currentImageUrl = "";
-  $("productForm").reset();
-  $("pactive").checked = true;
-  $("previewBox").hidden = true;
-  $("preview").src = "";
-  $("imageHint").textContent = "Choose an image from your Gallery";
-  $("cancelEdit").hidden = true;
-  $("saveProduct").textContent = "＋ Add Product";
-}
-
-$("cancelEdit").onclick = resetForm;
-
-/* PRODUCTS */
-async function loadProducts() {
-  $("products").innerHTML = '<div class="loading">Loading products...</div>';
-
-  try {
-    const { data, error } = await db.from("products")
-      .select("*").order("id", { ascending: false });
-
-    if (error) throw error;
-
-    $("productCount").textContent = (data || []).length;
-    $("activeCount").textContent =
-      (data || []).filter(p => p.is_active).length;
-
-    $("products").replaceChildren();
-
-    if (!data?.length) {
-      $("products").innerHTML = '<div class="empty">No products yet.</div>';
-      return;
-    }
-
-    data.forEach(p => {
-      const card = document.createElement("article");
-      card.className = "product-card";
-
-      const photo = document.createElement("div");
-      photo.className = "product-photo";
-
-      if (p.image_url) {
-        const img = document.createElement("img");
-        img.src = p.image_url;
-        img.alt = p.name || "Product";
-        photo.append(img);
-      } else {
-        photo.textContent = "✦";
-      }
-
-      const info = document.createElement("div");
-      info.className = "product-info";
-
-      const category = document.createElement("span");
-      category.className = "category-tag";
-      category.textContent = p.category || "Other";
-
-      const title = document.createElement("h3");
-      title.textContent = p.name || "Untitled";
-
-      const description = document.createElement("p");
-      description.className = "product-description";
-      description.textContent = p.description || "No description";
-
-      const price = document.createElement("strong");
-      price.className = "price";
-      price.textContent = "৳" + p.price;
-
-      const status = document.createElement("span");
-      status.className = p.is_active ? "status active" : "status inactive";
-      status.textContent = p.is_active ? "● Active" : "● Inactive";
-
-      info.append(category, title, description, price, status);
-
-      const actions = document.createElement("div");
-      actions.className = "card-actions";
-
-      const edit = document.createElement("button");
-      edit.className = "edit-btn";
-      edit.textContent = "Edit";
-
-      edit.onclick = () => {
-        editingId = p.id;
-        currentImageUrl = p.image_url || "";
-
-        $("pname").value = p.name || "";
-        $("pdescription").value = p.description || "";
-        $("pprice").value = p.price ?? "";
-        $("pcategory").value = p.category || "";
-        $("pactive").checked = !!p.is_active;
-        $("imageFile").value = "";
-
-        if (currentImageUrl) {
-          $("preview").src = currentImageUrl;
-          $("previewBox").hidden = false;
-          $("imageHint").textContent = "Current image";
-        } else {
-          $("previewBox").hidden = true;
-          $("imageHint").textContent = "Choose an image from your Gallery";
-        }
-
-        $("saveProduct").textContent = "Save Changes";
-        $("cancelEdit").hidden = false;
-        $("formPanel").scrollIntoView({ behavior: "smooth" });
-      };
-
-      const del = document.createElement("button");
-      del.className = "delete-btn";
-      del.textContent = "Delete";
-
-      del.onclick = async () => {
-        if (!confirm("Delete this product?")) return;
-
-        const { error } = await db.from("products")
-          .delete().eq("id", p.id);
-
-        if (error) return showError(error, "Delete failed");
-
-        notify("Product deleted.");
-        await loadProducts();
-      };
-
-      actions.append(edit, del);
-      card.append(photo, info, actions);
-      $("products").append(card);
-    });
-
-  } catch (error) {
-    showError(error, "Product loading failed");
-    $("products").textContent = error.message || "Could not load products.";
-  }
-}
-
-/* ORDERS */
-const ORDER_STATUSES = [
-  "pending",
-  "processing",
-  "paid",
-  "completed",
-  "cancelled"
-];
-
-async function loadOrders() {
-  $("orders").innerHTML = '<div class="loading">Loading orders...</div>';
-
-  try {
-    const { data: orders, error } = await db.from("orders")
-      .select("*").order("id", { ascending: false });
-
-    if (error) throw error;
-
-    const { data: products, error: productError } = await db.from("products")
-      .select("id,name");
-
-    if (productError) throw productError;
-
-    const productNames = new Map(
-      (products || []).map(p => [String(p.id), p.name])
-    );
-
-    $("orderCount").textContent = (orders || []).length;
-    $("orders").replaceChildren();
-
-    if (!orders?.length) {
-      $("orders").innerHTML = '<div class="empty">No orders yet.</div>';
-      return;
-    }
-
-    orders.forEach(o => {
-      const card = document.createElement("article");
-      card.className = "order-card";
-
-      const info = document.createElement("div");
-      info.className = "order-info";
-
-      const heading = document.createElement("h3");
-      heading.textContent = "Order #" + o.id;
-
-      const product = document.createElement("p");
-      product.innerHTML = "<strong>Product:</strong> ";
-      const productName = document.createElement("span");
-      productName.textContent =
-        productNames.get(String(o.product_id)) || "Product #" + (o.product_id ?? "Unknown");
-      product.append(productName);
-
-      const customer = document.createElement("p");
-      customer.innerHTML = "<strong>Customer:</strong> ";
-      const customerName = document.createElement("span");
-      customerName.textContent = o.customer_name || "Telegram Customer";
-      customer.append(customerName);
-
-      const telegram = document.createElement("p");
-      telegram.innerHTML = "<strong>Telegram ID:</strong> ";
-      const telegramId = document.createElement("span");
-      telegramId.textContent = o.telegram_user_id ?? "Not available";
-      telegram.append(telegramId);
-
-      const amount = document.createElement("p");
-      amount.innerHTML = "<strong>Amount:</strong> ";
-      const amountValue = document.createElement("span");
-      amountValue.textContent = "৳" + (o.amount ?? "0");
-      amount.append(amountValue);
-
-      const transaction = document.createElement("p");
-      transaction.innerHTML = "<strong>Transaction:</strong> ";
-      const transactionValue = document.createElement("span");
-      transactionValue.textContent = o.transaction_id || "Not submitted";
-      transaction.append(transactionValue);
-
-      const date = document.createElement("p");
-      date.className = "order-date";
-      date.textContent = o.created_at
-        ? "Created: " + new Date(o.created_at).toLocaleString()
-        : "";
-
-      info.append(heading, product, customer, telegram, amount, transaction, date);
-
-      const controls = document.createElement("div");
-      controls.className = "order-controls";
-
-      const label = document.createElement("label");
-      label.textContent = "Order Status";
-
-      const select = document.createElement("select");
-      select.className = "order-status";
-
-      ORDER_STATUSES.forEach(s => {
-        const option = document.createElement("option");
-        option.value = s;
-        option.textContent = s.charAt(0).toUpperCase() + s.slice(1);
-        select.append(option);
-      });
-
-      const originalStatus = ORDER_STATUSES.includes(o.status)
-        ? o.status
-        : "pending";
-
-      select.value = originalStatus;
-
-      const save = document.createElement("button");
-      save.className = "save-status-btn";
-      save.textContent = "Save Status";
-
-      save.onclick = async () => {
-        save.disabled = true;
-        save.textContent = "Saving...";
-
-        const newStatus = select.value;
-
-        const { error } = await db.from("orders")
-          .update({ status: newStatus })
-          .eq("id", o.id);
-
-        if (error) {
-          select.value = originalStatus;
-          showError(error, "Order update failed");
-          save.textContent = "Save Status";
-          save.disabled = false;
-          return;
-        }
-
-        o.status = newStatus;
-        notify("Order #" + o.id + " status updated to " + newStatus + ".");
-        save.textContent = "Saved ✓";
-        save.disabled = false;
-      };
-
-      controls.append(label, select, save);
-      card.append(info, controls);
-      $("orders").append(card);
-    });
-
-  } catch (error) {
-    showError(error, "Order loading failed");
-    $("orders").textContent = error.message || "Could not load orders.";
-  }
-}
-
-$("refreshOrders").onclick = loadOrders;
-
-checkLogin();
-</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06140e">
+<title>Boostora AI Hub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+:root {
+  --bg:#06140e;
+  --panel:#0d2117;
+  --panel2:#122b1d;
+  --green:#19e68c;
+  --lime:#c5ff69;
+  --text:#f2fff6;
+  --muted:#8ba697;
+  --border:rgba(119,255,174,.13);
+}
 *{box-sizing:border-box}
-:root{
-  --bg:#06100c;--panel:#0d1d15;--green:#39e69a;
-  --text:#edfff4;--muted:#91b3a0;--border:#214632;
-}
 body{
-  margin:0;padding:18px;
-  background:radial-gradient(ellipse at 10% 0%,#123c29 0%,transparent 36%),
-  radial-gradient(ellipse at 100% 30%,#0c3021 0%,transparent 30%),var(--bg);
-  color:var(--text);font-family:Arial,sans-serif;
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+  padding-bottom:90px;
 }
-.wrap{max-width:1100px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;padding:15px 0 25px;gap:12px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{
-  width:45px;height:45px;display:grid;place-items:center;border-radius:14px;
-  color:#062016;background:linear-gradient(145deg,#65f5b6,#16b876);
-  font-size:24px;font-weight:900;box-shadow:0 0 25px #39e69a30;
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:520px;margin:auto;padding:18px 16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:47px;height:47px;filter:drop-shadow(0 0 9px #19e68c)}
+.brand-name{font-size:17px;font-weight:800;color:var(--lime)}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:4px}
+.avatar{
+ width:40px;height:40px;border-radius:14px;
+ background:linear-gradient(135deg,#19e68c,#a6ff61);
+ color:#052015;display:grid;place-items:center;font-weight:900;
 }
-h1{font-size:23px;margin:0}
-.brand small{color:var(--green);letter-spacing:2px;font-size:10px}
-button{cursor:pointer;font-weight:700}
-button:disabled{opacity:.55;cursor:wait}
-#logout{background:#1b3025;color:#d9f7e5;border:1px solid #345b43;padding:11px 17px;border-radius:10px}
-.hero{padding:25px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(120deg,#123322,#0c1b13);margin-bottom:20px}
-.hero small{color:var(--green);letter-spacing:2px}
-.hero h2{font-size:25px;margin:9px 0}
-.hero p{color:var(--muted);margin:0;font-size:14px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
-.stat{padding:19px;border:1px solid var(--border);background:#0d1d15;border-radius:15px}
-.stat span{color:var(--muted);font-size:12px}
-.stat strong{display:block;color:var(--green);font-size:25px;margin-top:8px}
-.panel{background:linear-gradient(145deg,#102319,#0a1911);border:1px solid var(--border);border-radius:18px;padding:22px;margin:18px 0;box-shadow:0 12px 35px #0003}
-.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.panel-heading h2{font-size:19px;margin:0}
-.panel-heading span{font-size:12px;color:var(--muted)}
-label{display:block;color:#c5e4d0;font-size:13px;margin:13px 0 6px}
-input,textarea,select{width:100%;padding:13px;background:#07150e;color:white;border:1px solid #294c37;border-radius:10px;font-size:14px;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--green)}
-textarea{min-height:90px;resize:vertical}
-#pactive{width:auto;accent-color:var(--green)}
-.active-label{display:flex;align-items:center;gap:9px;margin:15px 0}
-.upload-area{border:1px dashed #3d9567;background:#091a11;padding:18px;border-radius:14px;text-align:center;margin-top:8px}
-.upload-icon{font-size:30px;color:var(--green)}
-.upload-area p{color:var(--muted);font-size:13px}
-.upload-area input{border:0;background:transparent}
-#preview{max-width:100%;max-height:200px;border-radius:12px;object-fit:contain}
-.primary-btn{background:linear-gradient(120deg,#48edaa,#17b875);color:#042015;border:0;padding:13px 20px;border-radius:10px;font-size:14px}
-.secondary-btn{background:#263a2d;color:white;border:1px solid #45634f;padding:13px 16px;border-radius:10px}
-.form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
-.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-.product-card{overflow:hidden;border:1px solid #254b35;background:#091810;border-radius:15px}
-.product-photo{height:155px;background:#142b1d;display:grid;place-items:center;color:var(--green);font-size:35px;overflow:hidden}
-.product-photo img{width:100%;height:100%;object-fit:cover}
-.product-info{padding:14px}
-.category-tag{display:inline-block;background:#143b27;color:#6ef0ad;border:1px solid #286340;border-radius:30px;padding:5px 9px;font-size:10px}
-.product-info h3{font-size:16px;margin:12px 0 7px}
-.product-description{color:var(--muted);font-size:12px;line-height:1.5;min-height:34px}
-.price{display:block;color:var(--green);font-size:20px;margin:10px 0}
-.status{font-size:11px}
-.status.active{color:#51e9a2}
-.status.inactive{color:#ff8585}
-.card-actions{display:flex;gap:8px;padding:0 14px 14px}
-.card-actions button{flex:1;padding:10px;border-radius:8px;border:0}
-.edit-btn{background:#183b29;color:#8bf2b9}
-.delete-btn{background:#44212a;color:#ff9ba7}
-.order-card{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:17px;border:1px solid var(--border);background:#091810;border-radius:14px;margin:12px 0}
-.order-info{flex:1;min-width:220px}
-.order-info h3{color:var(--green);margin:0 0 12px;font-size:17px}
-.order-info p{font-size:13px;color:var(--muted);margin:8px 0;overflow-wrap:anywhere}
-.order-info p strong{color:#d6f3e1}
-.order-date{font-size:11px!important}
-.order-controls{width:180px;max-width:100%}
-.order-controls label{margin-top:0}
-.save-status-btn,.refresh-btn{width:100%;margin-top:9px;padding:11px;border:1px solid #286340;border-radius:9px;background:#16452d;color:#8bf2b9}
-.refresh-btn{width:auto;margin:0;padding:9px 14px}
-.message{min-height:22px;font-size:13px;overflow-wrap:anywhere}
-.success{color:#50e6a0}
-.error{color:#ff8989}
-.empty,.loading{padding:25px;text-align:center;color:var(--muted);border:1px dashed #31543d;border-radius:12px;font-size:13px}
-[hidden]{display:none!important}
-@media(max-width:600px){
-  body{padding:12px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:21px}
-  .panel{padding:16px}.hero{padding:20px}.hero h2{font-size:21px}
-  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .product-photo{height:120px}.product-info{padding:10px}
-  .product-info h3{font-size:14px}.card-actions{padding:0 9px 10px;gap:5px}
-  .card-actions button{font-size:12px;padding:9px 5px}
-  .order-controls{width:100%}
+.page{display:none;animation:show .25s ease}
+.page.active{display:block}
+@keyframes show{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.hello{font-size:14px;color:var(--muted)}
+h1{font-size:25px;margin:7px 0 20px}
+h2{font-size:19px;margin:25px 0 13px}
+.hero{
+ padding:22px;border-radius:24px;
+ background:linear-gradient(135deg,#123c27,#087b4c 65%,#0a3725);
+ border:1px solid rgba(169,255,192,.2);
+ box-shadow:0 15px 40px rgba(0,210,110,.10);
+ position:relative;overflow:hidden;
+}
+.hero:after{
+ content:"";position:absolute;width:170px;height:170px;
+ border:1px solid #75ffad33;border-radius:50%;
+ right:-65px;top:-60px;box-shadow:0 0 0 20px #75ffad0c,0 0 0 40px #75ffad08;
+}
+.hero-label{font-size:12px;color:#c3f9d4}
+.hero-title{font-size:25px;font-weight:800;margin:12px 0 8px;line-height:1.3}
+.hero p{font-size:12px;color:#d0f5dd;line-height:1.6;margin:0 0 17px}
+.primary{
+ border:0;border-radius:12px;padding:12px 17px;
+ background:linear-gradient(110deg,var(--lime),var(--green));
+ color:#062116;font-weight:800;
+}
+.balance{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:20px;padding:18px;margin-top:15px;
+}
+.balance-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.amount{font-size:28px;font-weight:800;margin:12px 0}
+.actions{display:flex;gap:9px}
+.secondary{
+ border:1px solid var(--border);background:var(--panel2);
+ color:var(--text);padding:11px 15px;border-radius:11px;font-size:12px;
+}
+.section-head{display:flex;justify-content:space-between;align-items:center}
+.section-head h2{margin:25px 0 13px}
+.link{color:var(--green);font-size:12px;background:none;border:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.category,.service,.info-card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;padding:15px;
+}
+.category-icon{
+ width:42px;height:42px;border-radius:13px;
+ background:linear-gradient(135deg,#164b30,#0c2c1c);
+ display:grid;place-items:center;font-size:21px;margin-bottom:12px;
+}
+.category strong{font-size:13px}
+.category small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.service{padding:14px;min-width:0}
+.service .emoji{font-size:24px}
+.service h3{font-size:14px;margin:10px 0 5px;overflow-wrap:anywhere}
+.service p{font-size:11px;color:var(--muted);line-height:1.5;min-height:30px}
+.price{color:var(--lime);font-weight:800;font-size:14px}
+.buy{
+ width:100%;border:1px solid #1c6943;background:#123a27;
+ color:var(--green);padding:10px;border-radius:10px;margin-top:12px;
+ font-weight:700;font-size:12px;
+}
+.page-title{font-size:24px;margin:12px 0 7px}
+.description{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:20px}
+.field{margin:15px 0}
+.field label{display:block;font-size:12px;color:#b8d4c4;margin-bottom:8px}
+.field input,.field select{
+ width:100%;padding:14px;border-radius:12px;
+ background:var(--panel);border:1px solid var(--border);
+ color:var(--text);outline:none;
+}
+.note{
+ background:#17331f;border:1px solid #517b3d55;color:#c7e9b6;
+ border-radius:13px;padding:13px;font-size:11px;line-height:1.7;
+}
+.payment-option{
+ display:flex;align-items:center;gap:12px;
+ padding:15px;background:var(--panel);
+ border:1px solid var(--border);border-radius:14px;margin:10px 0;
+}
+.pay-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:white;font-weight:900}
+.bk{background:#d91d5c}.ng{background:#ed8c21}
+.list-row{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:15px 0;border-bottom:1px solid var(--border);font-size:13px;
+}
+.muted{color:var(--muted);font-size:11px}
+.empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--panel);border-radius:17px}
+.bottom{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ background:#091a11f5;backdrop-filter:blur(15px);
+ border-top:1px solid var(--border);
+ display:flex;justify-content:space-around;padding:10px 4px 17px;
+ max-width:520px;margin:auto;
+}
+.nav-btn{background:none;border:0;color:var(--muted);font-size:10px;min-width:55px}
+.nav-btn span{display:block;font-size:19px;margin-bottom:5px}
+.nav-btn.active{color:var(--green)}
+.footer{text-align:center;color:#668171;font-size:10px;padding:25px 0}
+
+/* NEW PRODUCT FEATURES */
+.shop-search{
+ width:100%;padding:14px 15px;margin:5px 0 14px;
+ border-radius:12px;background:var(--panel);
+ border:1px solid var(--border);color:var(--text);outline:none;
+}
+.shop-search:focus{border-color:var(--green)}
+.category-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 0 13px}
+.category-filters::-webkit-scrollbar{display:none}
+.filter-btn{
+ flex-shrink:0;padding:9px 14px;border-radius:30px;
+ border:1px solid var(--border);background:var(--panel);
+ color:var(--muted);font-size:11px;
+}
+.filter-btn.active{
+ background:var(--green);color:#052015;border-color:var(--green);font-weight:800;
+}
+.product-card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;overflow:hidden;min-width:0;
+}
+.product-image{
+ width:100%;height:125px;object-fit:cover;display:block;
+ background:linear-gradient(135deg,#164b30,#0c2c1c);
+}
+.product-placeholder{
+ height:125px;display:grid;place-items:center;
+ font-size:35px;background:linear-gradient(135deg,#164b30,#0c2c1c);
+}
+.product-info{padding:12px}
+.product-category{font-size:10px;color:var(--green)}
+.product-name{font-size:13px;font-weight:800;margin:7px 0;overflow-wrap:anywhere}
+.product-description{
+ color:var(--muted);font-size:10px;line-height:1.5;
+ min-height:30px;overflow-wrap:anywhere;
+}
+.product-price{color:var(--lime);font-size:15px;font-weight:900;margin-top:10px}
+.product-buttons{display:flex;gap:6px;margin-top:10px}
+.product-buttons button{
+ flex:1;padding:9px 4px;border-radius:9px;font-size:10px;font-weight:800;
+}
+.details-button{background:var(--panel2);border:1px solid var(--border);color:white}
+.order-button{background:linear-gradient(110deg,var(--lime),var(--green));border:0;color:#062116}
+.loading-box,.empty-products{
+ grid-column:1/-1;text-align:center;padding:27px 13px;
+ color:var(--muted);background:var(--panel);border-radius:15px;
+ font-size:12px;line-height:1.7;
+}
+.product-modal{
+ display:none;position:fixed;inset:0;z-index:50;
+ background:#000b;padding:18px;align-items:center;justify-content:center;
+}
+.product-modal.show{display:flex}
+.modal-content{
+ width:100%;max-width:430px;max-height:85vh;overflow:auto;
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:20px;padding:17px;
+}
+.modal-close{
+ float:right;background:var(--panel2);color:white;
+ border:1px solid var(--border);border-radius:9px;padding:8px 12px;
+}
+.modal-image{width:100%;max-height:230px;object-fit:cover;border-radius:13px;margin:12px 0}
+.modal-title{font-size:19px;margin:12px 0 7px}
+.modal-description{font-size:12px;line-height:1.7;color:var(--muted);white-space:pre-wrap}
+.modal-buy{width:100%;margin-top:15px}
+
+/* MY ORDERS */
+.orders-list{display:grid;gap:12px}
+.order-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:15px}
+.order-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.order-id{font-size:12px;font-weight:800;color:var(--lime)}
+.order-status{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#26352d;color:#d8e8dd}
+.order-status.pending{background:#493b16;color:#ffe28a}
+.order-status.processing{background:#183c57;color:#9ed8ff}
+.order-status.paid,.order-status.completed{background:#123f2c;color:#80ffc0}
+.order-status.cancelled{background:#492326;color:#ffadb4}
+.order-product{font-size:14px;font-weight:800;margin:5px 0 10px;overflow-wrap:anywhere}
+.order-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin-top:7px}
+.order-amount{color:var(--lime);font-weight:900}
+.orders-message{grid-column:1/-1;text-align:center;padding:26px 15px;color:var(--muted);background:var(--panel);border-radius:16px;font-size:12px;line-height:1.7}
+.orders-toolbar{display:flex;justify-content:flex-end;margin-bottom:12px}
+
+@media(max-width:370px){
+ .grid{gap:8px}
+ .product-info{padding:9px}
+ .product-buttons{flex-direction:column}
 }
 </style>
 </head>
 
 <body>
-<div class="wrap">
-<header>
-  <div class="brand">
-    <div class="logo">B</div>
-    <div>
-      <h1>Boostora AI Hub</h1>
-      <small>ADMIN CONTROL CENTER</small>
-    </div>
+<div class="app">
+
+<header class="topbar">
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 100 100" aria-label="Boostora AI Hub logo">
+   <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+     <stop stop-color="#d5ff70"/>
+     <stop offset="1" stop-color="#00c978"/>
+    </linearGradient>
+   </defs>
+   <circle cx="50" cy="50" r="44" fill="#0b2417" stroke="url(#g)" stroke-width="3"/>
+   <path d="M31 24h26c23 0 24 25 0 26 26 1 23 26 0 26H31z"
+    fill="none" stroke="url(#g)" stroke-width="8" stroke-linejoin="round"/>
+   <path d="M31 50h25" stroke="#d5ff70" stroke-width="7"/>
+   <path d="M16 30Q50 0 82 24" fill="none" stroke="#b9ff73" stroke-width="2" opacity=".8"/>
+  </svg>
+  <div>
+   <div class="brand-name">Boostora AI Hub</div>
+   <div class="brand-sub">YOUR DIGITAL SERVICE HUB</div>
   </div>
-  <button id="logout" hidden>Logout ↗</button>
+ </div>
+ <div class="avatar" id="avatar">B</div>
 </header>
 
-<p id="message" class="message"></p>
+<!-- HOME -->
+<section class="page active" id="home">
+ <div class="hello">Welcome back,</div>
+ <h1 id="welcome">Welcome to Boostora 👋</h1>
 
-<section id="login" class="panel">
-  <div class="hero">
-    <small>WELCOME BACK</small>
-    <h2>Admin Login</h2>
-    <p>Sign in to manage your digital store.</p>
+ <div class="hero">
+  <div class="hero-label">YOUR DIGITAL WORLD</div>
+  <div class="hero-title">Everything you need,<br>in one hub.</div>
+  <p>Explore digital tools and services in one simple place.</p>
+  <button class="primary" onclick="go('services')">Explore Services →</button>
+ </div>
+
+ <div class="balance">
+  <div class="balance-top"><span>MY WALLET</span><span>● Demo Account</span></div>
+  <div class="amount">৳ 0.00</div>
+  <div class="actions">
+   <button class="primary" onclick="go('wallet')">＋ Deposit</button>
+   <button class="secondary" onclick="go('orders')">My Orders</button>
   </div>
-  <form id="loginForm">
-    <label>Email Address</label>
-    <input id="email" type="email" placeholder="Admin email" required>
-    <label>Password</label>
-    <input id="password" type="password" placeholder="Your password" required>
-    <button class="primary-btn" type="submit">Login to Dashboard →</button>
-  </form>
+ </div>
+
+ <div class="section-head">
+  <h2>Explore Categories</h2>
+  <button class="link" onclick="go('services')">View all →</button>
+ </div>
+ <div class="grid">
+  <div class="category" onclick="openCategory('AI Tools')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>AI digital services</small></div>
+  <div class="category" onclick="openCategory('VPN')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Digital connectivity</small></div>
+  <div class="category" onclick="openCategory('Social Media')"><div class="category-icon">📱</div><strong>Social Media</strong><small>Social media services</small></div>
+  <div class="category" onclick="openCategory('All')"><div class="category-icon">✨</div><strong>More Services</strong><small>Explore our shop</small></div>
+ </div>
+
+ <div class="section-head">
+  <h2>Featured Services</h2>
+  <button class="link" onclick="go('services')">See all →</button>
+ </div>
+ <div class="grid" id="featuredProducts">
+  <div class="loading-box">Loading featured products...</div>
+ </div>
 </section>
 
-<main id="dashboard" hidden>
-  <section class="hero">
-    <small>BOOSTORA CONTROL CENTER</small>
-    <h2>Manage Your Digital Store ✦</h2>
-    <p>Add services, upload images and manage customer orders.</p>
-  </section>
+<!-- SERVICES -->
+<section class="page" id="services">
+ <div class="page-title">Our Services</div>
+ <div class="description">Explore digital services available at Boostora AI Hub.</div>
 
-  <section class="stats">
-    <div class="stat"><span>Total Products</span><strong id="productCount">0</strong></div>
-    <div class="stat"><span>Active Products</span><strong id="activeCount">0</strong></div>
-    <div class="stat"><span>Total Orders</span><strong id="orderCount">0</strong></div>
-  </section>
+ <input class="shop-search" id="productSearch" type="search"
+  placeholder="⌕ Search products..." oninput="renderShop()">
 
-  <section class="panel" id="formPanel">
-    <div class="panel-heading">
-      <h2>＋ Add New Service</h2>
-      <span>PRODUCT MANAGEMENT</span>
-    </div>
-    <form id="productForm">
-      <label>Product Name</label>
-      <input id="pname" placeholder="Example: AI Tool Subscription" required>
-      <label>Description</label>
-      <textarea id="pdescription" placeholder="Write about your service..."></textarea>
-      <label>Price (BDT ৳)</label>
-      <input id="pprice" type="number" min="0" step="0.01" placeholder="Example: 500" required>
-      <label>Category</label>
-      <input id="pcategory" placeholder="AI Tools / VPN / Digital Services">
-      <label>Product Image</label>
-      <div class="upload-area">
-        <div class="upload-icon">⇧</div>
-        <strong>Upload Service Image</strong>
-        <p id="imageHint">Choose an image from your Gallery</p>
-        <input id="imageFile" type="file" accept="image/*">
-        <div id="previewBox" hidden>
-          <img id="preview" alt="Product image preview">
-        </div>
-        <p>Maximum size: 5 MB</p>
-      </div>
-      <label class="active-label">
-        <input id="pactive" type="checkbox" checked>
-        Active Product
-      </label>
-      <div class="form-actions">
-        <button class="primary-btn" id="saveProduct" type="submit">＋ Add Product</button>
-        <button class="secondary-btn" id="cancelEdit" type="button" hidden>Cancel</button>
-      </div>
-    </form>
-  </section>
+ <div class="category-filters" id="categoryFilters">
+  <button class="filter-btn active" data-category="All">All</button>
+ </div>
 
-  <section class="panel">
-    <div class="panel-heading">
-      <h2>✦ Your Products</h2>
-      <span>PRODUCT GALLERY</span>
-    </div>
-    <div id="products" class="product-grid">Loading...</div>
-  </section>
+ <div class="grid" id="serviceProducts">
+  <div class="loading-box">Loading products...</div>
+ </div>
 
-  <section class="panel">
-    <div class="panel-heading">
-      <h2>▤ Customer Orders</h2>
-      <button class="refresh-btn" id="refreshOrders">↻ Refresh Orders</button>
-    </div>
-    <div id="orders">Loading...</div>
-  </section>
-</main>
+ <div class="note" style="margin-top:16px">
+  নতুন পণ্য Admin Panel থেকে যোগ করা হলে এখানে দেখা যাবে।
+ </div>
+</section>
+
+<!-- WALLET -->
+<section class="page" id="wallet">
+ <div class="page-title">My Wallet</div>
+ <div class="description">Manage your deposits and payment information.</div>
+ <div class="balance">
+  <div class="balance-top"><span>AVAILABLE BALANCE</span><span>৳</span></div>
+  <div class="amount">৳ 0.00</div>
+  <div class="muted">Demo balance — real balance is not connected.</div>
+ </div>
+ <h2>Deposit Method</h2>
+ <div class="payment-option"><div class="pay-icon bk">b</div><div><strong>bKash</strong><small>Manual payment</small></div></div>
+ <div class="payment-option"><div class="pay-icon ng">N</div><div><strong>Nagad</strong><small>Manual payment</small></div></div>
+ <div class="note">এটি এখন শুধু ডিজাইন। আসল পেমেন্ট ও ব্যালেন্স ব্যবস্থা এখনো চালু হয়নি।</div>
+ <button class="primary" style="width:100%;margin-top:16px" onclick="go('deposit')">Continue to Deposit</button>
+</section>
+
+<!-- DEPOSIT -->
+<section class="page" id="deposit">
+ <div class="page-title">Deposit</div>
+ <div class="description">Choose a payment method and enter your transaction details.</div>
+ <div class="field"><label>Payment Method</label>
+  <select id="method"><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select>
+ </div>
+ <div class="field"><label>Amount (৳)</label><input id="amount" type="number" min="1" placeholder="Enter amount"></div>
+ <div class="field"><label>Transaction ID</label><input id="trx" type="text" placeholder="Enter Transaction ID"></div>
+ <div class="note">Demo form only. কোনো টাকা পাঠাবে না। এই ফর্ম এখনো কোনো তথ্য সার্ভারে জমা করে না।</div>
+ <button class="primary" style="width:100%;margin-top:17px" onclick="demoSubmit()">Submit Deposit Request</button>
+</section>
+
+<!-- ORDERS -->
+<section class="page" id="orders">
+ <div class="page-title">My Orders</div>
+ <div class="description">Track your service orders.</div>
+ <div class="orders-toolbar">
+  <button class="secondary" id="refreshOrdersButton" onclick="loadMyOrders(true)">↻ Refresh</button>
+ </div>
+ <div class="orders-list" id="myOrdersList">
+  <div class="orders-message">📦 অর্ডার লোড হচ্ছে...</div>
+ </div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+ <div class="page-title">My Profile</div>
+ <div class="description">Your account information.</div>
+ <div class="info-card">
+  <div class="list-row"><span>Name</span><strong id="profileName">Guest User</strong></div>
+  <div class="list-row"><span>Telegram ID</span><strong id="profileId">Not connected</strong></div>
+  <div class="list-row"><span>Account</span><strong>Demo</strong></div>
+ </div>
+ <h2>More</h2>
+ <div class="info-card">
+  <div class="list-row"><span>📦 Order History</span><button class="link" onclick="go('orders')">Open</button></div>
+  <div class="list-row"><span>💳 Wallet</span><button class="link" onclick="go('wallet')">Open</button></div>
+  <div class="list-row"><span>💬 Support</span><button class="link" onclick="go('support')">Open</button></div>
+ </div>
+</section>
+
+<!-- SUPPORT -->
+<section class="page" id="support">
+ <div class="page-title">Support</div>
+ <div class="description">Need help? Contact our support team.</div>
+ <div class="info-card">
+  <div style="font-size:28px">💬</div>
+  <h3>Customer Support</h3>
+  <p class="muted">Support contact will be added before launch.</p>
+ </div>
+</section>
+
+<div class="footer">BOOSTORA AI HUB · DIGITAL SERVICES</div>
 </div>
+
+<nav class="bottom">
+ <button class="nav-btn active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button>
+ <button class="nav-btn" data-page="services" onclick="go('services')"><span>▦</span>Services</button>
+ <button class="nav-btn" data-page="wallet" onclick="go('wallet')"><span>◈</span>Wallet</button>
+ <button class="nav-btn" data-page="orders" onclick="go('orders')"><span>▤</span>Orders</button>
+ <button class="nav-btn" data-page="profile" onclick="go('profile')"><span>◎</span>Profile</button>
+</nav>
+
+<!-- PRODUCT DETAILS POPUP -->
+<div class="product-modal" id="productModal" onclick="if(event.target===this)closeProductModal()">
+ <div class="modal-content">
+  <button class="modal-close" onclick="closeProductModal()">✕ Close</button>
+  <div id="modalProductContent"></div>
+ </div>
+</div>
+
+<script>
+/* SUPABASE CONNECTION */
+const SUPABASE_URL = "https://ytqymmayhzgdzqvbmfxy.supabase.co";
+
+// এখানে নিজের আগের Publishable Key বসাবে।
+// Secret Key কখনো এখানে বসাবে না।
+const SUPABASE_KEY = "sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* TELEGRAM */
+const tg = window.Telegram?.WebApp;
+if(tg){
+ tg.ready();
+ tg.expand();
+}
+
+/* PAGE NAVIGATION */
+function go(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const target=document.getElementById(page);
+ if(target) target.classList.add('active');
+ if(page==='orders') loadMyOrders();
+
+ document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===page);
+ });
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* TELEGRAM USER PROFILE */
+if(tg?.initDataUnsafe?.user){
+ const user=tg.initDataUnsafe.user;
+ const name=user.first_name || "User";
+ document.getElementById('welcome').textContent="Welcome, "+name+" 👋";
+ document.getElementById('profileName').textContent=name;
+ document.getElementById('profileId').textContent=user.id || "Connected";
+ document.getElementById('avatar').textContent=name.charAt(0).toUpperCase();
+}
+
+/* PRODUCT DATA */
+let allProducts=[];
+let visibleProducts=[];
+let selectedCategory="All";
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function money(value){
+ return Number(value||0).toLocaleString("en-BD");
+}
+
+/* LOAD PRODUCTS FROM SUPABASE */
+async function loadProducts(){
+ const featured=document.getElementById("featuredProducts");
+ const services=document.getElementById("serviceProducts");
+
+ try{
+  const {data,error}=await db
+   .from("products")
+   .select("id,name,description,price,category,image_url")
+   .eq("is_active",true)
+   .order("created_at",{ascending:false});
+
+  if(error) throw error;
+
+  allProducts=data||[];
+  buildCategoryFilters();
+  renderFeatured();
+  renderShop();
+
+ }catch(error){
+  const message=escapeHTML(error.message||"Unknown error");
+  featured.innerHTML='<div class="loading-box">Products load হয়নি।</div>';
+  services.innerHTML='<div class="loading-box">Supabase connection error: '+message+'</div>';
+ }
+}
+
+/* CATEGORY FILTERS */
+function buildCategoryFilters(){
+ const box=document.getElementById("categoryFilters");
+ const categories=[...new Set(
+  allProducts.map(p=>p.category).filter(Boolean)
+ )];
+
+ box.innerHTML='<button class="filter-btn active" data-category="All">All</button>';
+
+ categories.forEach(category=>{
+  const btn=document.createElement("button");
+  btn.className="filter-btn";
+  btn.dataset.category=category;
+  btn.textContent=category;
+  box.appendChild(btn);
+ });
+
+ box.querySelectorAll(".filter-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+   selectedCategory=btn.dataset.category;
+   box.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+   btn.classList.add("active");
+   renderShop();
+  });
+ });
+}
+
+/* OPEN CATEGORY FROM HOME */
+function openCategory(category){
+ go("services");
+
+ const found=allProducts.find(p=>
+  String(p.category||"").toLowerCase().includes(category.toLowerCase())
+ );
+
+ if(category==="All"){
+  selectedCategory="All";
+ }else if(found){
+  selectedCategory=found.category;
+ }else{
+  selectedCategory=category;
+ }
+
+ document.querySelectorAll("#categoryFilters .filter-btn").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.category===selectedCategory);
+ });
+
+ renderShop();
+}
+
+/* PRODUCT CARD HTML */
+function productCard(product,index){
+ const image=product.image_url
+  ? '<img class="product-image" src="'+escapeHTML(product.image_url)+'" alt="'+escapeHTML(product.name)+'" onerror="this.style.display=\'none\'">'
+  : '<div class="product-placeholder">✨</div>';
+
+ return `
+ <article class="product-card">
+  ${image}
+  <div class="product-info">
+   <div class="product-category">${escapeHTML(product.category||"Digital Service")}</div>
+   <div class="product-name">${escapeHTML(product.name)}</div>
+   <div class="product-description">${escapeHTML((product.description||"Premium digital service").slice(0,75))}</div>
+   <div class="product-price">৳ ${money(product.price)}</div>
+   <div class="product-buttons">
+    <button class="details-button" data-action="details" data-index="${index}">Details</button>
+    <button class="order-button" data-action="buy" data-index="${index}">Buy Now</button>
+   </div>
+  </div>
+ </article>`;
+}
+
+/* FEATURED PRODUCTS */
+function renderFeatured(){
+ const box=document.getElementById("featuredProducts");
+ const featured=allProducts.slice(0,4);
+
+ if(!featured.length){
+  box.innerHTML='<div class="empty-products">এখনো কোনো পণ্য যোগ করা হয়নি।</div>';
+  return;
+ }
+
+ box.innerHTML=featured.map((p,i)=>productCard(p,i)).join("");
+ bindProductButtons(box,featured);
+}
+
+/* ALL PRODUCTS + SEARCH + CATEGORY */
+function renderShop(){
+ const box=document.getElementById("serviceProducts");
+ const search=(document.getElementById("productSearch").value||"").toLowerCase().trim();
+
+ visibleProducts=allProducts.filter(p=>{
+  const categoryMatch=selectedCategory==="All" ||
+   String(p.category||"").toLowerCase()===selectedCategory.toLowerCase();
+
+  const searchMatch=
+   String(p.name||"").toLowerCase().includes(search) ||
+   String(p.description||"").toLowerCase().includes(search) ||
+   String(p.category||"").toLowerCase().includes(search);
+
+  return categoryMatch&&searchMatch;
+ });
+
+ if(!visibleProducts.length){
+  box.innerHTML='<div class="empty-products">কোনো পণ্য পাওয়া যায়নি।<br>অন্য Category অথবা Search চেষ্টা করো।</div>';
+  return;
+ }
+
+ box.innerHTML=visibleProducts.map((p,i)=>productCard(p,i)).join("");
+ bindProductButtons(box,visibleProducts);
+}
+
+/* PRODUCT BUTTON EVENTS */
+function bindProductButtons(container,products){
+ container.querySelectorAll("[data-action]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const product=products[Number(button.dataset.index)];
+   if(!product)return;
+
+   if(button.dataset.action==="details")showProductDetails(product);
+   if(button.dataset.action==="buy")buyProduct(product);
+  });
+ });
+}
+
+/* PRODUCT DETAILS */
+function showProductDetails(product){
+ const image=product.image_url
+  ? '<img class="modal-image" src="'+escapeHTML(product.image_url)+'" alt="'+escapeHTML(product.name)+'">'
+  : '<div class="product-placeholder" style="border-radius:13px;margin-top:12px">✨</div>';
+
+ document.getElementById("modalProductContent").innerHTML=`
+  ${image}
+  <div class="product-category">${escapeHTML(product.category||"Digital Service")}</div>
+  <h2 class="modal-title">${escapeHTML(product.name)}</h2>
+  <div class="modal-description">${escapeHTML(product.description||"Premium digital service")}</div>
+  <div class="product-price" style="font-size:20px;margin-top:15px">৳ ${money(product.price)}</div>
+  <button class="primary modal-buy" id="modalBuyButton">Buy Now →</button>
+ `;
+
+ document.getElementById("modalBuyButton").addEventListener("click",()=>{
+  buyProduct(product);
+ });
+
+ document.getElementById("productModal").classList.add("show");
+}
+
+function closeProductModal(){
+ document.getElementById("productModal").classList.remove("show");
+}
+
+/* BUY NOW: OPENS TELEGRAM BOT */
+function buyProduct(product){
+ if(!product || !product.id){
+  alert("পণ্যটি পাওয়া যায়নি। আবার চেষ্টা করো।");
+  return;
+ }
+ closeProductModal();
+ const url="https://t.me/BoostoraAIHubBot?start="+
+   encodeURIComponent("product_"+String(product.id));
+
+ try{
+  if(tg && typeof tg.openTelegramLink === "function"){
+   tg.openTelegramLink(url);
+   return;
+  }
+ }catch(error){
+  console.error("Telegram link open failed:",error);
+ }
+ window.location.href=url;
+}
+
+/* MY ORDERS: SECURELY LOAD USING TELEGRAM SIGNED INIT DATA */
+let ordersLoading=false;
+let ordersLoadedAt=0;
+
+function formatOrderDate(value){
+ try{
+  return new Date(value).toLocaleString("en-BD",{
+   year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"
+  });
+ }catch(_){return String(value||"");}
+}
+
+function statusLabel(status){
+ const labels={pending:"Pending",processing:"Processing",paid:"Paid",completed:"Completed",cancelled:"Cancelled"};
+ return labels[String(status||"").toLowerCase()]||String(status||"Pending");
+}
+
+async function loadMyOrders(force=false){
+ const box=document.getElementById("myOrdersList");
+ const button=document.getElementById("refreshOrdersButton");
+ if(!box||ordersLoading)return;
+ if(!force&&ordersLoadedAt&&Date.now()-ordersLoadedAt<15000)return;
+
+ if(!tg||!tg.initData){
+  box.innerHTML='<div class="orders-message">অর্ডার দেখতে Telegram-এর ভেতর থেকে Boostora AI Hub Mini App খুলুন।</div>';
+  return;
+ }
+
+ ordersLoading=true;
+ if(button)button.disabled=true;
+ box.innerHTML='<div class="orders-message">📦 তোমার অর্ডার খোঁজা হচ্ছে...</div>';
+
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/quick-handler",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action:"get_orders",initData:tg.initData})
+  });
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.error||"অর্ডার লোড করা যায়নি।");
+
+  const orders=Array.isArray(result.orders)?result.orders:[];
+  ordersLoadedAt=Date.now();
+
+  if(!orders.length){
+   box.innerHTML='<div class="orders-message"><div style="font-size:35px">📦</div><h3>No orders yet</h3><p>তুমি অর্ডার করলে এখানে দেখা যাবে।</p><button class="primary" onclick="go(&quot;services&quot;)">Browse Services</button></div>';
+   return;
+  }
+
+  box.innerHTML=orders.map(order=>{
+   const status=String(order.status||"pending").toLowerCase();
+   return `<article class="order-card">
+    <div class="order-top">
+     <span class="order-id">Order #${escapeHTML(order.id)}</span>
+     <span class="order-status ${escapeHTML(status)}">${escapeHTML(statusLabel(status))}</span>
+    </div>
+    <div class="order-product">${escapeHTML(order.product_name||"Product")}</div>
+    <div class="order-meta"><span>Amount</span><span class="order-amount">৳ ${money(order.amount)}</span></div>
+    <div class="order-meta"><span>Order date</span><span>${escapeHTML(formatOrderDate(order.created_at))}</span></div>
+   </article>`;
+  }).join("");
+ }catch(error){
+  box.innerHTML='<div class="orders-message">অর্ডার লোড করা যায়নি।<br>'+escapeHTML(error.message||"Connection error")+'<br><button class="primary" style="margin-top:12px" onclick="loadMyOrders(true)">আবার চেষ্টা করো</button></div>';
+ }finally{
+  ordersLoading=false;
+  if(button)button.disabled=false;
+ }
+}
+
+/* DEMO DEPOSIT FORM */
+function demoSubmit(){
+ const amount=document.getElementById('amount').value;
+ const trx=document.getElementById('trx').value.trim();
+
+ if(!amount || Number(amount)<=0 || !trx){
+  alert("Please enter an amount and Transaction ID.");
+  return;
+ }
+
+ alert("এটি Demo Form। কোনো পেমেন্ট রিকোয়েস্ট জমা হয়নি। Backend যুক্ত হলে এই ব্যবস্থা চালু হবে।");
+}
+
+/* LOAD */
+loadProducts();
+</script>
 </body>
   </html>
