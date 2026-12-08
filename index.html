@@ -204,23 +204,6 @@ h2{font-size:19px;margin:25px 0 13px}
 .modal-title{font-size:19px;margin:12px 0 7px}
 .modal-description{font-size:12px;line-height:1.7;color:var(--muted);white-space:pre-wrap}
 .modal-buy{width:100%;margin-top:15px}
-
-/* MY ORDERS */
-.orders-list{display:grid;gap:12px}
-.order-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:15px}
-.order-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.order-id{font-size:12px;font-weight:800;color:var(--lime)}
-.order-status{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#26352d;color:#d8e8dd}
-.order-status.pending{background:#493b16;color:#ffe28a}
-.order-status.processing{background:#183c57;color:#9ed8ff}
-.order-status.paid,.order-status.completed{background:#123f2c;color:#80ffc0}
-.order-status.cancelled{background:#492326;color:#ffadb4}
-.order-product{font-size:14px;font-weight:800;margin:5px 0 10px;overflow-wrap:anywhere}
-.order-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin-top:7px}
-.order-amount{color:var(--lime);font-weight:900}
-.orders-message{grid-column:1/-1;text-align:center;padding:26px 15px;color:var(--muted);background:var(--panel);border-radius:16px;font-size:12px;line-height:1.7}
-.orders-toolbar{display:flex;justify-content:flex-end;margin-bottom:12px}
-
 @media(max-width:370px){
  .grid{gap:8px}
  .product-info{padding:9px}
@@ -350,11 +333,11 @@ h2{font-size:19px;margin:25px 0 13px}
 <section class="page" id="orders">
  <div class="page-title">My Orders</div>
  <div class="description">Track your service orders.</div>
- <div class="orders-toolbar">
-  <button class="secondary" id="refreshOrdersButton" onclick="loadMyOrders(true)">↻ Refresh</button>
- </div>
- <div class="orders-list" id="myOrdersList">
-  <div class="orders-message">📦 অর্ডার লোড হচ্ছে...</div>
+ <div class="empty">
+  <div style="font-size:35px">📦</div>
+  <h3>No orders yet</h3>
+  <p>When you place an order, it will appear here.</p>
+  <button class="primary" onclick="go('services')">Browse Services</button>
  </div>
 </section>
 
@@ -427,7 +410,6 @@ function go(page){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  const target=document.getElementById(page);
  if(target) target.classList.add('active');
- if(page==='orders') loadMyOrders();
 
  document.querySelectorAll('.nav-btn').forEach(b=>{
   b.classList.toggle('active',b.dataset.page===page);
@@ -654,75 +636,6 @@ function buyProduct(product){
  }
 }
 
-/* MY ORDERS: SECURELY LOAD USING TELEGRAM SIGNED INIT DATA */
-let ordersLoading=false;
-let ordersLoadedAt=0;
-
-function formatOrderDate(value){
- try{
-  return new Date(value).toLocaleString("en-BD",{
-   year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"
-  });
- }catch(_){return String(value||"");}
-}
-
-function statusLabel(status){
- const labels={pending:"Pending",processing:"Processing",paid:"Paid",completed:"Completed",cancelled:"Cancelled"};
- return labels[String(status||"").toLowerCase()]||String(status||"Pending");
-}
-
-async function loadMyOrders(force=false){
- const box=document.getElementById("myOrdersList");
- const button=document.getElementById("refreshOrdersButton");
- if(!box||ordersLoading)return;
- if(!force&&ordersLoadedAt&&Date.now()-ordersLoadedAt<15000)return;
-
- if(!tg||!tg.initData){
-  box.innerHTML='<div class="orders-message">অর্ডার দেখতে Telegram-এর ভেতর থেকে Boostora AI Hub Mini App খুলুন।</div>';
-  return;
- }
-
- ordersLoading=true;
- if(button)button.disabled=true;
- box.innerHTML='<div class="orders-message">📦 তোমার অর্ডার খোঁজা হচ্ছে...</div>';
-
- try{
-  const response=await fetch(SUPABASE_URL+"/functions/v1/quick-handler",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({action:"get_orders",initData:tg.initData})
-  });
-  const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error(result.error||"অর্ডার লোড করা যায়নি।");
-
-  const orders=Array.isArray(result.orders)?result.orders:[];
-  ordersLoadedAt=Date.now();
-
-  if(!orders.length){
-   box.innerHTML='<div class="orders-message"><div style="font-size:35px">📦</div><h3>No orders yet</h3><p>তুমি অর্ডার করলে এখানে দেখা যাবে।</p><button class="primary" onclick="go('services')">Browse Services</button></div>';
-   return;
-  }
-
-  box.innerHTML=orders.map(order=>{
-   const status=String(order.status||"pending").toLowerCase();
-   return `<article class="order-card">
-    <div class="order-top">
-     <span class="order-id">Order #${escapeHTML(order.id)}</span>
-     <span class="order-status ${escapeHTML(status)}">${escapeHTML(statusLabel(status))}</span>
-    </div>
-    <div class="order-product">${escapeHTML(order.product_name||"Product")}</div>
-    <div class="order-meta"><span>Amount</span><span class="order-amount">৳ ${money(order.amount)}</span></div>
-    <div class="order-meta"><span>Order date</span><span>${escapeHTML(formatOrderDate(order.created_at))}</span></div>
-   </article>`;
-  }).join("");
- }catch(error){
-  box.innerHTML='<div class="orders-message">অর্ডার লোড করা যায়নি।<br>'+escapeHTML(error.message||"Connection error")+'<br><button class="primary" style="margin-top:12px" onclick="loadMyOrders(true)">আবার চেষ্টা করো</button></div>';
- }finally{
-  ordersLoading=false;
-  if(button)button.disabled=false;
- }
-}
-
 /* DEMO DEPOSIT FORM */
 function demoSubmit(){
  const amount=document.getElementById('amount').value;
@@ -740,4 +653,4 @@ function demoSubmit(){
 loadProducts();
 </script>
 </body>
-</html>
+  </html>
