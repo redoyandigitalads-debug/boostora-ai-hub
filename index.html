@@ -1,1 +1,371 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06140e">
+<title>Boostora AI Hub</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#06140e;--panel:#0d2117;--panel2:#122b1d;--green:#19e68c;--lime:#c5ff69;--text:#f2fff6;--muted:#8ba697;--border:rgba(119,255,174,.13)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif;padding-bottom:90px}button,input,select{font:inherit}button{cursor:pointer}.app{max-width:520px;margin:auto;padding:18px 16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}.brand{display:flex;align-items:center;gap:10px}.logo{width:47px;height:47px;filter:drop-shadow(0 0 9px #19e68c)}.brand-name{font-size:17px;font-weight:800;color:var(--lime)}.brand-sub{font-size:10px;color:var(--muted);margin-top:4px}.avatar{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#19e68c,#a6ff61);color:#052015;display:grid;place-items:center;font-weight:900}
+.page{display:none;animation:show .2s ease}.page.active{display:block}@keyframes show{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}.hello{font-size:14px;color:var(--muted)}h1{font-size:25px;margin:7px 0 20px}h2{font-size:19px;margin:25px 0 13px}.hero{padding:22px;border-radius:24px;background:linear-gradient(135deg,#123c27,#087b4c 65%,#0a3725);border:1px solid #a9ffc233;box-shadow:0 15px 40px #00d26e19;position:relative;overflow:hidden}.hero-label{font-size:12px;color:#c3f9d4}.hero-title{font-size:25px;font-weight:800;margin:12px 0 8px;line-height:1.3}.hero p{font-size:12px;color:#d0f5dd;line-height:1.6;margin:0 0 17px}
+.primary{border:0;border-radius:12px;padding:12px 17px;background:linear-gradient(110deg,var(--lime),var(--green));color:#062116;font-weight:800}.secondary{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:11px 15px;border-radius:11px;font-size:12px}.balance{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin-top:15px}.balance-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.amount{font-size:28px;font-weight:800;margin:12px 0}.actions{display:flex;gap:9px}.section-head{display:flex;justify-content:space-between;align-items:center}.section-head h2{margin:25px 0 13px}.link{color:var(--green);font-size:12px;background:none;border:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.category,.service,.info-card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:15px;min-width:0}.category-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#164b30,#0c2c1c);display:grid;place-items:center;font-size:21px;margin-bottom:12px}.category strong{font-size:13px}.category small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.page-title{font-size:24px;margin:12px 0 7px}.description{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:20px}.field{margin:15px 0}.field label{display:block;font-size:12px;color:#b8d4c4;margin-bottom:8px}.field input,.field select,.field textarea{width:100%;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);outline:none}.note{background:#17331f;border:1px solid #517b3d55;color:#c7e9b6;border-radius:13px;padding:13px;font-size:11px;line-height:1.7}.payment-option{display:flex;align-items:center;gap:12px;padding:15px;background:var(--panel);border:1px solid var(--border);border-radius:14px;margin:10px 0}.pay-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:white;font-weight:900}.bk{background:#d91d5c}.ng{background:#ed8c21}.list-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--border);font-size:13px}.muted{color:var(--muted);font-size:11px}.empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--panel);border-radius:17px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#091a11f5;backdrop-filter:blur(15px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 4px 17px;max-width:520px;margin:auto}.nav-btn{background:none;border:0;color:var(--muted);font-size:10px;min-width:55px}.nav-btn span{display:block;font-size:19px;margin-bottom:5px}.nav-btn.active{color:var(--green)}.footer{text-align:center;color:#668171;font-size:10px;padding:25px 0}.hidden{display:none!important}
+.shop-search,.smm-search{width:100%;padding:14px 15px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);outline:none}.category-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 0 13px}.category-filters::-webkit-scrollbar{display:none}.filter-btn{flex-shrink:0;padding:9px 14px;border-radius:30px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:11px}.filter-btn.active{background:var(--green);color:#052015;border-color:var(--green);font-weight:800}
+.product-card{background:var(--panel);border:1px solid var(--border);border-radius:17px;overflow:hidden;min-width:0}.product-image{width:100%;height:125px;object-fit:cover;display:block;background:#164b30}.product-placeholder{height:125px;display:grid;place-items:center;font-size:35px;background:linear-gradient(135deg,#164b30,#0c2c1c)}.product-info{padding:12px}.product-category{font-size:10px;color:var(--green)}.product-name{font-size:13px;font-weight:800;margin:7px 0;overflow-wrap:anywhere}.product-description{color:var(--muted);font-size:10px;line-height:1.5;min-height:30px;overflow-wrap:anywhere}.product-price,.price{color:var(--lime);font-size:15px;font-weight:900;margin-top:10px}.product-buttons{display:flex;gap:6px;margin-top:10px}.product-buttons button{flex:1;padding:9px 4px;border-radius:9px;font-size:10px;font-weight:800}.details-button{background:var(--panel2);border:1px solid var(--border);color:white}.order-button,.buy{background:linear-gradient(110deg,var(--lime),var(--green));border:0;color:#062116;padding:10px;border-radius:10px;font-weight:800;font-size:12px}.loading-box,.empty-products{grid-column:1/-1;text-align:center;padding:27px 13px;color:var(--muted);background:var(--panel);border-radius:15px;font-size:12px;line-height:1.7}.product-modal{display:none;position:fixed;inset:0;z-index:50;background:#000b;padding:18px;align-items:center;justify-content:center}.product-modal.show{display:flex}.modal-content{width:100%;max-width:430px;max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:17px}.modal-close{float:right;background:var(--panel2);color:white;border:1px solid var(--border);border-radius:9px;padding:8px 12px}.modal-image{width:100%;max-height:230px;object-fit:cover;border-radius:13px;margin:12px 0}
+.orders-list{display:grid;gap:12px}.order-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:15px}.order-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}.order-id{font-size:12px;font-weight:800;color:var(--lime)}.order-status{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#26352d;color:#d8e8dd}.order-status.pending{background:#493b16;color:#ffe28a}.order-status.processing,.order-status.in_progress{background:#183c57;color:#9ed8ff}.order-status.paid,.order-status.completed{background:#123f2c;color:#80ffc0}.order-status.cancelled,.order-status.canceled{background:#492326;color:#ffadb4}.order-product{font-size:14px;font-weight:800;margin:5px 0 10px;overflow-wrap:anywhere}.order-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin-top:7px}.order-amount{color:var(--lime);font-weight:900}.orders-message{text-align:center;padding:26px 15px;color:var(--muted);background:var(--panel);border-radius:16px;font-size:12px;line-height:1.7}.orders-toolbar{display:flex;justify-content:flex-end;margin-bottom:12px}
+.platform-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:15px;text-align:center;cursor:pointer}.platform-icon{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto 8px}.platform-card strong{font-size:13px}.smm-toolbar{display:flex;gap:9px;margin:15px 0;flex-wrap:wrap}.smm-toolbar .smm-search{flex:1;min-width:130px;margin:0}.smm-select{flex:1;min-width:125px;padding:13px;background:var(--panel);border:1px solid var(--border);border-radius:11px;color:white}.smm-service-list{display:grid;gap:10px;margin-top:12px}.smm-service{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:13px}.smm-service-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}.smm-id{color:var(--lime);font-size:11px;font-weight:800}.smm-category{background:#173b29;color:#8cffbd;padding:5px 9px;border-radius:20px;font-size:10px}.smm-service-name{font-size:13px;font-weight:800;line-height:1.5;margin:8px 0}.smm-details{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.smm-detail{background:#07180f;padding:9px 5px;border-radius:9px;text-align:center}.smm-detail small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}.smm-detail strong{font-size:11px;color:var(--lime)}.smm-order-btn{width:100%;padding:11px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--lime),var(--green));color:#062116;font-weight:900}.smm-empty{padding:25px;text-align:center;background:var(--panel);border-radius:13px;color:var(--muted);font-size:12px}.smm-summary{padding:13px;background:#07180f;border-radius:12px;margin:12px 0;color:var(--lime);font-size:12px;line-height:1.8}.smm-back,.page-back{background:#173b29;border:1px solid var(--border);padding:10px 13px;border-radius:10px;color:white;margin-bottom:12px}.social-form{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px;margin-top:14px}.social-form input{width:100%;padding:13px;border-radius:11px;background:#07180f;border:1px solid var(--border);color:white}.social-stat{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.6}.help-card{background:linear-gradient(135deg,#123c27,#0d2117);border:1px solid var(--border);border-radius:18px;padding:17px;margin-top:15px}.support-contact{display:flex;align-items:center;gap:12px;padding:16px;border-radius:14px;color:inherit;text-decoration:none;border:1px solid var(--border)}.chat-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:13px;margin:12px 0;max-height:340px;overflow:auto}.page-back{display:inline-flex;align-items:center;gap:8px;margin:2px 0 12px;padding:9px 14px;background:#10291c;color:var(--text);font-size:13px;font-weight:700}
+@media(max-width:370px){.grid{gap:8px}.product-info{padding:9px}.product-buttons{flex-direction:column}}
 
+/* SMM dashboard layout */
+body.light-mode{--bg:#eef7f1;--panel:#ffffff;--panel2:#e3f2e9;--text:#10251a;--muted:#587363;--border:rgba(20,110,65,.18);background:var(--bg);color:var(--text)}
+body.light-mode .bottom{background:#f4fbf6}
+body.light-mode .smm-detail{background:#edf7f0}
+body.light-mode .social-form input{background:#f7fcf8;color:#10251a}
+body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
+.app:has(#social.active){max-width:980px}
+#social .page-title{font-size:26px}
+.smm-head-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.smm-tools-right{display:flex;align-items:center;gap:8px}
+.smm-mini-select{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:10px}
+.smm-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.smm-stat-card{background:linear-gradient(135deg,#102d1e,#0b1d13);border:1px solid var(--border);border-radius:16px;padding:15px;display:flex;align-items:center;gap:12px}
+.smm-stat-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#17462e;font-size:21px}
+.smm-stat-label{font-size:11px;color:var(--muted)}
+.smm-stat-value{font-size:18px;font-weight:900;color:var(--lime);margin-top:4px}
+.smm-platform-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:13px 0 17px}
+.smm-platform{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:13px;padding:11px 5px;min-width:0}
+.smm-platform.active{border-color:var(--green);background:#123b27;box-shadow:0 0 0 1px #19e68c33}
+.smm-platform .p-icon{display:block;width:27px;height:27px;object-fit:contain;margin:0 auto 7px}
+.smm-platform .p-name{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smm-action-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:7px;background:#0a1c12;border:1px solid var(--border);border-radius:14px;margin:15px 0}
+.smm-action-tabs button{border:0;background:transparent;color:var(--muted);padding:11px 5px;border-radius:10px;font-weight:800;font-size:12px}
+.smm-action-tabs button.active{background:linear-gradient(110deg,var(--lime),var(--green));color:#062116}
+.smm-panel-box{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:15px;margin-top:12px}
+.smm-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.smm-rate-note{font-size:11px;color:var(--muted);line-height:1.7;margin:7px 0}
+.smm-service{border-radius:13px}
+.smm-service-name{font-size:14px}
+.smm-detail strong{font-size:12px}
+.smm-floating{position:fixed;bottom:86px;z-index:30;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:white;text-decoration:none;font-size:21px;font-weight:900;box-shadow:0 8px 25px #0008;border:2px solid #ffffff22}
+.smm-floating.tg{left:14px;background:#229ed9}.smm-floating.wa{right:14px;background:#20b85a}
+@media(max-width:600px){.app:has(#social.active){padding:13px 12px}.smm-platform-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.smm-platform{padding:10px 3px}.smm-field-grid{grid-template-columns:1fr}.smm-stats{gap:8px}.smm-stat-card{padding:11px}.smm-stat-value{font-size:16px}}
+@media(min-width:601px){#social .smm-service-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand">
+  <button class="secondary" type="button" aria-label="Open menu" onclick="toggleSmmMenu()" style="padding:9px 11px;font-size:18px">☰</button>
+  <svg class="logo" viewBox="0 0 100 100" aria-label="Boostora logo"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d5ff70"/><stop offset="1" stop-color="#00c978"/></linearGradient></defs><circle cx="50" cy="50" r="44" fill="#0b2417" stroke="url(#g)" stroke-width="3"/><path d="M31 24h26c23 0 24 25 0 26 26 1 23 26 0 26H31z" fill="none" stroke="url(#g)" stroke-width="8" stroke-linejoin="round"/><path d="M31 50h25" stroke="#d5ff70" stroke-width="7"/></svg>
+  <div><div class="brand-name">Boostora AI Hub</div><div class="brand-sub">YOUR DIGITAL SERVICE HUB</div></div>
+ </div><div class="smm-tools-right"><button class="secondary" type="button" onclick="toggleThemeMode()" title="Toggle light/dark mode">☼</button><span class="smm-mini-select" aria-label="Display currency">USD $</span><div class="avatar" id="avatar" onclick="go('profile')" role="button" aria-label="Profile">B</div></div>
+</header>
+<div id="smmQuickMenu" class="smm-panel-box hidden" style="margin:-12px 0 16px">
+ <button class="secondary" style="margin:3px" onclick="go('home');toggleSmmMenu(true)">Home</button>
+ <button class="secondary" style="margin:3px" onclick="go('services');toggleSmmMenu(true)">Services</button>
+ <button class="secondary" style="margin:3px" onclick="go('orders');toggleSmmMenu(true)">My Orders</button>
+ <button class="secondary" style="margin:3px" onclick="go('wallet');toggleSmmMenu(true)">Wallet</button>
+</div>
+
+<section class="page active" id="home">
+ <div class="hello">Welcome back,</div><h1 id="welcome">Welcome to Boostora 👋</h1>
+ <div class="hero"><div class="hero-label">YOUR DIGITAL WORLD</div><div class="hero-title" id="homeBannerTitle">Everything you need,<br>in one hub.</div><p id="homeBannerText">Explore digital tools and services in one simple place.</p><button class="primary" onclick="go('services')">Explore Services →</button></div>
+ <div class="balance"><div class="balance-top"><span>MY WALLET</span><span>● Demo Account</span></div><div class="amount">৳ 0.00</div><div class="actions"><button class="primary" onclick="go('wallet')">＋ Deposit</button><button class="secondary" onclick="go('orders')">My Orders</button></div></div>
+ <div class="section-head"><h2>Explore Categories</h2><button class="link" onclick="go('services')">View all →</button></div>
+ <div class="grid">
+  <div class="category" onclick="go('aiTools');loadPlans('AI Tools')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>AI digital services</small></div>
+  <div class="category" onclick="go('vpn');loadPlans('VPN')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Digital connectivity</small></div>
+  <div class="category" onclick="go('social')"><div class="category-icon">📱</div><strong>Social Media</strong><small>SMM services</small></div>
+  <div class="category" onclick="openCategory('All')"><div class="category-icon">✨</div><strong>More Services</strong><small>Explore our shop</small></div>
+ </div>
+ <div class="section-head"><h2>Featured Services</h2><button class="link" onclick="go('services')">See all →</button></div><div class="grid" id="featuredProducts"><div class="loading-box">Loading featured products...</div></div>
+</section>
+
+<section class="page" id="services">
+ <div class="page-title">Our Services</div><div class="description">Explore digital services available at Boostora AI Hub.</div>
+ <input class="shop-search" id="productSearch" type="search" placeholder="⌕ Search products..." oninput="renderShop()">
+ <div class="category-filters" id="categoryFilters"><button class="filter-btn active" data-category="All">All</button></div>
+ <div class="grid" id="serviceProducts"><div class="loading-box">Loading products...</div></div>
+ <div class="note" style="margin-top:16px">নতুন পণ্য Admin Panel থেকে যোগ করা হলে এখানে দেখা যাবে।</div>
+</section>
+
+<section class="page" id="social">
+ <div class="smm-head-tools">
+  <div><div class="page-title">Social Media Panel</div><div class="description" style="margin:4px 0 0">Choose a platform and order authorized marketing, content or account-management services.</div></div>
+  <div class="smm-tools-right"><select class="smm-mini-select" id="smmCurrency" aria-label="Currency"><option value="USD">USD $</option></select><button class="secondary" onclick="go('profile')">◎ Profile</button></div>
+ </div>
+ <div class="smm-stats">
+  <div class="smm-stat-card"><div class="smm-stat-icon">▤</div><div><div class="smm-stat-label">TOTAL ORDERS</div><div class="smm-stat-value" id="smmTotalOrders">—</div></div></div>
+  <div class="smm-stat-card"><div class="smm-stat-icon">✦</div><div><div class="smm-stat-label">ACCOUNT STATUS</div><div class="smm-stat-value" id="smmAccountStatus">New User</div></div></div>
+ </div>
+ <h2 style="margin-top:20px">Select Platform</h2>
+ <div class="smm-platform-grid" id="platformGrid">
+  <button class="smm-platform active" onclick="selectPlatform('All',this)"><span class="p-icon" style="font-size:22px">🌐</span><span class="p-name">All</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Instagram',this)"><img class="p-icon" alt="Instagram" src="https://cdn.simpleicons.org/instagram/E4405F" loading="lazy"><span class="p-name">Instagram</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Facebook',this)"><img class="p-icon" alt="Facebook" src="https://cdn.simpleicons.org/facebook/0866FF" loading="lazy"><span class="p-name">Facebook</span></button>
+  <button class="smm-platform" onclick="selectPlatform('YouTube',this)"><img class="p-icon" alt="YouTube" src="https://cdn.simpleicons.org/youtube/FF0033" loading="lazy"><span class="p-name">YouTube</span></button>
+  <button class="smm-platform" onclick="selectPlatform('X',this)"><img class="p-icon" alt="X" src="https://cdn.simpleicons.org/x/FFFFFF" loading="lazy"><span class="p-name">Twitter / X</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Spotify',this)"><img class="p-icon" alt="Spotify" src="https://cdn.simpleicons.org/spotify/1ED760" loading="lazy"><span class="p-name">Spotify</span></button>
+  <button class="smm-platform" onclick="selectPlatform('TikTok',this)"><img class="p-icon" alt="TikTok" src="https://cdn.simpleicons.org/tiktok/FFFFFF" loading="lazy"><span class="p-name">TikTok</span></button>
+  <button class="smm-platform" onclick="selectPlatform('LinkedIn',this)"><img class="p-icon" alt="LinkedIn" src="https://cdn.simpleicons.org/linkedin/0A66C2" loading="lazy"><span class="p-name">LinkedIn</span></button>
+  <button class="smm-platform" onclick="selectPlatform('SoundCloud',this)"><img class="p-icon" alt="SoundCloud" src="https://cdn.simpleicons.org/soundcloud/FF5500" loading="lazy"><span class="p-name">SoundCloud</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Telegram',this)"><img class="p-icon" alt="Telegram" src="https://cdn.simpleicons.org/telegram/26A5E4" loading="lazy"><span class="p-name">Telegram</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Website Traffic',this)"><img class="p-icon" alt="Website" src="https://cdn.simpleicons.org/googlechrome/4285F4" loading="lazy"><span class="p-name">Website</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Discord',this)"><img class="p-icon" alt="Discord" src="https://cdn.simpleicons.org/discord/5865F2" loading="lazy"><span class="p-name">Discord</span></button>
+ </div>
+ <div class="smm-action-tabs">
+  <button class="active" id="smmTabNew" onclick="showSmmTab('new')">＋ New Order</button>
+  <button id="smmTabFunds" onclick="showSmmTab('funds')">＋ Add Funds</button>
+  <button id="smmTabRules" onclick="showSmmTab('rules')">ⓘ Rule</button>
+ </div>
+ <div id="smmNewPanel">
+  <div class="smm-panel-box">
+   <h2 style="margin:0 0 12px">New Order</h2>
+   <input class="smm-search" id="smmSearch" placeholder="⌕ Search service name or ID..." oninput="renderSocialServices()">
+   <div class="smm-toolbar"><select class="smm-select" id="smmCategory" onchange="renderSocialServices()"><option value="All">All Categories</option></select></div>
+   <div class="smm-rate-note" id="smmRateText">Prices are displayed in USD. BDT conversion uses the rate set by Admin.</div>
+   <div class="muted" id="smmServiceCount"></div><div id="socialServiceList" class="smm-service-list"></div>
+  </div>
+  <div id="socialOrderArea" class="social-form hidden">
+   <button class="smm-back" onclick="closeSocialOrder()">← Back to Services</button><h2 style="margin-top:5px">Order Details</h2>
+   <div id="socialSelectedName" class="description"></div><div class="smm-summary" id="socialLimits"></div>
+   <div class="field"><label>Target Link</label><input id="socialTarget" type="url" placeholder="https://..."></div>
+   <div class="smm-field-grid">
+    <div class="field"><label>Quantity</label><input id="socialQuantity" type="number" min="1" placeholder="Enter quantity" oninput="calculateSocialCharge()"><div class="social-stat" id="socialMinMax"></div></div>
+    <div class="field"><label>Average Time</label><input id="socialAverageTime" readonly value="Not specified"></div>
+   </div>
+   <div class="smm-field-grid">
+    <div class="field"><label>Total Charge (USD)</label><input id="socialChargeUSD" readonly value="$0.00"></div>
+    <div class="field"><label>Payable Amount (BDT)</label><input id="socialCharge" readonly value="৳0.00"></div>
+   </div>
+   <div class="smm-rate-note" id="smmConversionNote"></div>
+   <button class="primary" style="width:100%" onclick="submitSocialOrder()">Submit Order →</button><div id="socialOrderMsg" class="social-stat"></div>
+  </div>
+ </div>
+ <div id="smmFundsPanel" class="smm-panel-box hidden"><h2 style="margin-top:0">Add Funds</h2><p class="description">Payment processing is not connected yet. The current deposit form is a demo only; no real payment or wallet credit will occur.</p><button class="secondary" onclick="go('wallet')">Open Wallet Information</button></div>
+ <div id="smmRulesPanel" class="smm-panel-box hidden"><h2 style="margin-top:0">Order Rules</h2><ul class="description"><li>Use a correct public target link that you own or are authorized to manage.</li><li>Check service details, minimum and maximum quantity before ordering.</li><li>Displayed prices are USD; the BDT estimate uses the Admin exchange rate.</li><li>Only order legitimate advertising, content, design, analytics or account-management work for accounts you own or are authorized to manage.</li><li>Artificial followers, likes, views, subscribers or other fake engagement are not supported.</li><li>Do not submit repeated orders for the same target while one is processing.</li></ul></div>
+ <div class="help-card"><strong>🎬 Help Video</strong><p class="muted">অর্ডার করার নিয়ম ভিডিওতে দেখো।</p><a id="helpVideoLink" href="#" target="_blank" rel="noopener" style="color:var(--lime)">ভিডিও দেখুন →</a></div>
+ <button class="secondary" style="width:100%;margin-top:14px" onclick="go('orders');loadMyOrders(true)">▤ My Order History</button>
+</section>
+
+<section class="page" id="aiTools"><div class="page-title">AI Tools</div><div class="description">৩ দিন, ৭ দিন, ১৫ দিন, ৩০ দিন, ১ বছর ও Lifetime মেয়াদের প্ল্যান Admin Panel থেকে যোগ করা যাবে।</div><div class="grid" id="aiPlanList"><div class="loading-box">Loading...</div></div></section>
+<section class="page" id="vpn"><div class="page-title">VPN Services</div><div class="description">৩ দিন, ৭ দিন, ১৫ দিন, ৩০ দিন, ১ বছর ও Lifetime মেয়াদের প্ল্যান Admin Panel থেকে যোগ করা যাবে।</div><div class="grid" id="vpnPlanList"><div class="loading-box">Loading...</div></div></section>
+
+<section class="page" id="wallet">
+ <div class="page-title">My Wallet</div><div class="description">Manage your deposits and payment information.</div>
+ <div class="balance"><div class="balance-top"><span>AVAILABLE BALANCE</span><span>৳</span></div><div class="amount">৳ 0.00</div><div class="muted">Demo balance — real balance is not connected.</div></div>
+ <h2>Deposit Method</h2><div class="payment-option"><div class="pay-icon bk">b</div><div><strong>bKash</strong><small>Manual payment</small></div></div><div class="payment-option"><div class="pay-icon ng">N</div><div><strong>Nagad</strong><small>Manual payment</small></div></div>
+ <div class="note">এটি এখন শুধু ডিজাইন। আসল পেমেন্ট ও ব্যালেন্স ব্যবস্থা চালু হয়নি।</div><button class="primary" style="width:100%;margin-top:16px" onclick="go('deposit')">Continue to Deposit</button>
+</section>
+<section class="page" id="deposit">
+ <div class="page-title">Deposit</div><div class="description">Demo payment form.</div>
+ <div class="field"><label>Payment Method</label><select id="method"><option>bKash</option><option>Nagad</option></select></div><div class="field"><label>Amount (৳)</label><input id="amount" type="number" min="1" placeholder="Enter amount"></div><div class="field"><label>Transaction ID</label><input id="trx" placeholder="Enter Transaction ID"></div><div class="note">Demo form only. কোনো টাকা পাঠাবে না।</div><button class="primary" style="width:100%;margin-top:17px" onclick="demoSubmit()">Submit Deposit Request</button>
+</section>
+<section class="page" id="orders">
+ <div class="page-title">My Orders</div><div class="description">Track your service orders.</div><div class="orders-toolbar"><button class="secondary" id="refreshOrdersButton" onclick="loadMyOrders(true)">↻ Refresh</button></div><div class="orders-list" id="myOrdersList"><div class="orders-message">📦 অর্ডার লোড হচ্ছে...</div></div>
+</section>
+<section class="page" id="profile">
+ <div class="page-title">My Profile</div><div class="description">Your account information.</div><div class="info-card"><div class="list-row"><span>Name</span><strong id="profileName">Guest User</strong></div><div class="list-row"><span>Telegram ID</span><strong id="profileId">Not connected</strong></div><div class="list-row"><span>Account</span><strong>Demo</strong></div></div>
+ <h2>More</h2><div class="info-card"><div class="list-row"><span>📦 Order History</span><button class="link" onclick="go('orders')">Open</button></div><div class="list-row"><span>💳 Wallet</span><button class="link" onclick="go('wallet')">Open</button></div><div class="list-row"><span>💬 Support</span><button class="link" onclick="go('support')">Open</button></div></div>
+</section>
+<section class="page" id="support">
+ <div class="page-title">Customer Support</div><div class="description">যেকোনো সমস্যা বা সহযোগিতার জন্য যোগাযোগ করুন।</div>
+ <div class="info-card" style="display:grid;gap:12px">
+  <a class="support-contact" id="telegramSupportLink" href="#" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram" width="32" height="32"><span style="flex:1"><strong>Telegram Support</strong><small id="telegramSupportHint" style="display:block">লিংক শীঘ্রই যোগ করা হবে</small></span>→</a>
+  <a class="support-contact" id="whatsappSupportLink" href="#" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp" width="32" height="32"><span style="flex:1"><strong>WhatsApp Support</strong><small id="whatsappSupportHint" style="display:block">নম্বর শীঘ্রই যোগ করা হবে</small></span>→</a>
+ </div><div class="description" style="margin-top:12px">যোগাযোগের লিংক Admin Panel থেকে আপডেট করা হবে।</div>
+</section>
+<div class="footer">BOOSTORA AI HUB · DIGITAL SERVICES</div>
+</div>
+
+<nav class="bottom">
+ <button class="nav-btn active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button><button class="nav-btn" data-page="services" onclick="go('services')"><span>▦</span>Services</button><button class="nav-btn" data-page="wallet" onclick="go('wallet')"><span>◈</span>Wallet</button><button class="nav-btn" data-page="orders" onclick="go('orders')"><span>▤</span>Orders</button><button class="nav-btn" data-page="profile" onclick="go('profile')"><span>◎</span>Profile</button>
+</nav>
+<a class="smm-floating tg" id="floatingTelegram" href="#" target="_blank" rel="noopener" aria-label="Telegram Support">✈</a><a class="smm-floating wa" id="floatingWhatsApp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp Support">◉</a>
+<div class="product-modal" id="productModal" onclick="if(event.target===this)closeProductModal()"><div class="modal-content"><button class="modal-close" onclick="closeProductModal()">✕ Close</button><div id="modalProductContent"></div></div></div>
+
+<script>
+const SUPABASE_URL="https://ytqymmayhzgdzqvbmfxy.supabase.co";
+const SUPABASE_KEY="sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(v){return Number(v||0).toLocaleString("en-BD",{maximumFractionDigits:2});}
+let currentPage="home",pageHistory=["home"],allProducts=[],visibleProducts=[],selectedCategory="All";
+let socialServices=[],selectedSocial=null,selectedPlatformName="All",ordersLoading=false,ordersLoadedAt=0,plansLoading={},usdBdtRate=120;
+
+function showPage(page,scroll=true){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const target=document.getElementById(page);if(!target)return;
+ target.classList.add("active");currentPage=page;
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(tg?.BackButton){if(page==="home")tg.BackButton.hide();else tg.BackButton.show();}
+ if(page==="orders")loadMyOrders();
+ if(scroll)window.scrollTo({top:0,behavior:"smooth"});
+}
+function go(page){if(!document.getElementById(page))return;if(page!==currentPage){pageHistory.push(page);try{history.pushState({boostoraPage:page},"","#"+page);}catch(_){}}showPage(page);}
+function goBack(){if(pageHistory.length>1){history.back();}else if(currentPage!=="home"){pageHistory=["home"];showPage("home");}}
+document.querySelectorAll(".page:not(#home)").forEach(section=>{const b=document.createElement("button");b.type="button";b.className="page-back";b.textContent="← Back";b.addEventListener("click",goBack);section.insertBefore(b,section.firstChild);});
+try{history.replaceState({boostoraPage:"home"},"",location.pathname+location.search);history.pushState({boostoraPage:"home"},"","#home");}catch(_){}
+window.addEventListener("popstate",e=>{if(pageHistory.length>1)pageHistory.pop();const p=e.state?.boostoraPage||pageHistory[pageHistory.length-1]||"home";while(pageHistory.length>1&&pageHistory[pageHistory.length-1]!==p)pageHistory.pop();if(pageHistory[pageHistory.length-1]!==p)pageHistory=[p];showPage(p);});
+if(tg?.BackButton){try{tg.BackButton.onClick(goBack);}catch(_){}tg.BackButton.hide();}
+
+if(tg?.initDataUnsafe?.user){const u=tg.initDataUnsafe.user,n=u.first_name||"User";document.getElementById("welcome").textContent="Welcome, "+n+" 👋";document.getElementById("profileName").textContent=n;document.getElementById("profileId").textContent=u.id||"Connected";document.getElementById("avatar").textContent=n.charAt(0).toUpperCase();}
+
+async function loadProducts(){
+ const featured=document.getElementById("featuredProducts"),services=document.getElementById("serviceProducts");
+ try{const {data,error}=await db.from("products").select("id,name,description,price,category,image_url,created_at").eq("is_active",true).order("created_at",{ascending:false});if(error)throw error;allProducts=data||[];buildCategoryFilters();renderFeatured();renderShop();}
+ catch(e){const m=escapeHTML(e.message||"Unknown error");featured.innerHTML='<div class="loading-box">Products load হয়নি।</div>';services.innerHTML='<div class="loading-box">Supabase error: '+m+'</div>';}
+}
+function buildCategoryFilters(){const box=document.getElementById("categoryFilters"),cats=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];box.innerHTML='<button class="filter-btn active" data-category="All">All</button>';cats.forEach(c=>{const b=document.createElement("button");b.className="filter-btn";b.dataset.category=c;b.textContent=c;box.appendChild(b);});box.querySelectorAll(".filter-btn").forEach(b=>b.addEventListener("click",()=>{selectedCategory=b.dataset.category;box.querySelectorAll(".filter-btn").forEach(x=>x.classList.toggle("active",x===b));renderShop();}));}
+function openCategory(category){go("services");selectedCategory=category;document.querySelectorAll("#categoryFilters .filter-btn").forEach(b=>b.classList.toggle("active",b.dataset.category===category));renderShop();}
+function productCard(p,i){const img=p.image_url?'<img class="product-image" src="'+escapeHTML(p.image_url)+'" alt="'+escapeHTML(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="product-placeholder">✨</div>';return `<article class="product-card">${img}<div class="product-info"><div class="product-category">${escapeHTML(p.category||"Digital Service")}</div><div class="product-name">${escapeHTML(p.name)}</div><div class="product-description">${escapeHTML((p.description||"Premium digital service").slice(0,75))}</div><div class="product-price">৳ ${money(p.price)}</div><div class="product-buttons"><button class="details-button" data-action="details" data-index="${i}">Details</button><button class="order-button" data-action="buy" data-index="${i}">Buy Now</button></div></div></article>`;}
+function bindProductButtons(box,items){box.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{const p=items[Number(b.dataset.index)];if(!p)return;if(b.dataset.action==="details")showProductDetails(p);else buyProduct(p);}));}
+function renderFeatured(){const box=document.getElementById("featuredProducts"),items=allProducts.slice(0,4);if(!items.length){box.innerHTML='<div class="empty-products">এখনো কোনো পণ্য যোগ করা হয়নি।</div>';return;}box.innerHTML=items.map(productCard).join("");bindProductButtons(box,items);}
+function renderShop(){const box=document.getElementById("serviceProducts"),search=(document.getElementById("productSearch").value||"").toLowerCase().trim();visibleProducts=allProducts.filter(p=>(selectedCategory==="All"||String(p.category||"").toLowerCase()===selectedCategory.toLowerCase())&&[p.name,p.description,p.category].some(v=>String(v||"").toLowerCase().includes(search)));if(!visibleProducts.length){box.innerHTML='<div class="empty-products">কোনো পণ্য পাওয়া যায়নি।</div>';return;}box.innerHTML=visibleProducts.map(productCard).join("");bindProductButtons(box,visibleProducts);}
+function showProductDetails(p){const image=p.image_url?'<img class="modal-image" src="'+escapeHTML(p.image_url)+'" alt="'+escapeHTML(p.name)+'">':'<div class="product-placeholder" style="border-radius:13px;margin-top:12px">✨</div>';document.getElementById("modalProductContent").innerHTML=`${image}<div class="product-category">${escapeHTML(p.category||"Digital Service")}</div><h2>${escapeHTML(p.name)}</h2><div class="description">${escapeHTML(p.description||"Premium digital service")}</div><div class="product-price">৳ ${money(p.price)}</div><button class="primary" style="width:100%;margin-top:15px" id="modalBuyButton">Buy Now →</button>`;document.getElementById("modalBuyButton").onclick=()=>buyProduct(p);document.getElementById("productModal").classList.add("show");}
+function closeProductModal(){document.getElementById("productModal").classList.remove("show");}
+function buyProduct(p){if(!p?.id){alert("পণ্যটি পাওয়া যায়নি।");return;}closeProductModal();const url="https://t.me/BoostoraAIHubBot?start="+encodeURIComponent("product_"+p.id);if(tg?.openTelegramLink)tg.openTelegramLink(url);else location.href=url;}
+
+const edgeUrl=SUPABASE_URL+"/functions/v1/quick-handler";
+function telegramReady(){return !!(tg&&tg.initData);}
+async function callEdge(action,extra={}){if(!telegramReady())throw new Error("Telegram Mini App-এর ভেতর থেকে খুলে আবার চেষ্টা করো।");const r=await fetch(edgeUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action,initData:tg.initData,...extra})});let d;try{d=await r.json();}catch(_){throw new Error("সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।");}if(!r.ok||!d.ok)throw new Error(d.error||"Request failed");return d;}
+
+function toggleSmmMenu(forceClose=false){const m=document.getElementById("smmQuickMenu");if(!m)return;if(forceClose)m.classList.add("hidden");else m.classList.toggle("hidden");}
+function toggleThemeMode(){document.body.classList.toggle("light-mode");}
+function usd(v){return "$"+Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4});}
+function bdt(v){return "৳"+Number(v||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function showSmmTab(tab){
+ ["new","funds","rules"].forEach(k=>{
+  document.getElementById("smm"+({new:"New",funds:"Funds",rules:"Rules"}[k])+"Panel").classList.toggle("hidden",k!==tab);
+  document.getElementById("smmTab"+({new:"New",funds:"Funds",rules:"Rules"}[k])).classList.toggle("active",k===tab);
+ });
+}
+function setSmmPlatformActive(platform){
+ document.querySelectorAll(".smm-platform").forEach(b=>b.classList.toggle("active",b.textContent.trim().toLowerCase().includes(platform.toLowerCase()) || (platform==="All"&&b.textContent.includes("All"))));
+}
+function backToPlatforms(){selectedSocial=null;document.getElementById("socialOrderArea").classList.add("hidden");}
+async function selectPlatform(platform,button){
+ selectedPlatformName=platform;selectedSocial=null;showSmmTab("new");
+ document.querySelectorAll(".smm-platform").forEach(b=>b.classList.remove("active"));if(button)button.classList.add("active");
+ document.getElementById("socialOrderArea").classList.add("hidden");
+ document.getElementById("smmSearch").value="";document.getElementById("smmCategory").innerHTML='<option value="All">All Categories</option>';
+ const box=document.getElementById("socialServiceList");box.innerHTML='<div class="loading-box">সার্ভিস লোড হচ্ছে...</div>';
+ try{
+  let query=db.from("social_services").select("id,platform,category,service_name,description,price_per_1000,min_quantity,max_quantity,delivery_time,warranty").eq("is_active",true);
+  if(platform!=="All")query=query.eq("platform",platform);
+  const {data,error}=await query.order("created_at",{ascending:false});
+  if(error)throw error;socialServices=data||[];
+  const cats=[...new Set(socialServices.map(s=>s.category).filter(Boolean))];
+  cats.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;document.getElementById("smmCategory").appendChild(o);});
+  renderSocialServices();
+ }catch(e){box.innerHTML='<div class="smm-empty">'+escapeHTML(e.message)+'</div>';document.getElementById("smmServiceCount").textContent="";}
+}
+function isSupportedSocialService(s){
+ const text=[s.service_name,s.description,s.category].join(" ").toLowerCase();
+ // Exclude artificial engagement / metric manipulation services.
+ const prohibited=/\b(followers?|likes?|views?|subscribers?|members?|reactions?|plays?|streams?|saves?|votes?|watch ?time|impressions? packages?)\b/i;
+ return !prohibited.test(text);
+}
+function renderSocialServices(){
+ const box=document.getElementById("socialServiceList"),search=(document.getElementById("smmSearch").value||"").toLowerCase().trim(),cat=document.getElementById("smmCategory").value;
+ const rows=socialServices.map((s,i)=>({s,i})).filter(({s})=>isSupportedSocialService(s)&&(cat==="All"||String(s.category||"")===cat)&&[s.service_name,s.description,s.category,String(s.id),s.platform].some(v=>String(v||"").toLowerCase().includes(search)));
+ document.getElementById("smmServiceCount").textContent=rows.length+" services available";
+ if(!rows.length){box.innerHTML='<div class="smm-empty">এই ফিল্টারে কোনো সার্ভিস পাওয়া যায়নি।</div>';return;}
+ box.innerHTML=rows.map(({s,i})=>`<article class="smm-service"><div class="smm-service-top"><span class="smm-id">ID: ${escapeHTML(s.id)}</span><span class="smm-category">${escapeHTML(s.category||s.platform||"Service")}</span></div><div class="smm-service-name">${escapeHTML(s.service_name)}</div>${s.description?`<div class="muted">${escapeHTML(s.description)}</div>`:""}<div class="smm-details"><div class="smm-detail"><small>Rate / 1000</small><strong>${usd(s.price_per_1000)}</strong></div><div class="smm-detail"><small>Minimum</small><strong>${money(s.min_quantity)}</strong></div><div class="smm-detail"><small>Maximum</small><strong>${money(s.max_quantity)}</strong></div></div><div class="muted">Speed: ${escapeHTML(s.delivery_time||"Not specified")} · Refill/Warranty: ${escapeHTML(s.warranty||"Not specified")}</div><button class="smm-order-btn" style="margin-top:10px" data-social-index="${i}">Select Service</button></article>`).join("");
+ box.querySelectorAll("[data-social-index]").forEach(b=>b.addEventListener("click",()=>chooseSocialService(Number(b.dataset.socialIndex))));
+}
+function chooseSocialService(i){
+ selectedSocial=socialServices[i];if(!selectedSocial)return;
+ document.getElementById("socialOrderArea").classList.remove("hidden");
+ document.getElementById("socialSelectedName").textContent=selectedSocial.service_name+" · "+usd(selectedSocial.price_per_1000)+" / 1000";
+ document.getElementById("socialLimits").textContent="Service ID: "+selectedSocial.id+" · Platform: "+(selectedSocial.platform||selectedPlatformName)+" · Refill/Warranty: "+(selectedSocial.warranty||"Not specified");
+ document.getElementById("socialMinMax").textContent="Min: "+selectedSocial.min_quantity+" · Max: "+selectedSocial.max_quantity;
+ document.getElementById("socialAverageTime").value=selectedSocial.delivery_time||"Not specified";
+ document.getElementById("socialQuantity").value="";document.getElementById("socialTarget").value="";
+ document.getElementById("socialChargeUSD").value="$0.00";document.getElementById("socialCharge").value="৳0.00";
+ document.getElementById("smmConversionNote").textContent="Exchange rate: $1 = "+bdt(usdBdtRate);
+ document.getElementById("socialOrderMsg").textContent="";
+ document.getElementById("socialOrderArea").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeSocialOrder(){document.getElementById("socialOrderArea").classList.add("hidden");selectedSocial=null;}
+function calculateSocialCharge(){
+ if(!selectedSocial)return;
+ const q=Number(document.getElementById("socialQuantity").value),total=q*Number(selectedSocial.price_per_1000)/1000;
+ document.getElementById("socialChargeUSD").value=usd(total);
+ document.getElementById("socialCharge").value=bdt(total*usdBdtRate);
+}
+async function submitSocialOrder(){
+ const msg=document.getElementById("socialOrderMsg");msg.textContent="অর্ডার যাচাই করা হচ্ছে...";
+ try{
+  if(!selectedSocial)throw new Error("আগে একটি সার্ভিস বেছে নাও।");
+  if(!isSupportedSocialService(selectedSocial))throw new Error("কৃত্রিম engagement সার্ভিস অর্ডার করা যাবে না। বৈধ বিজ্ঞাপন, কনটেন্ট বা অ্যাকাউন্ট ম্যানেজমেন্ট সার্ভিস বেছে নাও।");
+  const target_url=document.getElementById("socialTarget").value.trim(),quantity=Number(document.getElementById("socialQuantity").value);
+  let parsed;try{parsed=new URL(target_url);}catch(_){throw new Error("সঠিক Target Link দাও।");}
+  if(parsed.protocol!=="https:")throw new Error("নিরাপদ https লিংক ব্যবহার করো।");
+  if(!Number.isInteger(quantity)||quantity<Number(selectedSocial.min_quantity)||quantity>Number(selectedSocial.max_quantity))throw new Error("Quantity Min "+selectedSocial.min_quantity+" থেকে Max "+selectedSocial.max_quantity+" হতে হবে।");
+  const amount_usd=quantity*Number(selectedSocial.price_per_1000)/1000,amount_bdt=amount_usd*usdBdtRate;
+  const result=await callEdge("create_social_order",{service_id:selectedSocial.id,target_url,quantity,currency:"USD",amount_usd:Number(amount_usd.toFixed(4)),amount_bdt:Number(amount_bdt.toFixed(2)),usd_bdt_rate:usdBdtRate});
+  msg.textContent="রিকোয়েস্ট পাঠানো হয়েছে। Order ID: "+(result.order?.id??"Submitted")+" · Status: Pending. চূড়ান্ত মূল্য সার্ভারে যাচাই করতে হবে।";
+  document.getElementById("socialTarget").value="";document.getElementById("socialQuantity").value="";
+  document.getElementById("socialChargeUSD").value="$0.00";document.getElementById("socialCharge").value="৳0.00";
+ }catch(e){msg.textContent=escapeHTML(e.message||"অর্ডার করা যায়নি।");}
+}
+async function loadPlans(category){
+ const id=category==="AI Tools"?"aiPlanList":"vpnPlanList",box=document.getElementById(id);if(!box)return;if(plansLoading[category])return;plansLoading[category]=true;box.innerHTML='<div class="loading-box">Loading...</div>';
+ try{
+  const {data,error}=await db.from("service_plans").select("id,category,product_name,duration,price,description,image_url,created_at").eq("is_active",true).eq("category",category).order("created_at",{ascending:false});
+  if(error)throw error;
+  if(!data?.length){box.innerHTML='<div class="empty-products">এখনো কোনো প্ল্যান যোগ করা হয়নি। Admin Panel থেকে ৩/৭/১৫/৩০ দিন, ১ বছর ও Lifetime প্ল্যান যোগ করো।</div>';return;}
+  box.innerHTML=data.map(p=>`<article class="service">${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.product_name)}" loading="lazy" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}<div class="muted">${escapeHTML(p.category)}</div><h3>${escapeHTML(p.product_name)}</h3><p>${escapeHTML(p.description||"")}</p><div class="muted">Duration: ${escapeHTML(p.duration)}</div><div class="price">৳ ${money(p.price)}</div><button class="buy" data-plan-id="${Number(p.id)}">Order This Plan</button></article>`).join("");
+  box.querySelectorAll("[data-plan-id]").forEach(b=>b.addEventListener("click",()=>submitPlanOrder(Number(b.dataset.planId))));
+ }catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}
+ finally{plansLoading[category]=false;}
+}
+async function submitPlanOrder(planId){try{const d=await callEdge("create_plan_order",{plan_id:planId});alert("অর্ডার গ্রহণ করা হয়েছে। Order ID: "+(d.order?.id??"Submitted")+" · Pending");}catch(e){alert(e.message);}}
+
+function formatOrderDate(v){try{return new Date(v).toLocaleString("en-BD",{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}catch(_){return String(v||"");}}
+function statusLabel(s){const labels={pending:"Pending",processing:"Processing",in_progress:"In Progress",paid:"Paid",completed:"Completed",partial:"Partial",canceled:"Canceled",cancelled:"Canceled"};return labels[String(s||"pending").toLowerCase()]||String(s||"Pending");}
+async function loadMyOrders(force=false){
+ const box=document.getElementById("myOrdersList"),button=document.getElementById("refreshOrdersButton");if(!box||ordersLoading)return;if(!force&&ordersLoadedAt&&Date.now()-ordersLoadedAt<15000)return;
+ if(!telegramReady()){box.innerHTML='<div class="orders-message">অর্ডার দেখতে Telegram-এর ভেতর থেকে Boostora AI Hub Mini App খুলুন।</div>';return;}
+ ordersLoading=true;if(button)button.disabled=true;box.innerHTML='<div class="orders-message">📦 তোমার অর্ডার খোঁজা হচ্ছে...</div>';
+ try{
+  const r=await fetch(edgeUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"get_orders",initData:tg.initData})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"অর্ডার লোড করা যায়নি।");
+  const rows=Array.isArray(d.orders)?d.orders:[];ordersLoadedAt=Date.now();const smmCount=document.getElementById("smmTotalOrders");if(smmCount)smmCount.textContent=String(rows.length);
+  if(!rows.length){box.innerHTML='<div class="orders-message">📦<h3>No orders yet</h3><p>তুমি অর্ডার করলে এখানে দেখা যাবে।</p><button class="primary" onclick="go(\'services\')">Browse Services</button></div>';return;}
+  box.innerHTML=rows.map(o=>{const s=String(o.status||"pending").toLowerCase();return `<article class="order-card"><div class="order-top"><span class="order-id">Order #${escapeHTML(o.id)}</span><span class="order-status ${escapeHTML(s)}">${escapeHTML(statusLabel(s))}</span></div><div class="order-product">${escapeHTML(o.product_name||"Product")}</div><div class="order-meta"><span>Amount</span><span class="order-amount">৳ ${money(o.amount)}</span></div><div class="order-meta"><span>Order date</span><span>${escapeHTML(formatOrderDate(o.created_at))}</span></div></article>`;}).join("");
+ }catch(e){box.innerHTML='<div class="orders-message">অর্ডার লোড করা যায়নি।<br>'+escapeHTML(e.message)+'<br><button class="primary" style="margin-top:12px" onclick="loadMyOrders(true)">আবার চেষ্টা করো</button></div>';}
+ finally{ordersLoading=false;if(button)button.disabled=false;}
+}
+
+function setSupportContact(id,hintId,value,emptyText){
+ const a=document.getElementById(id),hint=document.getElementById(hintId);if(!a||!hint)return;const raw=String(value||"").trim();
+ if(raw&&/^https:\/\//i.test(raw)){a.href=raw;a.style.opacity="1";a.style.pointerEvents="auto";a.setAttribute("aria-disabled","false");hint.textContent="এখানে চাপ দিয়ে মেসেজ পাঠান";}
+ else{a.href="#";a.style.opacity=".62";a.style.pointerEvents="none";a.setAttribute("aria-disabled","true");hint.textContent=emptyText;}
+}
+async function loadShopSettings(){
+ try{const {data,error}=await db.from("shop_settings").select("setting_key,setting_value");if(error)throw error;const x=Object.fromEntries((data||[]).map(v=>[v.setting_key,v.setting_value]));if(x.home_banner_title)document.getElementById("homeBannerTitle").textContent=x.home_banner_title;if(x.home_banner_text)document.getElementById("homeBannerText").textContent=x.home_banner_text;
+ const link=document.getElementById("helpVideoLink");if(x.help_video_url){link.href=x.help_video_url;link.style.display="inline";}else{link.href="#";link.textContent="ভিডিও শীঘ্রই যোগ করা হবে";}
+ setSupportContact("telegramSupportLink","telegramSupportHint",x.support_telegram_url,"Telegram লিংক শীঘ্রই যোগ করা হবে");setSupportContact("whatsappSupportLink","whatsappSupportHint",x.support_whatsapp_url,"WhatsApp নম্বর শীঘ্রই যোগ করা হবে");
+ if(x.usd_bdt_rate&&Number(x.usd_bdt_rate)>0)usdBdtRate=Number(x.usd_bdt_rate);
+ const tgFloat=document.getElementById("floatingTelegram"),waFloat=document.getElementById("floatingWhatsApp");
+ if(tgFloat&&x.support_telegram_url&&/^https:\/\//i.test(x.support_telegram_url))tgFloat.href=x.support_telegram_url;else if(tgFloat)tgFloat.style.display="none";
+ if(waFloat&&x.support_whatsapp_url&&/^https:\/\//i.test(x.support_whatsapp_url))waFloat.href=x.support_whatsapp_url;else if(waFloat)waFloat.style.display="none";
+ document.getElementById("smmRateText").textContent="Prices shown in USD · Admin rate: $1 = "+bdt(usdBdtRate);
+ }catch(e){console.warn("Shop settings:",e.message);}
+}
+function demoSubmit(){const amount=document.getElementById("amount").value,trx=document.getElementById("trx").value.trim();if(!amount||Number(amount)<=0||!trx){alert("Amount এবং Transaction ID লিখুন।");return;}alert("এটি Demo Form। কোনো পেমেন্ট রিকোয়েস্ট জমা হয়নি।");}
+loadProducts();loadShopSettings();
+</script>
+</body>
+                                                        </html>
