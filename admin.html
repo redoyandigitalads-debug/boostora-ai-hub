@@ -31,6 +31,11 @@
   <button class="tab" data-tab="social" onclick="showTab('social')">Social Media</button>
   <button class="tab" data-tab="plans" onclick="showTab('plans')">AI / VPN Plans</button>
   <button class="tab" data-tab="orders" onclick="showTab('orders')">Orders</button>
+  <button class="tab" data-tab="socialOrders" onclick="showTab('socialOrders')">Social Orders</button>
+  <button class="tab" data-tab="planOrders" onclick="showTab('planOrders')">AI / VPN Orders</button>
+  <button class="tab" data-tab="support" onclick="showTab('support')">Support Inbox</button>
+  <button class="tab" data-tab="deposits" onclick="showTab('deposits')">Deposits</button>
+  <button class="tab" data-tab="settings" onclick="showTab('settings')">Shop Settings</button>
  </nav>
 
  <section id="productsTab">
@@ -41,7 +46,7 @@
     <div class="field"><label>Product Name</label><input id="pName" placeholder="যেমন: Premium AI Tool"></div>
     <div class="field"><label>Category</label><select id="pCategory"><option>AI Tools</option><option>VPN</option><option>Social Media</option><option>Services</option></select></div>
     <div class="field"><label>Price (BDT)</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="500"></div>
-    <div class="field"><label>Image URL (optional)</label><input id="pImage" type="url" placeholder="https://..."></div>
+    <div class="field"><label>Image URL (optional)</label><input id="pImage" type="url" placeholder="https://..."><input id="pImageFile" type="file" accept="image/*" style="margin-top:8px"></div>
    </div>
    <div class="field"><label>Description</label><textarea id="pDescription" placeholder="পণ্যের বিবরণ"></textarea></div>
    <label class="check"><input id="pActive" type="checkbox" checked> Active — Customer Shop-এ দেখাবে</label>
@@ -84,6 +89,7 @@
     <div class="field"><label>Product / Tool Name</label><input id="planName" placeholder="যেমন: ChatGPT Plus"></div>
     <div class="field"><label>Duration</label><select id="planDuration"><option>3 days</option><option>7 days</option><option>15 days</option><option>30 days / 1 month</option><option>1 year</option><option>Lifetime</option></select></div>
     <div class="field"><label>Price (BDT)</label><input id="planPrice" type="number" min="0" step="0.01"></div>
+    <div class="field"><label>Image URL (optional)</label><input id="planImage" type="url" placeholder="https://..."><input id="planImageFile" type="file" accept="image/*" style="margin-top:8px"></div>
    </div>
    <div class="field"><label>Description / Plan Details</label><textarea id="planDescription" placeholder="এই প্ল্যানে কী পাওয়া যাবে"></textarea></div>
    <label class="check"><input id="planActive" type="checkbox" checked> Active</label>
@@ -95,6 +101,28 @@
 
  <section id="ordersTab" class="hidden">
   <div class="panel"><div class="sectionhead"><div class="title">Customer Orders</div><button class="btn2" onclick="loadOrders()">↻ Reload</button></div><div class="notice">Status পরিবর্তন করলে Save চাপবে। Customer order history-তে নতুন status দেখাবে (customer backend সঠিকভাবে যুক্ত থাকলে)।</div><div id="ordersList" class="tablewrap muted">Loading...</div></div>
+ </section>
+
+ <section id="planOrdersTab" class="hidden"><div class="panel"><div class="sectionhead"><div class="title">AI Tools / VPN Orders</div><button class="btn2" onclick="loadPlanOrders()">↻ Reload</button></div><div id="planOrdersList" class="tablewrap muted">Loading...</div></div></section>
+ <section id="socialOrdersTab" class="hidden">
+  <div class="panel"><div class="sectionhead"><div class="title">Social Media Orders</div><button class="btn2" onclick="loadSocialOrders()">↻ Reload</button></div><div id="socialOrdersList" class="tablewrap muted">Loading...</div></div>
+ </section>
+ <section id="supportTab" class="hidden">
+  <div class="panel"><div class="sectionhead"><div class="title">Support Inbox (যদি Ticket থাকে)</div><button class="btn2" onclick="loadSupport()">↻ Reload</button></div><div id="supportList" class="muted">Loading...</div></div>
+  <div class="panel"><div class="title">Reply to Ticket</div><input id="replyTicketId" type="hidden"><div class="field"><label>Ticket ID</label><input id="replyTicketLabel" readonly></div><div class="field"><label>Reply</label><textarea id="supportReply" maxlength="4000" placeholder="Customer-কে উত্তর লিখুন"></textarea></div><button class="btn" onclick="sendSupportReply()">Send Reply</button><div id="supportMsg" class="msg hidden" style="margin-top:12px"></div></div>
+ </section>
+ <section id="depositsTab" class="hidden">
+  <div class="panel"><div class="sectionhead"><div class="title">Deposit Requests</div><button class="btn2" onclick="loadDeposits()">↻ Reload</button></div><div class="notice">Approve করার আগে পেমেন্টের তথ্য নিজে যাচাই করবে। এই তালিকা থেকে স্বয়ংক্রিয়ভাবে Wallet balance বাড়ানো হয় না।</div><div id="depositList" class="tablewrap muted">Loading...</div></div>
+ </section>
+ <section id="settingsTab" class="hidden">
+  <div class="panel"><div class="title">Shop Settings</div>
+   <div class="field"><label>Help Video URL (Telegram channel post link)</label><input id="settingHelpVideo" type="url" placeholder="https://t.me/..."></div>
+   <div class="field"><label>Support Telegram URL</label><input id="settingTelegram" type="url" placeholder="https://t.me/..."></div>
+   <div class="field"><label>Support WhatsApp URL (optional)</label><input id="settingWhatsapp" type="url" placeholder="https://wa.me/..."></div>
+   <div class="field"><label>Home Banner Title</label><input id="settingBannerTitle"></div>
+   <div class="field"><label>Home Banner Text</label><textarea id="settingBannerText"></textarea></div>
+   <button class="btn" onclick="saveSettings()">Save Shop Settings</button><div id="settingsMsg" class="msg hidden" style="margin-top:12px"></div>
+  </div>
  </section>
 </main>
 </div>
@@ -126,20 +154,37 @@ async function showDashboard(user){
 async function logout(){await db.auth.signOut();$("dashboard").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginBox").classList.remove("hidden")}
 function showTab(tab){
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
- ["products","social","plans","orders"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==tab));
+ ["products","social","plans","orders","socialOrders","planOrders","support","deposits","settings"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==tab));
+ if(tab==="socialOrders")loadSocialOrders();
+ if(tab==="planOrders")loadPlanOrders();
+ if(tab==="support")loadSupport();
+ if(tab==="deposits")loadDeposits();
+ if(tab==="settings")loadSettings();
 }
 async function refreshAll(){await Promise.all([loadProducts(),loadSocial(),loadPlans(),loadOrders()])}
+async function uploadCatalogueImage(file,folder){
+ if(!file)return null;
+ if(!file.type.startsWith("image/"))throw new Error("শুধু image file নির্বাচন করো।");
+ if(file.size>5*1024*1024)throw new Error("ছবির সাইজ 5MB-এর কম হতে হবে।");
+ const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+ const path=`${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+ const {error}=await db.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
+ if(error)throw error;
+ const {data}=db.storage.from("product-images").getPublicUrl(path);
+ return data.publicUrl;
+}
 async function loadProducts(){
  const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
  if(error){$("productList").textContent=error.message;return}
- products=data||[];$("productList").innerHTML=products.length?products.map(p=>`<div class="item"><strong>${safe(p.name)} <span class="pill">${safe(p.category)}</span> <span class="pill">${p.is_active?"Active":"Inactive"}</span></strong><div class="muted">৳ ${money(p.price)} · ${safe(p.description||"")}</div><div class="row" style="margin-top:8px"><button class="btn2 smallbtn" onclick="editProduct(${p.id})">Edit</button><button class="btn2 danger smallbtn" onclick="deleteProduct(${p.id})">Delete</button></div></div>`).join(""):'No products yet.';
+ products=data||[];$("productList").innerHTML=products.length?products.map(p=>`<div class="item"><strong>${safe(p.name)} <span class="pill">${safe(p.category)}</span> <span class="pill">${p.is_active?"Active":"Inactive"}</span></strong><div class="muted">${p.image_url?`<img src="${safe(p.image_url)}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:9px;vertical-align:middle;margin:5px 8px 5px 0">`:""}৳ ${money(p.price)} · ${safe(p.description||"")}</div><div class="row" style="margin-top:8px"><button class="btn2 smallbtn" onclick="editProduct(${p.id})">Edit</button><button class="btn2 danger smallbtn" onclick="deleteProduct(${p.id})">Delete</button></div></div>`).join(""):'No products yet.';
 }
-function clearProductForm(){["productId","pName","pPrice","pImage","pDescription"].forEach(id=>$(id).value="");$("pCategory").value="AI Tools";$("pActive").checked=true;$("productFormTitle").textContent="Add Product";clearMessage("productMsg")}
-function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;$("productId").value=p.id;$("pName").value=p.name||"";$("pCategory").value=p.category||"AI Tools";$("pPrice").value=p.price||0;$("pImage").value=p.image_url||"";$("pDescription").value=p.description||"";$("pActive").checked=!!p.is_active;$("productFormTitle").textContent="Edit Product";showTab("products");window.scrollTo(0,0)}
+function clearProductForm(){["productId","pName","pPrice","pImage","pDescription"].forEach(id=>$(id).value="");$("pImageFile").value="";$("pCategory").value="AI Tools";$("pActive").checked=true;$("productFormTitle").textContent="Add Product";clearMessage("productMsg")}
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;$("productId").value=p.id;$("pName").value=p.name||"";$("pCategory").value=p.category||"AI Tools";$("pPrice").value=p.price||0;$("pImage").value=p.image_url||"";$("pImageFile").value="";$("pDescription").value=p.description||"";$("pActive").checked=!!p.is_active;$("productFormTitle").textContent="Edit Product";showTab("products");window.scrollTo(0,0)}
 async function saveProduct(){
  const name=$("pName").value.trim(),price=Number($("pPrice").value);
  if(!name||$("pPrice").value===""||price<0)return message("productMsg","Product name এবং সঠিক price দাও।",true);
- const payload={name,category:$("pCategory").value,price,image_url:$("pImage").value.trim()||null,description:$("pDescription").value.trim(),is_active:$("pActive").checked};
+ let image_url=$("pImage").value.trim()||null;try{const file=$("pImageFile").files[0];if(file)image_url=await uploadCatalogueImage(file,"products");}catch(e){return message("productMsg","ছবি upload হয়নি: "+e.message,true)}
+ const payload={name,category:$("pCategory").value,price,image_url,description:$("pDescription").value.trim(),is_active:$("pActive").checked};
  const id=$("productId").value;const q=id?db.from("products").update(payload).eq("id",id):db.from("products").insert(payload);
  const {error}=await q;if(error)return message("productMsg",error.message,true);
  message("productMsg","Product saved successfully.");clearProductForm();await loadProducts();
@@ -162,14 +207,15 @@ async function deleteSocial(id){if(!confirm("এই service delete করবে?
 async function loadPlans(){
  const {data,error}=await db.from("service_plans").select("*").order("created_at",{ascending:false});
  if(error){$("planList").textContent=error.message+" — SQL setup file চালানো হয়েছে কি?";return}
- plans=data||[];$("planList").innerHTML=plans.length?plans.map(p=>`<div class="item"><strong>${safe(p.product_name)} <span class="pill">${safe(p.category)}</span> <span class="pill">${safe(p.duration)}</span> <span class="pill">${p.is_active?"Active":"Inactive"}</span></strong><div class="muted">৳ ${money(p.price)} · ${safe(p.description||"")}</div><div class="row" style="margin-top:8px"><button class="btn2 smallbtn" onclick="editPlan(${p.id})">Edit</button><button class="btn2 danger smallbtn" onclick="deletePlan(${p.id})">Delete</button></div></div>`).join(""):"No plans yet.";
+ plans=data||[];$("planList").innerHTML=plans.length?plans.map(p=>`<div class="item"><strong>${safe(p.product_name)} <span class="pill">${safe(p.category)}</span> <span class="pill">${safe(p.duration)}</span> <span class="pill">${p.is_active?"Active":"Inactive"}</span></strong><div class="muted">${p.image_url?`<img src="${safe(p.image_url)}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:9px;vertical-align:middle;margin:5px 8px 5px 0">`:""}৳ ${money(p.price)} · ${safe(p.description||"")}</div><div class="row" style="margin-top:8px"><button class="btn2 smallbtn" onclick="editPlan(${p.id})">Edit</button><button class="btn2 danger smallbtn" onclick="deletePlan(${p.id})">Delete</button></div></div>`).join(""):"No plans yet.";
 }
-function clearPlanForm(){["planId","planName","planPrice","planDescription"].forEach(id=>$(id).value="");$("planCategory").value="AI Tools";$("planDuration").value="3 days";$("planActive").checked=true;$("planFormTitle").textContent="Add AI / VPN Plan";clearMessage("planMsg")}
-function editPlan(id){const p=plans.find(x=>x.id===id);if(!p)return;$("planId").value=p.id;$("planCategory").value=p.category;$("planName").value=p.product_name;$("planDuration").value=p.duration;$("planPrice").value=p.price;$("planDescription").value=p.description||"";$("planActive").checked=!!p.is_active;$("planFormTitle").textContent="Edit AI / VPN Plan";showTab("plans");window.scrollTo(0,0)}
+function clearPlanForm(){["planId","planName","planPrice","planDescription","planImage"].forEach(id=>$(id).value="");$("planImageFile").value="";$("planCategory").value="AI Tools";$("planDuration").value="3 days";$("planActive").checked=true;$("planFormTitle").textContent="Add AI / VPN Plan";clearMessage("planMsg")}
+function editPlan(id){const p=plans.find(x=>x.id===id);if(!p)return;$("planId").value=p.id;$("planCategory").value=p.category;$("planName").value=p.product_name;$("planDuration").value=p.duration;$("planPrice").value=p.price;$("planImage").value=p.image_url||"";$("planImageFile").value="";$("planDescription").value=p.description||"";$("planActive").checked=!!p.is_active;$("planFormTitle").textContent="Edit AI / VPN Plan";showTab("plans");window.scrollTo(0,0)}
 async function savePlan(){
  const product_name=$("planName").value.trim(),price=Number($("planPrice").value);
  if(!product_name||$("planPrice").value===""||price<0)return message("planMsg","Product name এবং সঠিক price দাও।",true);
- const payload={category:$("planCategory").value,product_name,duration:$("planDuration").value,price,description:$("planDescription").value.trim(),is_active:$("planActive").checked};
+ let image_url=$("planImage").value.trim()||null;try{const file=$("planImageFile").files[0];if(file)image_url=await uploadCatalogueImage(file,"plans");}catch(e){return message("planMsg","ছবি upload হয়নি: "+e.message,true)}
+ const payload={category:$("planCategory").value,product_name,duration:$("planDuration").value,price,image_url,description:$("planDescription").value.trim(),is_active:$("planActive").checked};
  const id=$("planId").value;const q=id?db.from("service_plans").update(payload).eq("id",id):db.from("service_plans").insert(payload);const {error}=await q;if(error)return message("planMsg",error.message,true);message("planMsg","Plan saved.");clearPlanForm();await loadPlans();
 }
 async function deletePlan(id){if(!confirm("এই plan delete করবে?"))return;const {error}=await db.from("service_plans").delete().eq("id",id);if(error)return alert(error.message);await loadPlans()}
@@ -180,6 +226,97 @@ async function loadOrders(){
  $("ordersList").innerHTML='<table><thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Transaction</th><th>Status</th><th>Action</th></tr></thead><tbody>'+orders.map(o=>`<tr><td>#${safe(o.id)}<br><span class="muted">${safe(new Date(o.created_at).toLocaleString())}</span></td><td>${safe(o.customer_name||"Telegram customer")}<br><span class="muted">TG: ${safe(o.telegram_user_id||"-")}</span></td><td>৳ ${money(o.amount)}</td><td>${safe(o.transaction_id||"-")}</td><td><select class="status" id="status-${o.id}">${["pending","processing","paid","completed","cancelled"].map(s=>`<option value="${s}" ${String(o.status||"pending").toLowerCase()===s?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="btn smallbtn" onclick="updateOrder(${o.id})">Save</button></td></tr>`).join("")+'</tbody></table>';
 }
 async function updateOrder(id){const status=$("status-"+id).value;const {error}=await db.from("orders").update({status}).eq("id",id);if(error)return alert("Status update হয়নি: "+error.message);alert("Order status updated.");await loadOrders()}
+
+async function loadPlanOrders(){
+ const {data,error}=await db.from("plan_orders").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){$("planOrdersList").textContent="Load failed: "+error.message+" — plan_orders migration হয়েছে কি?";return}
+ const rows=data||[];if(!rows.length){$("planOrdersList").textContent="এখনো কোনো AI/VPN order নেই।";return}
+ $("planOrdersList").innerHTML='<table><thead><tr><th>Order</th><th>Customer TG</th><th>Product</th><th>Duration</th><th>Amount</th><th>Status</th><th>Save</th></tr></thead><tbody>'+rows.map(o=>`<tr><td>${safe(o.id)}<br><span class="muted">${safe(new Date(o.created_at).toLocaleString())}</span></td><td>${safe(o.telegram_user_id)}</td><td>${safe(o.product_name)}<br>${safe(o.category)}</td><td>${safe(o.duration)}</td><td>৳${money(o.amount)}</td><td><select class="status" id="po-${safe(o.id)}">${["pending","processing","in_progress","completed","partial","canceled"].map(v=>`<option value="${v}" ${o.status===v?"selected":""}>${v}</option>`).join("")}</select></td><td><button class="btn smallbtn" onclick="updatePlanOrder('${safe(o.id)}')">Save</button></td></tr>`).join("")+'</tbody></table>';
+}
+async function updatePlanOrder(id){const status=$("po-"+id).value;const {error}=await db.from("plan_orders").update({status}).eq("id",id);if(error)return alert("Status update হয়নি: "+error.message);await loadPlanOrders();alert("AI/VPN order status updated.")}
+async function loadSocialOrders(){
+ const {data,error}=await db.from("social_orders").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){$("socialOrdersList").textContent="Load failed: "+error.message+" — SQL migration চালানো হয়েছে কি?";return}
+ const rows=data||[];
+ if(!rows.length){$("socialOrdersList").textContent="এখনো কোনো Social Media order নেই।";return}
+ $("socialOrdersList").innerHTML='<table><thead><tr><th>Order</th><th>Customer</th><th>Service / Target</th><th>Qty</th><th>Amount</th><th>Status</th><th>Save</th></tr></thead><tbody>'+
+ rows.map(o=>`<tr><td>${safe(o.id)}<br><span class="muted">${safe(new Date(o.created_at).toLocaleString())}</span></td><td>${safe(o.customer_name)}<br>TG: ${safe(o.telegram_user_id)}</td><td>${safe(o.platform)} · ${safe(o.service_name)}<br><a href="${safe(o.target_url)}" target="_blank" rel="noopener">Open target</a></td><td>${safe(o.quantity)}</td><td>৳${money(o.amount)}</td><td><select class="status" id="so-${safe(o.id)}">${["pending","processing","in_progress","completed","partial","canceled"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="btn smallbtn" onclick="updateSocialOrder('${safe(o.id)}')">Save</button></td></tr>`).join("")+'</tbody></table>';
+}
+async function updateSocialOrder(id){
+ const status=$("so-"+id).value;
+ const {error}=await db.from("social_orders").update({status}).eq("id",id);
+ if(error)return alert("Status update হয়নি: "+error.message);
+ await loadSocialOrders();alert("Social order status updated.");
+}
+async function loadSupport(){
+ const {data,error}=await db.from("support_tickets").select("*").order("updated_at",{ascending:false}).limit(100);
+ if(error){$("supportList").textContent="Load failed: "+error.message+" — SQL migration চালানো হয়েছে কি?";return}
+ const rows=data||[];
+ if(!rows.length){$("supportList").textContent="এখনো কোনো support ticket নেই।";return}
+ $("supportList").innerHTML=rows.map(t=>`<div class="item"><strong>${safe(t.subject)} <span class="pill">${safe(t.status)}</span></strong><div class="muted">Ticket: ${safe(t.id)} · ${safe(t.customer_name)} · TG: ${safe(t.telegram_user_id)}<br>Order: ${safe(t.related_order_id||"-")} · ${safe(new Date(t.created_at).toLocaleString())}</div><div class="row" style="margin-top:8px"><button class="btn2 smallbtn" onclick="openSupportTicket('${safe(t.id)}')">View Messages / Reply</button><button class="btn2 smallbtn" onclick="setTicketStatus('${safe(t.id)}','resolved')">Resolve</button></div></div>`).join("");
+}
+async function openSupportTicket(id){
+ $("replyTicketId").value=id;$("replyTicketLabel").value=id;$("supportReply").value="";
+ const {data,error}=await db.from("support_messages").select("*").eq("ticket_id",id).order("created_at",{ascending:true});
+ if(error)return message("supportMsg",error.message,true);
+ const transcript=(data||[]).map(m=>`${m.sender_type.toUpperCase()}: ${m.message}`).join("\n\n");
+ message("supportMsg",transcript||"No messages yet.");
+}
+async function sendSupportReply(){
+ const id=$("replyTicketId").value,body=$("supportReply").value.trim();
+ if(!id||!body)return message("supportMsg","Ticket নির্বাচন করে উত্তর লিখুন।",true);
+ const {error}=await db.from("support_messages").insert({ticket_id:id,sender_type:"admin",message:body});
+ if(error)return message("supportMsg",error.message,true);
+ const {error:ticketError}=await db.from("support_tickets").update({status:"replied",updated_at:new Date().toISOString()}).eq("id",id);
+ if(ticketError)return message("supportMsg","Reply saved, but ticket status update failed: "+ticketError.message,true);
+ $("supportReply").value="";message("supportMsg","Reply saved. Customer-side message delivery requires the verified Mini App endpoint.");
+ await loadSupport();
+}
+async function setTicketStatus(id,status){
+ const {error}=await db.from("support_tickets").update({status,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error)return alert(error.message);await loadSupport();
+}
+async function loadDeposits(){
+ const {data,error}=await db.from("deposit_requests").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){$("depositList").textContent="Load failed: "+error.message+" — SQL migration চালানো হয়েছে কি?";return}
+ const rows=data||[];
+ if(!rows.length){$("depositList").textContent="এখনো কোনো deposit request নেই।";return}
+ $("depositList").innerHTML='<table><thead><tr><th>Customer</th><th>Amount</th><th>Method / Ref</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
+ rows.map(d=>`<tr><td>${safe(d.customer_name)}<br>TG: ${safe(d.telegram_user_id)}</td><td>৳${money(d.amount)}</td><td>${safe(d.payment_method)}<br>${safe(d.transaction_reference)}</td><td>${safe(d.status)}</td><td><button class="btn2 smallbtn" onclick="reviewDeposit('${safe(d.id)}','approved')">Approve</button> <button class="btn2 danger smallbtn" onclick="reviewDeposit('${safe(d.id)}','rejected')">Reject</button></td></tr>`).join("")+'</tbody></table>';
+}
+async function reviewDeposit(id,status){
+ if(!confirm("পেমেন্ট যাচাই করা হয়েছে? Request "+status+" করবে?"))return;
+ const {data:userData}=await db.auth.getUser();
+ const {error}=await db.from("deposit_requests").update({status,reviewed_at:new Date().toISOString(),reviewed_by:userData.user.id}).eq("id",id);
+ if(error)return alert("Update failed: "+error.message);
+ await loadDeposits();
+}
+async function loadSettings(){
+ const {data,error}=await db.from("shop_settings").select("setting_key,setting_value");
+ if(error)return message("settingsMsg","Load failed: "+error.message,true);
+ const values=Object.fromEntries((data||[]).map(x=>[x.setting_key,x.setting_value]));
+ $("settingHelpVideo").value=values.help_video_url||"";
+ $("settingTelegram").value=values.support_telegram_url||"";
+ $("settingWhatsapp").value=values.support_whatsapp_url||"";
+ $("settingBannerTitle").value=values.home_banner_title||"";
+ $("settingBannerText").value=values.home_banner_text||"";
+}
+async function saveSettings(){
+ const values={
+  help_video_url:$("settingHelpVideo").value.trim(),
+  support_telegram_url:$("settingTelegram").value.trim(),
+  support_whatsapp_url:$("settingWhatsapp").value.trim(),
+  home_banner_title:$("settingBannerTitle").value.trim(),
+  home_banner_text:$("settingBannerText").value.trim()
+ };
+ for(const [setting_key,setting_value] of Object.entries(values)){
+  const {data:userData}=await db.auth.getUser();
+  const {error}=await db.from("shop_settings").upsert({setting_key,setting_value,updated_at:new Date().toISOString(),updated_by:userData.user.id},{onConflict:"setting_key"});
+  if(error)return message("settingsMsg",error.message,true);
+ }
+ message("settingsMsg","Shop settings saved.");
+}
+
 db.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user)});
 </script>
 </body>
