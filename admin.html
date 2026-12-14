@@ -60,7 +60,7 @@
   <div class="panel">
    <div class="title" id="socialFormTitle">Add Social Media Service</div><input id="sId" type="hidden">
    <div class="grid">
-    <div class="field"><label>Platform</label><select id="sPlatform"><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>TikTok</option><option>Telegram</option><option>Other</option></select></div>
+    <div class="field"><label>Platform</label><select id="sPlatform"><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>Twitter / X</option><option>Spotify</option><option>TikTok</option><option>LinkedIn</option><option>SoundCloud</option><option>Telegram</option><option>Website Traffic</option><option>Discord</option><option>Other</option></select></div>
     <div class="field"><label>Category</label><input id="sCategory" placeholder="যেমন: Page Management / Content"></div>
     <div class="field"><label>Service Name</label><input id="sName" placeholder="Service name"></div>
     <div class="field"><label>Service ID (optional)</label><input id="sServiceCode" placeholder="নিজস্ব ID"></div>
@@ -87,7 +87,7 @@
    <div class="grid">
     <div class="field"><label>Type</label><select id="planCategory"><option>AI Tools</option><option>VPN</option></select></div>
     <div class="field"><label>Product / Tool Name</label><input id="planName" placeholder="যেমন: ChatGPT Plus"></div>
-    <div class="field"><label>Duration</label><select id="planDuration"><option>3 days</option><option>7 days</option><option>15 days</option><option>30 days / 1 month</option><option>1 year</option><option>Lifetime</option></select></div>
+    <div class="field"><label>Duration</label><select id="planDuration" onchange="toggleCustomDuration()"><option>3 days</option><option>7 days</option><option>15 days</option><option>30 days / 1 month</option><option>1 year</option><option>Lifetime</option><option value="Custom">Custom</option></select><input id="planCustomDuration" class="hidden" type="text" maxlength="60" placeholder="নিজের মতো মেয়াদ লিখো, যেমন 45 days" style="margin-top:8px"></div>
     <div class="field"><label>Price (BDT)</label><input id="planPrice" type="number" min="0" step="0.01"></div>
     <div class="field"><label>Image URL (optional)</label><input id="planImage" type="url" placeholder="https://..."><input id="planImageFile" type="file" accept="image/*" style="margin-top:8px"></div>
    </div>
@@ -108,19 +108,26 @@
   <div class="panel"><div class="sectionhead"><div class="title">Social Media Orders</div><button class="btn2" onclick="loadSocialOrders()">↻ Reload</button></div><div id="socialOrdersList" class="tablewrap muted">Loading...</div></div>
  </section>
  <section id="supportTab" class="hidden">
-  <div class="panel"><div class="sectionhead"><div class="title">Support Inbox (যদি Ticket থাকে)</div><button class="btn2" onclick="loadSupport()">↻ Reload</button></div><div id="supportList" class="muted">Loading...</div></div>
-  <div class="panel"><div class="title">Reply to Ticket</div><input id="replyTicketId" type="hidden"><div class="field"><label>Ticket ID</label><input id="replyTicketLabel" readonly></div><div class="field"><label>Reply</label><textarea id="supportReply" maxlength="4000" placeholder="Customer-কে উত্তর লিখুন"></textarea></div><button class="btn" onclick="sendSupportReply()">Send Reply</button><div id="supportMsg" class="msg hidden" style="margin-top:12px"></div></div>
+  <div class="panel">
+   <div class="title">Customer Support Contact Setup</div>
+   <p class="notice">এখানে তোমার নিজের WhatsApp নম্বর ও Telegram username দাও। Save করলে Customer Shop-এর Support পেজে WhatsApp ও Telegram-এর আসল লোগোসহ লিংক দেখা যাবে।</p>
+   <div class="field"><label>WhatsApp Number (country code সহ, শুধু সংখ্যা)</label><input id="supportWhatsappNumber" type="tel" inputmode="numeric" placeholder="8801XXXXXXXXX"></div>
+   <div class="field"><label>Telegram Username (@ ছাড়া)</label><input id="supportTelegramUsername" type="text" placeholder="your_telegram_username"></div>
+   <div class="notice" id="supportContactPreview">উদাহরণ: WhatsApp 8801XXXXXXXXX · Telegram your_username</div>
+   <button class="btn" onclick="saveSupportContacts()">Save Support Contacts</button>
+   <div id="supportContactMsg" class="msg hidden" style="margin-top:12px"></div>
+  </div>
  </section>
  <section id="depositsTab" class="hidden">
   <div class="panel"><div class="sectionhead"><div class="title">Deposit Requests</div><button class="btn2" onclick="loadDeposits()">↻ Reload</button></div><div class="notice">Approve করার আগে পেমেন্টের তথ্য নিজে যাচাই করবে। এই তালিকা থেকে স্বয়ংক্রিয়ভাবে Wallet balance বাড়ানো হয় না।</div><div id="depositList" class="tablewrap muted">Loading...</div></div>
  </section>
  <section id="settingsTab" class="hidden">
   <div class="panel"><div class="title">Shop Settings</div>
-   <div class="field"><label>Help Video URL (Telegram channel post link)</label><input id="settingHelpVideo" type="url" placeholder="https://t.me/..."></div>
-   <div class="field"><label>Support Telegram URL</label><input id="settingTelegram" type="url" placeholder="https://t.me/..."></div>
-   <div class="field"><label>Support WhatsApp URL (optional)</label><input id="settingWhatsapp" type="url" placeholder="https://wa.me/..."></div>
-   <div class="field"><label>USD Exchange Rate (1 USD = কত BDT)</label><input id="settingUsdBdtRate" type="number" min="1" step="0.01" placeholder="যেমন 120"></div>
-   <div class="notice">Social Media service-এর price_per_1000 USD হিসেবে লিখবে। Customer Shop-এ USD দেখাবে এবং এই রেট দিয়ে BDT হিসাব দেখাবে।</div>
+   <div class="field"><label>Social Media Help Video URL</label><input id="settingHelpVideo" type="url" placeholder="YouTube / Vimeo / MP4 HTTPS link"></div>
+   <div class="field"><label>AI Tools Video URL</label><input id="settingAiVideo" type="url" placeholder="YouTube / Vimeo / MP4 HTTPS link"></div>
+   <div class="field"><label>VPN Video URL</label><input id="settingVpnVideo" type="url" placeholder="YouTube / Vimeo / MP4 HTTPS link"></div>
+   <div class="field"><label>Payment Guide Video URL</label><input id="settingPaymentVideo" type="url" placeholder="YouTube / Vimeo / MP4 HTTPS link"></div>
+   <div class="field"><label>USD to BDT Exchange Rate (1 USD = কত টাকা)</label><input id="settingUsdBdtRate" type="number" min="1" step="0.01" placeholder="120"></div>
    <div class="field"><label>Home Banner Title</label><input id="settingBannerTitle"></div>
    <div class="field"><label>Home Banner Text</label><textarea id="settingBannerText"></textarea></div>
    <button class="btn" onclick="saveSettings()">Save Shop Settings</button><div id="settingsMsg" class="msg hidden" style="margin-top:12px"></div>
@@ -143,10 +150,14 @@ function clearMessage(id){$(id).classList.add("hidden")}
 async function login(){
  const email=$("email").value.trim(),password=$("password").value;
  if(!email||!password)return message("loginMsg","Email এবং password দাও।",true);
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error)return message("loginMsg",error.message,true);
- if(data.user?.id!==ADMIN_UID){await db.auth.signOut();return message("loginMsg","এই অ্যাকাউন্ট Admin হিসেবে অনুমোদিত নয়।",true)}
- await showDashboard(data.user);
+ const btn=document.querySelector('#loginBox .btn');btn.disabled=true;btn.textContent='Logging in...';
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(data.user?.id!==ADMIN_UID){await db.auth.signOut();throw new Error("এই অ্যাকাউন্ট Admin হিসেবে অনুমোদিত নয়।")}
+  await showDashboard(data.user);
+ }catch(e){message("loginMsg",e.message||"Login হয়নি। Internet connection পরীক্ষা করো।",true)}
+ finally{btn.disabled=false;btn.textContent='Login to Dashboard'}
 }
 async function showDashboard(user){
  if(user?.id!==ADMIN_UID){$("loginBox").classList.remove("hidden");$("dashboard").classList.add("hidden");return}
@@ -159,7 +170,7 @@ function showTab(tab){
  ["products","social","plans","orders","socialOrders","planOrders","support","deposits","settings"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==tab));
  if(tab==="socialOrders")loadSocialOrders();
  if(tab==="planOrders")loadPlanOrders();
- if(tab==="support")loadSupport();
+ if(tab==="support")loadSettings();
  if(tab==="deposits")loadDeposits();
  if(tab==="settings")loadSettings();
 }
@@ -211,13 +222,16 @@ async function loadPlans(){
  if(error){$("planList").textContent=error.message+" — SQL setup file চালানো হয়েছে কি?";return}
  plans=data||[];$("planList").innerHTML=plans.length?plans.map(p=>`<div class="item"><strong>${safe(p.product_name)} <span class="pill">${safe(p.category)}</span> <span class="pill">${safe(p.duration)}</span> <span class="pill">${p.is_active?"Active":"Inactive"}</span></strong><div class="muted">${p.image_url?`<img src="${safe(p.image_url)}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:9px;vertical-align:middle;margin:5px 8px 5px 0">`:""}৳ ${money(p.price)} · ${safe(p.description||"")}</div><div class="row" style="margin-top:8px"><button class="btn2 smallbtn" onclick="editPlan(${p.id})">Edit</button><button class="btn2 danger smallbtn" onclick="deletePlan(${p.id})">Delete</button></div></div>`).join(""):"No plans yet.";
 }
-function clearPlanForm(){["planId","planName","planPrice","planDescription","planImage"].forEach(id=>$(id).value="");$("planImageFile").value="";$("planCategory").value="AI Tools";$("planDuration").value="3 days";$("planActive").checked=true;$("planFormTitle").textContent="Add AI / VPN Plan";clearMessage("planMsg")}
-function editPlan(id){const p=plans.find(x=>x.id===id);if(!p)return;$("planId").value=p.id;$("planCategory").value=p.category;$("planName").value=p.product_name;$("planDuration").value=p.duration;$("planPrice").value=p.price;$("planImage").value=p.image_url||"";$("planImageFile").value="";$("planDescription").value=p.description||"";$("planActive").checked=!!p.is_active;$("planFormTitle").textContent="Edit AI / VPN Plan";showTab("plans");window.scrollTo(0,0)}
+function toggleCustomDuration(){const custom=$("planDuration").value==="Custom";$("planCustomDuration").classList.toggle("hidden",!custom);if(!custom)$("planCustomDuration").value=""}
+function clearPlanForm(){["planId","planName","planPrice","planDescription","planImage","planCustomDuration"].forEach(id=>$(id).value="");$("planImageFile").value="";$("planCategory").value="AI Tools";$("planDuration").value="3 days";toggleCustomDuration();$("planActive").checked=true;$("planFormTitle").textContent="Add AI / VPN Plan";clearMessage("planMsg")}
+function editPlan(id){const p=plans.find(x=>x.id===id);if(!p)return;$("planId").value=p.id;$("planCategory").value=p.category;$("planName").value=p.product_name;const allowed=["3 days","7 days","15 days","30 days / 1 month","1 year","Lifetime"];if(allowed.includes(p.duration)){$("planDuration").value=p.duration;$("planCustomDuration").value="";}else{$("planDuration").value="Custom";$("planCustomDuration").value=p.duration||"";}toggleCustomDuration();$("planPrice").value=p.price;$("planImage").value=p.image_url||"";$("planImageFile").value="";$("planDescription").value=p.description||"";$("planActive").checked=!!p.is_active;$("planFormTitle").textContent="Edit AI / VPN Plan";showTab("plans");window.scrollTo(0,0)}
 async function savePlan(){
  const product_name=$("planName").value.trim(),price=Number($("planPrice").value);
  if(!product_name||$("planPrice").value===""||price<0)return message("planMsg","Product name এবং সঠিক price দাও।",true);
  let image_url=$("planImage").value.trim()||null;try{const file=$("planImageFile").files[0];if(file)image_url=await uploadCatalogueImage(file,"plans");}catch(e){return message("planMsg","ছবি upload হয়নি: "+e.message,true)}
- const payload={category:$("planCategory").value,product_name,duration:$("planDuration").value,price,image_url,description:$("planDescription").value.trim(),is_active:$("planActive").checked};
+ const duration=$("planDuration").value==="Custom"?$("planCustomDuration").value.trim():$("planDuration").value;
+ if(!duration)return message("planMsg","Custom duration লিখে দাও।",true);
+ const payload={category:$("planCategory").value,product_name,duration,price,image_url,description:$("planDescription").value.trim(),is_active:$("planActive").checked};
  const id=$("planId").value;const q=id?db.from("service_plans").update(payload).eq("id",id):db.from("service_plans").insert(payload);const {error}=await q;if(error)return message("planMsg",error.message,true);message("planMsg","Plan saved.");clearPlanForm();await loadPlans();
 }
 async function deletePlan(id){if(!confirm("এই plan delete করবে?"))return;const {error}=await db.from("service_plans").delete().eq("id",id);if(error)return alert(error.message);await loadPlans()}
@@ -293,36 +307,48 @@ async function reviewDeposit(id,status){
  if(error)return alert("Update failed: "+error.message);
  await loadDeposits();
 }
+function extractTelegramUsername(value){const v=String(value||"").trim();const m=v.match(/(?:https?:\/\/)?(?:www\.)?t\.me\/([A-Za-z0-9_]{5,32})\/?$/i);return (m?m[1]:v.replace(/^@/,""));}
+function extractWhatsappNumber(value){return String(value||"").replace(/^https?:\/\/(?:www\.)?wa\.me\//i,"").replace(/[^0-9]/g,"");}
 async function loadSettings(){
  const {data,error}=await db.from("shop_settings").select("setting_key,setting_value");
- if(error)return message("settingsMsg","Load failed: "+error.message,true);
+ if(error){message("settingsMsg","Load failed: "+error.message,true);message("supportContactMsg","সাপোর্ট তথ্য লোড হয়নি: "+error.message,true);return}
  const values=Object.fromEntries((data||[]).map(x=>[x.setting_key,x.setting_value]));
  $("settingHelpVideo").value=values.help_video_url||"";
- $("settingTelegram").value=values.support_telegram_url||"";
- $("settingWhatsapp").value=values.support_whatsapp_url||"";
+ $("settingAiVideo").value=values.ai_video_url||"";$("settingVpnVideo").value=values.vpn_video_url||"";$("settingPaymentVideo").value=values.payment_video_url||"";$("settingUsdBdtRate").value=values.usd_bdt_rate||"120";
  $("settingBannerTitle").value=values.home_banner_title||"";
- $("settingUsdBdtRate").value=values.usd_bdt_rate||"120";
  $("settingBannerText").value=values.home_banner_text||"";
+ $("supportTelegramUsername").value=extractTelegramUsername(values.support_telegram_url);
+ $("supportWhatsappNumber").value=extractWhatsappNumber(values.support_whatsapp_url);
+}
+async function saveSupportContacts(){
+ const telegram=extractTelegramUsername($("supportTelegramUsername").value);
+ const whatsapp=extractWhatsappNumber($("supportWhatsappNumber").value);
+ if(telegram && !/^[A-Za-z0-9_]{5,32}$/.test(telegram))return message("supportContactMsg","Telegram username ৫-৩২ অক্ষরের হতে হবে; @ ছাড়া লিখবে।",true);
+ if(whatsapp && !/^[0-9]{10,15}$/.test(whatsapp))return message("supportContactMsg","WhatsApp নম্বর country code সহ ১০-১৫টি সংখ্যা দাও; + বা space নয়।",true);
+ try{
+  const {data:userData,error:userError}=await db.auth.getUser();if(userError||!userData.user)throw new Error("Admin session পাওয়া যায়নি। আবার login করো।");
+  const values={support_telegram_url:telegram?`https://t.me/${telegram}`:"",support_whatsapp_url:whatsapp?`https://wa.me/${whatsapp}`:""};
+  for(const [setting_key,setting_value] of Object.entries(values)){
+   const {error}=await db.from("shop_settings").upsert({setting_key,setting_value,updated_at:new Date().toISOString(),updated_by:userData.user.id},{onConflict:"setting_key"});
+   if(error)throw error;
+  }
+  message("supportContactMsg","Support contact save হয়েছে। Customer Shop-এর Support পেজে লিংক দেখাবে।");
+ }catch(e){message("supportContactMsg","Save হয়নি: "+(e.message||"Unknown error"),true)}
 }
 async function saveSettings(){
- const values={
-  help_video_url:$("settingHelpVideo").value.trim(),
-  support_telegram_url:$("settingTelegram").value.trim(),
-  support_whatsapp_url:$("settingWhatsapp").value.trim(),
-  home_banner_title:$("settingBannerTitle").value.trim(),
-  home_banner_text:$("settingBannerText").value.trim(),
-  usd_bdt_rate:String(Number($("settingUsdBdtRate").value||0))
- };
- if(!Number(values.usd_bdt_rate)||Number(values.usd_bdt_rate)<=0)return message("settingsMsg","সঠিক USD to BDT exchange rate লিখুন।",true);
- for(const [setting_key,setting_value] of Object.entries(values)){
-  const {data:userData}=await db.auth.getUser();
-  const {error}=await db.from("shop_settings").upsert({setting_key,setting_value,updated_at:new Date().toISOString(),updated_by:userData.user.id},{onConflict:"setting_key"});
-  if(error)return message("settingsMsg",error.message,true);
- }
- message("settingsMsg","Shop settings saved.");
+ const rate=Number($("settingUsdBdtRate").value);if(!Number.isFinite(rate)||rate<=0)return message("settingsMsg","সঠিক USD to BDT rate দাও।",true);
+ const values={help_video_url:$("settingHelpVideo").value.trim(),ai_video_url:$("settingAiVideo").value.trim(),vpn_video_url:$("settingVpnVideo").value.trim(),payment_video_url:$("settingPaymentVideo").value.trim(),usd_bdt_rate:String(rate),home_banner_title:$("settingBannerTitle").value.trim(),home_banner_text:$("settingBannerText").value.trim()};
+ try{
+  const {data:userData,error:userError}=await db.auth.getUser();if(userError||!userData.user)throw new Error("Admin session পাওয়া যায়নি। আবার login করো।");
+  for(const [setting_key,setting_value] of Object.entries(values)){
+   const {error}=await db.from("shop_settings").upsert({setting_key,setting_value,updated_at:new Date().toISOString(),updated_by:userData.user.id},{onConflict:"setting_key"});
+   if(error)throw error;
+  }
+  message("settingsMsg","Shop settings saved.");
+ }catch(e){message("settingsMsg","Save হয়নি: "+(e.message||"Unknown error"),true)}
 }
 
-db.auth.getSession().then(({data})=>{if(data.session)showDashboard(data.session.user)});
+db.auth.getSession().then(({data,error})=>{if(error){message("loginMsg",error.message,true);return}if(data.session)showDashboard(data.session.user)}).catch(e=>message("loginMsg",e.message||"Supabase connection failed",true));
 </script>
 </body>
 </html>
