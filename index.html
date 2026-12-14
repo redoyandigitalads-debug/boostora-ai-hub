@@ -411,15 +411,19 @@ h2{font-size:19px;margin:25px 0 13px}
  </div>
 </section>
 
-<!-- SUPPORT -->
+<!-- SUPPORT: direct Telegram / WhatsApp contact links managed from Admin Panel -->
 <section class="page" id="support">
- <div class="page-title">Customer Support</div><div class="description">এখানে সরাসরি মেসেজ পাঠাও। Admin Panel থেকে উত্তর পাবে।</div>
- <div class="field"><label>বিষয়</label><input id="supportSubject" placeholder="যেমন: Order help" /></div>
- <div class="field"><label>Order ID (optional)</label><input id="supportOrderId" placeholder="Order ID" /></div>
- <button class="primary" onclick="startSupportTicket()">Start Conversation</button>
- <div class="chat-box" id="supportChat">কথোপকথন শুরু করতে উপরের বাটনে চাপ দাও।</div>
- <div class="chat-compose"><input id="supportMessage" placeholder="তোমার মেসেজ লিখো..." maxlength="4000"/><button class="primary" onclick="sendSupportMessage()">Send</button></div>
- <div class="social-stat" id="supportMsg"></div>
+ <div class="page-title">Customer Support</div>
+ <div class="description">যেকোনো সমস্যা বা সহযোগিতার জন্য সরাসরি আমাদের সঙ্গে যোগাযোগ করুন।</div>
+ <div class="info-card" style="padding:16px;display:grid;gap:12px">
+  <a class="support-contact" id="telegramSupportLink" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:14px;background:rgba(34,158,217,.12);color:inherit;text-decoration:none;border:1px solid rgba(34,158,217,.25)">
+   <span style="font-size:26px">✈️</span><span style="flex:1"><strong style="display:block">Telegram Support</strong><small id="telegramSupportHint">লিংক শীঘ্রই যোগ করা হবে</small></span><strong>→</strong>
+  </a>
+  <a class="support-contact" id="whatsappSupportLink" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:14px;background:rgba(37,211,102,.12);color:inherit;text-decoration:none;border:1px solid rgba(37,211,102,.25)">
+   <span style="font-size:26px">💬</span><span style="flex:1"><strong style="display:block">WhatsApp Support</strong><small id="whatsappSupportHint">নম্বর শীঘ্রই যোগ করা হবে</small></span><strong>→</strong>
+  </a>
+ </div>
+ <div class="description" style="margin-top:12px">যোগাযোগের লিংক Admin Panel থেকে আপডেট করা হবে।</div>
 </section>
 
 <div class="footer">BOOSTORA AI HUB · DIGITAL SERVICES</div>
@@ -766,7 +770,7 @@ async function loadMyOrders(force=false){
 /* DEMO DEPOSIT FORM */
 
 // SOCIAL MEDIA / AI / VPN / HELP VIDEO / VERIFIED CUSTOMER SUPPORT
-let socialServices=[], selectedSocial=null, selectedPlatformName='', currentTicketId=null;
+let socialServices=[], selectedSocial=null, selectedPlatformName='';
 const edgeUrl=SUPABASE_URL+'/functions/v1/quick-handler';
 function telegramReady(){return !!(tg&&tg.initData);}
 async function callEdge(action,extra={}){if(!telegramReady())throw new Error('Telegram Mini App-এর ভেতর থেকে খুলে আবার চেষ্টা করো।');const r=await fetch(edgeUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...extra})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Request failed');return d;}
@@ -776,10 +780,22 @@ function calculateSocialCharge(){if(!selectedSocial)return;const q=Number(docume
 async function submitSocialOrder(){const msg=document.getElementById('socialOrderMsg');try{if(!selectedSocial)throw new Error('আগে একটি সার্ভিস বেছে নাও।');const target_url=document.getElementById('socialTarget').value.trim();const quantity=Number(document.getElementById('socialQuantity').value);if(!/^https:\/\//i.test(target_url))throw new Error('সঠিক https লিংক দাও।');if(!Number.isInteger(quantity)||quantity<Number(selectedSocial.min_quantity)||quantity>Number(selectedSocial.max_quantity))throw new Error('Quantity Min '+selectedSocial.min_quantity+' থেকে Max '+selectedSocial.max_quantity+' হতে হবে।');const d=await callEdge('create_social_order',{service_id:selectedSocial.id,target_url,quantity});msg.textContent='অর্ডার গ্রহণ করা হয়েছে। Order ID: '+d.order.id+' · Status: Pending';document.getElementById('socialTarget').value='';document.getElementById('socialQuantity').value='';document.getElementById('socialCharge').value='৳ 0.00';}catch(e){msg.textContent=e.message;}}
 async function loadPlans(category){const id=category==='AI Tools'?'aiPlanList':'vpnPlanList';const box=document.getElementById(id);if(!box)return;box.innerHTML='<div class="loading-box">Loading...</div>';try{const {data,error}=await db.from('service_plans').select('id,category,product_name,duration,price,description').eq('is_active',true).eq('category',category).order('created_at',{ascending:false});if(error)throw error;if(!data?.length){box.innerHTML='<div class="empty-products">এখনো কোনো প্ল্যান নেই।</div>';return;}box.innerHTML=data.map(p=>`<article class="service"><div class="muted">${escapeHTML(p.category)}</div><h3>${escapeHTML(p.product_name)}</h3><p>${escapeHTML(p.description||'')}</p><div class="muted">Duration: ${escapeHTML(p.duration)}</div><div class="price">৳ ${money(p.price)}</div><button class="buy" onclick="submitPlanOrder(${Number(p.id)})">Order This Plan</button></article>`).join('');}catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}}
 async function submitPlanOrder(planId){try{const d=await callEdge('create_plan_order',{plan_id:planId});alert('অর্ডার গ্রহণ করা হয়েছে। Order ID: '+d.order.id+' · Pending');}catch(e){alert(e.message);}}
-async function loadShopSettings(){try{const {data,error}=await db.from('shop_settings').select('setting_key,setting_value');if(error)throw error;const x=Object.fromEntries((data||[]).map(v=>[v.setting_key,v.setting_value]));const link=document.getElementById('helpVideoLink');if(x.help_video_url){link.href=x.help_video_url;link.style.display='inline';}else{link.href='#';link.textContent='ভিডিও শীঘ্রই যোগ করা হবে';}}catch(e){console.warn('Shop settings:',e.message);}}
-async function startSupportTicket(){try{const subject=document.getElementById('supportSubject').value.trim()||'General Support';const related_order_id=document.getElementById('supportOrderId').value.trim();const d=await callEdge('start_support',{subject,related_order_id});currentTicketId=d.ticket.id;document.getElementById('supportMsg').textContent='Conversation started.';await loadSupportMessages();}catch(e){document.getElementById('supportMsg').textContent=e.message;}}
-async function loadSupportMessages(){if(!currentTicketId)return;try{const d=await callEdge('get_support_messages',{ticket_id:currentTicketId});document.getElementById('supportChat').innerHTML=(d.messages||[]).map(m=>`<div class="chat-msg ${m.sender_type==='admin'?'admin':''}"><b>${m.sender_type==='admin'?'Support':'You'}</b><br>${escapeHTML(m.message)}</div>`).join('')||'এখনো কোনো মেসেজ নেই।';}catch(e){document.getElementById('supportMsg').textContent=e.message;}}
-async function sendSupportMessage(){const input=document.getElementById('supportMessage');const message=input.value.trim();if(!message)return;try{if(!currentTicketId)await startSupportTicket();if(!currentTicketId)return;await callEdge('send_support_message',{ticket_id:currentTicketId,message});input.value='';await loadSupportMessages();}catch(e){document.getElementById('supportMsg').textContent=e.message;}}
+function setSupportContact(id,hintId,value,emptyText){
+ const a=document.getElementById(id), hint=document.getElementById(hintId); if(!a||!hint)return;
+ const raw=String(value||'').trim();
+ if(raw && /^https:\/\//i.test(raw)) { a.href=raw; a.style.opacity='1'; a.style.pointerEvents='auto'; a.setAttribute('aria-disabled','false'); hint.textContent='এখানে চাপ দিয়ে মেসেজ পাঠান'; }
+ else { a.href='#'; a.style.opacity='.62'; a.style.pointerEvents='none'; a.setAttribute('aria-disabled','true'); hint.textContent=emptyText; }
+}
+async function loadShopSettings(){
+ try{
+  const {data,error}=await db.from('shop_settings').select('setting_key,setting_value'); if(error)throw error;
+  const x=Object.fromEntries((data||[]).map(v=>[v.setting_key,v.setting_value]));
+  const link=document.getElementById('helpVideoLink');
+  if(x.help_video_url){link.href=x.help_video_url;link.style.display='inline';}else{link.href='#';link.textContent='ভিডিও শীঘ্রই যোগ করা হবে';}
+  setSupportContact('telegramSupportLink','telegramSupportHint',x.support_telegram_url,'Telegram লিংক শীঘ্রই যোগ করা হবে');
+  setSupportContact('whatsappSupportLink','whatsappSupportHint',x.support_whatsapp_url,'WhatsApp নম্বর শীঘ্রই যোগ করা হবে');
+ }catch(e){console.warn('Shop settings:',e.message);}
+}
 
 function demoSubmit(){
  const amount=document.getElementById('amount').value;
@@ -798,4 +814,4 @@ loadProducts();
 loadShopSettings();
 </script>
 </body>
- </html>
+  </html>
