@@ -233,13 +233,46 @@ h2{font-size:19px;margin:25px 0 13px}
 .social-form{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px;margin-top:14px}
 .social-form input,.social-form select,.social-form textarea{width:100%;padding:13px;border-radius:11px;background:#07180f;border:1px solid var(--border);color:var(--text)}
 .social-stat{font-size:11px;color:var(--muted);margin-top:7px}.help-card{background:linear-gradient(135deg,#123c27,#0d2117);border:1px solid var(--border);border-radius:18px;padding:17px;margin-top:15px}
-.chat-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:13px;margin:12px 0;max-height:340px;overflow:auto}.chat-msg{padding:10px 12px;border-radius:12px;margin:8px 0;background:#183325;font-size:12px;line-height:1.6;white-space:pre-wrap}.chat-msg.admin{background:#173c55}.chat-compose{display:flex;gap:8px}.chat-compose input{min-width:0;flex:1;padding:12px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:white}
+  .chat-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:13px;margin:12px 0;max-height:340px;overflow:auto}.chat-msg{padding:10px 12px;border-radius:12px;margin:8px 0;background:#183325;font-size:12px;line-height:1.6;white-space:pre-wrap}.chat-msg.admin{background:#173c55}.chat-compose{display:flex;gap:8px}.chat-compose input{min-width:0;flex:1;padding:12px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:white}
 
 
 /* PAGE BACK NAVIGATION */
 .page-back{display:inline-flex;align-items:center;gap:8px;margin:2px 0 12px;padding:9px 14px;border:1px solid var(--border);border-radius:12px;background:#10291c;color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
 .page-back:active{transform:scale(.98)}
 
+/* FULL-SCREEN ADD FUNDS: keep the existing Boostora design,
+   but hide the shop header/footer/navigation while payment is open. */
+body.payment-screen{padding-bottom:0}
+body.payment-screen .app{min-height:100vh;padding-top:20px;padding-bottom:28px}
+body.payment-screen .topbar,
+body.payment-screen .footer,
+body.payment-screen .bottom{display:none!important}
+body.payment-screen #deposit{max-width:520px;margin:0 auto}
+body.payment-screen #deposit .page-title{margin-top:8px}
+
+
+/* Dedicated full-screen Add Funds screen */
+body.payment-open{padding:0;overflow-x:hidden}
+body.payment-open .topbar,body.payment-open .bottom,body.payment-open .footer{display:none!important}
+body.payment-open .app{max-width:520px;min-height:100vh;padding:0 16px 28px}
+#deposit.payment-screen.active{display:block;position:fixed;inset:0;z-index:100;overflow-y:auto;background:radial-gradient(circle at 85% 0%,#12452d 0,#06140e 42%);padding:18px 16px 34px;max-width:520px;margin:0 auto;left:0;right:0}
+.payment-screen .page-back{margin:0 0 18px;background:#10291c}
+.payment-screen .page-title{font-size:27px;font-weight:900;margin:10px 0 6px}
+.payment-hero{padding:18px;border-radius:20px;background:linear-gradient(135deg,#123c27,#087b4c 70%,#0a3725);border:1px solid #75ffad33;margin:16px 0}
+.payment-hero strong{display:block;font-size:17px;margin-bottom:6px}
+.payment-hero p{font-size:11px;color:#d0f5dd;line-height:1.6;margin:0}
+.payment-number-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.payment-number-row #paymentNumber{font-size:17px;font-weight:900;color:var(--lime);word-break:break-all}
+.copy-payment{border:1px solid #58d99b66;background:#123a27;color:var(--green);padding:9px 12px;border-radius:10px;font-size:11px;font-weight:800;flex-shrink:0}
+.payment-method-select{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.method-choice{border:1px solid var(--border);background:var(--panel);color:var(--text);padding:14px;border-radius:15px;text-align:left}
+.method-choice.active{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:#103322}
+.method-choice b{display:block;margin-top:7px;font-size:13px}
+.method-choice small{color:var(--muted);font-size:10px}
+.payment-summary{display:flex;justify-content:space-between;gap:10px;padding:13px;border-radius:12px;background:#10291c;border:1px solid var(--border);font-size:12px;margin:12px 0}
+.payment-summary strong{color:var(--lime)}
+#depositMessage:empty{display:none}
+@media(max-width:370px){#deposit.payment-screen.active{padding-left:13px;padding-right:13px}}
 </style>
 </head>
 
@@ -362,18 +395,26 @@ h2{font-size:19px;margin:25px 0 13px}
 <section class="page" id="wallet">
  <div class="page-title">My Wallet</div><div class="description">তোমার USD Wallet balance এবং deposit history.</div>
  <div class="balance"><div class="balance-top"><span>AVAILABLE USD BALANCE</span><span>$</span></div><div class="amount" id="walletBalance">$ 0.00</div><div class="muted">Deposit approve হলে USD balance আপডেট হবে।</div></div>
- <button class="primary" style="width:100%;margin-top:14px" onclick="go('deposit');loadPaymentSettings()">＋ Add Funds</button>
+ <button class="primary" style="width:100%;margin-top:14px" onclick="go('deposit')">＋ Add Funds</button>
  <div class="section-head" style="margin-top:22px"><h2>Deposit History</h2><button class="link" onclick="loadWalletData()">↻ Refresh</button></div>
  <div id="depositHistory" class="orders-list"><div class="orders-message">Wallet history লোড হচ্ছে...</div></div>
 </section>
 
 <!-- DEPOSIT -->
-<section class="page" id="deposit">
- <div class="page-title">Add Funds</div><div class="description">bKash অথবা Nagad দিয়ে টাকা পাঠিয়ে Transaction ID জমা দাও।</div>
- <div class="field"><label>Payment Method</label><select id="method" onchange="renderPaymentInstruction()"><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select></div>
- <div class="payment-option"><div class="pay-icon bk">b</div><div><strong id="paymentMethodName">bKash</strong><small id="paymentNumber">নম্বর লোড হচ্ছে...</small></div></div>
+<section class="page payment-screen" id="deposit">
+ <div class="page-title">Add Funds</div><div class="description">তোমার Wallet-এ ফান্ড যোগ করার নিরাপদ ধাপ।</div>
+ <div class="payment-hero"><strong>💳 Secure Manual Deposit</strong><p>নিচের নম্বরে Send Money করার পর Transaction ID জমা দাও। Admin যাচাই করে Wallet-এ USD যোগ করবে।</p></div>
+ <h2 style="margin-top:18px">১. Payment Method</h2>
+ <div class="payment-method-select">
+  <button type="button" class="method-choice active" id="chooseBkash" onclick="choosePaymentMethod('bKash')"><span class="pay-icon bk">b</span><b>bKash</b><small>Manual Send Money</small></button>
+  <button type="button" class="method-choice" id="chooseNagad" onclick="choosePaymentMethod('Nagad')"><span class="pay-icon ng">N</span><b>Nagad</b><small>Manual Send Money</small></button>
+ </div>
+ <select id="method" onchange="renderPaymentInstruction();syncPaymentChoice()" style="position:absolute;left:-9999px;width:1px;height:1px"><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select>
+ <h2>২. Send Payment To</h2>
+ <div class="payment-option"><div class="pay-icon bk" id="paymentIcon">b</div><div style="flex:1;min-width:0"><strong id="paymentMethodName">bKash</strong><div class="payment-number-row"><span id="paymentNumber">নম্বর লোড হচ্ছে...</span><button class="copy-payment" type="button" onclick="copyPaymentNumber()">Copy</button></div></div></div>
  <div class="note" id="paymentInstruction">পেমেন্ট নম্বর লোড হচ্ছে...</div>
  <div class="field"><label>Amount (BDT ৳)</label><input id="amount" type="number" min="50" max="100000" step="0.01" placeholder="Enter amount"></div>
+ <div class="payment-summary"><span>Estimated wallet credit</span><strong id="estimatedCredit">$ 0.00</strong></div>
  <div class="field"><label>Transaction ID</label><input id="trx" type="text" maxlength="100" placeholder="Enter exact Transaction ID"></div>
  <button class="primary" id="depositSubmitButton" style="width:100%;margin-top:12px" onclick="submitDepositRequest()">Submit Deposit Request</button>
  <div id="depositMessage" class="note" style="margin-top:12px"></div>
@@ -471,6 +512,9 @@ function showPage(page,scroll=true){
  if(!target) return;
  target.classList.add('active');
  currentPage=page;
+ document.body.classList.toggle('payment-screen',page==='deposit');
+ if(page==='wallet') loadWalletData();
+ if(page==='deposit'){document.body.classList.add('payment-open');loadPaymentSettings();}else{document.body.classList.remove('payment-open');}
  if(page==='orders') loadMyOrders();
  if(page==='wallet') loadWalletData();
  if(page==='deposit') loadPaymentSettings();
@@ -567,7 +611,7 @@ async function loadProducts(){
   if(error) throw error;
 
   allProducts=data||[];
-  buildCategoryFilters();
+   buildCategoryFilters();
   renderFeatured();
   renderShop();
 
@@ -827,7 +871,7 @@ const edgeUrl=SUPABASE_URL+'/functions/v1/quick-handler';
 const walletEdgeUrl=SUPABASE_URL+'/functions/v1/swift-responder';
 function telegramReady(){return !!(tg&&tg.initData);}
 async function callEdge(action,extra={}){if(!telegramReady())throw new Error('Telegram Mini App-এর ভেতর থেকে খুলে আবার চেষ্টা করো।');const r=await fetch(edgeUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...extra})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Request failed');return d;}
-async function selectPlatform(platform){selectedPlatformName=platform;go('social');document.getElementById('socialServiceArea').classList.remove('hidden');document.getElementById('socialOrderArea').classList.add('hidden');document.getElementById('socialPlatformTitle').textContent=platform+' Services';const box=document.getElementById('socialServiceList');box.innerHTML='<div class="loading-box">সার্ভিস লোড হচ্ছে...</div>';try{const {data,error}=await db.from('social_services').select('id,platform,category,service_name,description,price_per_1000,min_quantity,max_quantity,delivery_time,warranty').eq('is_active',true).eq('platform',platform).order('created_at',{ascending:false});if(error)throw error;socialServices=data||[];if(!socialServices.length){box.innerHTML='<div class="empty-products">এই প্ল্যাটফর্মে এখনো কোনো সার্ভিস যোগ করা হয়নি।</div>';return;}box.innerHTML=socialServices.map((s,i)=>`<article class="service"><div class="muted">${escapeHTML(s.category||platform)}</div><h3>${escapeHTML(s.service_name)}</h3><p>${escapeHTML(s.description||'')}</p><div class="price">৳${money(s.price_per_1000)} / 1000</div><div class="muted">Min ${s.min_quantity} · Max ${s.max_quantity}</div><button class="buy" onclick="chooseSocialService(${i})">Order Now</button></article>`).join('');}catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}}
+  async function selectPlatform(platform){selectedPlatformName=platform;go('social');document.getElementById('socialServiceArea').classList.remove('hidden');document.getElementById('socialOrderArea').classList.add('hidden');document.getElementById('socialPlatformTitle').textContent=platform+' Services';const box=document.getElementById('socialServiceList');box.innerHTML='<div class="loading-box">সার্ভিস লোড হচ্ছে...</div>';try{const {data,error}=await db.from('social_services').select('id,platform,category,service_name,description,price_per_1000,min_quantity,max_quantity,delivery_time,warranty').eq('is_active',true).eq('platform',platform).order('created_at',{ascending:false});if(error)throw error;socialServices=data||[];if(!socialServices.length){box.innerHTML='<div class="empty-products">এই প্ল্যাটফর্মে এখনো কোনো সার্ভিস যোগ করা হয়নি।</div>';return;}box.innerHTML=socialServices.map((s,i)=>`<article class="service"><div class="muted">${escapeHTML(s.category||platform)}</div><h3>${escapeHTML(s.service_name)}</h3><p>${escapeHTML(s.description||'')}</p><div class="price">৳${money(s.price_per_1000)} / 1000</div><div class="muted">Min ${s.min_quantity} · Max ${s.max_quantity}</div><button class="buy" onclick="chooseSocialService(${i})">Order Now</button></article>`).join('');}catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}}
 function chooseSocialService(i){selectedSocial=socialServices[i];if(!selectedSocial)return;document.getElementById('socialOrderArea').classList.remove('hidden');document.getElementById('socialSelectedName').textContent=selectedSocial.service_name+' · ৳'+money(selectedSocial.price_per_1000)+' / 1000';document.getElementById('socialLimits').textContent='Min: '+selectedSocial.min_quantity+' · Max: '+selectedSocial.max_quantity+' · Delivery: '+(selectedSocial.delivery_time||'To be confirmed')+' · Warranty: '+(selectedSocial.warranty||'Not specified');document.getElementById('socialQuantity').value='';document.getElementById('socialTarget').value='';document.getElementById('socialCharge').value='৳ 0.00';document.getElementById('socialOrderMsg').textContent='';document.getElementById('socialOrderArea').scrollIntoView({behavior:'smooth'});}
 function calculateSocialCharge(){if(!selectedSocial)return;const q=Number(document.getElementById('socialQuantity').value);const total=q*Number(selectedSocial.price_per_1000)/1000;document.getElementById('socialCharge').value='৳ '+money(total.toFixed(2));}
 async function submitSocialOrder(){const msg=document.getElementById('socialOrderMsg');try{if(!selectedSocial)throw new Error('আগে একটি সার্ভিস বেছে নাও।');const target_url=document.getElementById('socialTarget').value.trim();const quantity=Number(document.getElementById('socialQuantity').value);if(!/^https:\/\//i.test(target_url))throw new Error('সঠিক https লিংক দাও।');if(!Number.isInteger(quantity)||quantity<Number(selectedSocial.min_quantity)||quantity>Number(selectedSocial.max_quantity))throw new Error('Quantity Min '+selectedSocial.min_quantity+' থেকে Max '+selectedSocial.max_quantity+' হতে হবে।');const d=await callEdge('create_social_order',{service_id:selectedSocial.id,target_url,quantity});msg.textContent='অর্ডার গ্রহণ করা হয়েছে। Order ID: '+d.order.id+' · Status: Pending';document.getElementById('socialTarget').value='';document.getElementById('socialQuantity').value='';document.getElementById('socialCharge').value='৳ 0.00';}catch(e){msg.textContent=e.message;}}
@@ -859,13 +903,20 @@ async function callWallet(action,extra={}){
  const r=await fetch(walletEdgeUrl,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({action,initData:tg.initData,...extra})});
  const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Wallet request failed');return d;
 }
+function choosePaymentMethod(method){document.getElementById('method').value=method;syncPaymentChoice();renderPaymentInstruction();}
+function syncPaymentChoice(){const method=document.getElementById('method').value;document.getElementById('chooseBkash')?.classList.toggle('active',method==='bKash');document.getElementById('chooseNagad')?.classList.toggle('active',method==='Nagad');}
 function renderPaymentInstruction(){
  const method=document.getElementById('method')?.value||'bKash';
  const number=method==='bKash'?paymentSettings.payment_bkash_number:paymentSettings.payment_nagad_number;
  document.getElementById('paymentMethodName').textContent=method;
  document.getElementById('paymentNumber').textContent=number||'Admin এখনো payment number সেট করেনি';
+ const icon=document.getElementById('paymentIcon');icon.textContent=method==='bKash'?'b':'N';icon.className='pay-icon '+(method==='bKash'?'bk':'ng');
  document.getElementById('paymentInstruction').textContent=number?`এই ${method} নম্বরে Send Money করো। তারপর Amount ও Transaction ID জমা দাও।`:'Payment number এখনো সেট করা হয়নি। পরে চেষ্টা করো।';
+ updateEstimatedCredit();syncPaymentChoice();
 }
+async function copyPaymentNumber(){const method=document.getElementById('method').value;const number=method==='bKash'?paymentSettings.payment_bkash_number:paymentSettings.payment_nagad_number;if(!number){alert('Payment number সেট করা হয়নি।');return;}try{await navigator.clipboard.writeText(number);alert('Payment number copied ✓');}catch(_){const t=document.createElement('textarea');t.value=number;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();alert('Payment number copied ✓');}}
+function updateEstimatedCredit(){const amount=Number(document.getElementById('amount')?.value||0);const rate=Number(paymentSettings.usd_bdt_rate||0);const el=document.getElementById('estimatedCredit');if(el)el.textContent=rate>0?'$ '+(amount/rate).toFixed(2):'$ —';}
+document.addEventListener('input',e=>{if(e.target?.id==='amount')updateEstimatedCredit();});
 async function loadPaymentSettings(){
  const box=document.getElementById('depositMessage');if(box)box.textContent='Payment details লোড হচ্ছে...';
  try{const d=await callWallet('get_payment_settings');paymentSettings=d.settings||{};renderPaymentInstruction();if(box)box.textContent='';}
@@ -894,4 +945,4 @@ loadProducts();
 loadShopSettings();
 </script>
 </body>
- </html>
+  </html>
