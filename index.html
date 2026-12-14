@@ -2,269 +2,132 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#06140e">
 <title>Boostora AI Hub</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
-  --bg:#06140e;
-  --panel:#0d2117;
-  --panel2:#122b1d;
-  --green:#19e68c;
-  --lime:#c5ff69;
-  --text:#f2fff6;
-  --muted:#8ba697;
-  --border:rgba(119,255,174,.13);
-}
+:root{--bg:#06140e;--panel:#0d2117;--panel2:#122b1d;--green:#19e68c;--lime:#c5ff69;--text:#f2fff6;--muted:#8ba697;--border:rgba(119,255,174,.13)}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,"Noto Sans Bengali",sans-serif;
-  padding-bottom:90px;
-}
-button,input,select{font:inherit}
-button{cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif;padding-bottom:90px}
+button,input,select{font:inherit}button{cursor:pointer}
 .app{max-width:520px;margin:auto;padding:18px 16px}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:47px;height:47px;filter:drop-shadow(0 0 9px #19e68c)}
 .brand-name{font-size:17px;font-weight:800;color:var(--lime)}
 .brand-sub{font-size:10px;color:var(--muted);margin-top:4px}
-.avatar{
- width:40px;height:40px;border-radius:14px;
- background:linear-gradient(135deg,#19e68c,#a6ff61);
- color:#052015;display:grid;place-items:center;font-weight:900;
-}
-.page{display:none;animation:show .25s ease}
-.page.active{display:block}
-@keyframes show{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.avatar{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#19e68c,#a6ff61);color:#052015;display:grid;place-items:center;font-weight:900}
+.page{display:none;animation:show .2s ease}.page.active{display:block}
+@keyframes show{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .hello{font-size:14px;color:var(--muted)}
-h1{font-size:25px;margin:7px 0 20px}
-h2{font-size:19px;margin:25px 0 13px}
-.hero{
- padding:22px;border-radius:24px;
- background:linear-gradient(135deg,#123c27,#087b4c 65%,#0a3725);
- border:1px solid rgba(169,255,192,.2);
- box-shadow:0 15px 40px rgba(0,210,110,.10);
- position:relative;overflow:hidden;
-}
-.hero:after{
- content:"";position:absolute;width:170px;height:170px;
- border:1px solid #75ffad33;border-radius:50%;
- right:-65px;top:-60px;box-shadow:0 0 0 20px #75ffad0c,0 0 0 40px #75ffad08;
-}
-.hero-label{font-size:12px;color:#c3f9d4}
-.hero-title{font-size:25px;font-weight:800;margin:12px 0 8px;line-height:1.3}
+h1{font-size:25px;margin:7px 0 20px}h2{font-size:19px;margin:25px 0 13px}
+.hero{padding:22px;border-radius:24px;background:linear-gradient(135deg,#123c27,#087b4c 65%,#0a3725);border:1px solid #a9ffc233;box-shadow:0 15px 40px #00d26e19;position:relative;overflow:hidden}
+.hero-label{font-size:12px;color:#c3f9d4}.hero-title{font-size:25px;font-weight:800;margin:12px 0 8px;line-height:1.3}
 .hero p{font-size:12px;color:#d0f5dd;line-height:1.6;margin:0 0 17px}
-.primary{
- border:0;border-radius:12px;padding:12px 17px;
- background:linear-gradient(110deg,var(--lime),var(--green));
- color:#062116;font-weight:800;
-}
-.balance{
- background:var(--panel);border:1px solid var(--border);
- border-radius:20px;padding:18px;margin-top:15px;
-}
+.primary{border:0;border-radius:12px;padding:12px 17px;background:linear-gradient(110deg,var(--lime),var(--green));color:#062116;font-weight:800}
+.secondary{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:11px 15px;border-radius:11px;font-size:12px}
+.balance{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin-top:15px}
 .balance-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
-.amount{font-size:28px;font-weight:800;margin:12px 0}
-.actions{display:flex;gap:9px}
-.secondary{
- border:1px solid var(--border);background:var(--panel2);
- color:var(--text);padding:11px 15px;border-radius:11px;font-size:12px;
-}
+.amount{font-size:28px;font-weight:800;margin:12px 0}.actions{display:flex;gap:9px}
 .section-head{display:flex;justify-content:space-between;align-items:center}
 .section-head h2{margin:25px 0 13px}
 .link{color:var(--green);font-size:12px;background:none;border:0}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.category,.service,.info-card{
- background:var(--panel);border:1px solid var(--border);
- border-radius:17px;padding:15px;
-}
-.category-icon{
- width:42px;height:42px;border-radius:13px;
- background:linear-gradient(135deg,#164b30,#0c2c1c);
- display:grid;place-items:center;font-size:21px;margin-bottom:12px;
-}
-.category strong{font-size:13px}
-.category small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
-.service{padding:14px;min-width:0}
-.service .emoji{font-size:24px}
-.service h3{font-size:14px;margin:10px 0 5px;overflow-wrap:anywhere}
-.service p{font-size:11px;color:var(--muted);line-height:1.5;min-height:30px}
-.price{color:var(--lime);font-weight:800;font-size:14px}
-.buy{
- width:100%;border:1px solid #1c6943;background:#123a27;
- color:var(--green);padding:10px;border-radius:10px;margin-top:12px;
- font-weight:700;font-size:12px;
-}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.category,.service,.info-card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:15px;min-width:0}
+.category-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#164b30,#0c2c1c);display:grid;place-items:center;font-size:21px;margin-bottom:12px}
+.category strong{font-size:13px}.category small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 .page-title{font-size:24px;margin:12px 0 7px}
 .description{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:20px}
-.field{margin:15px 0}
-.field label{display:block;font-size:12px;color:#b8d4c4;margin-bottom:8px}
-.field input,.field select{
- width:100%;padding:14px;border-radius:12px;
- background:var(--panel);border:1px solid var(--border);
- color:var(--text);outline:none;
-}
-.note{
- background:#17331f;border:1px solid #517b3d55;color:#c7e9b6;
- border-radius:13px;padding:13px;font-size:11px;line-height:1.7;
-}
-.payment-option{
- display:flex;align-items:center;gap:12px;
- padding:15px;background:var(--panel);
- border:1px solid var(--border);border-radius:14px;margin:10px 0;
-}
-.pay-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:white;font-weight:900}
-.bk{background:#d91d5c}.ng{background:#ed8c21}
-.list-row{
- display:flex;align-items:center;justify-content:space-between;
- padding:15px 0;border-bottom:1px solid var(--border);font-size:13px;
-}
+.field{margin:15px 0}.field label{display:block;font-size:12px;color:#b8d4c4;margin-bottom:8px}
+.field input,.field select,.field textarea{width:100%;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);outline:none}
+.note{background:#17331f;border:1px solid #517b3d55;color:#c7e9b6;border-radius:13px;padding:13px;font-size:11px;line-height:1.7}
 .muted{color:var(--muted);font-size:11px}
-.empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--panel);border-radius:17px}
-.bottom{
- position:fixed;bottom:0;left:0;right:0;z-index:10;
- background:#091a11f5;backdrop-filter:blur(15px);
- border-top:1px solid var(--border);
- display:flex;justify-content:space-around;padding:10px 4px 17px;
- max-width:520px;margin:auto;
-}
+.empty{text-align:center;padding:30px 15px;color:var(--muted);background:var(--panel);border-radius:15px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#091a11f5;backdrop-filter:blur(15px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 4px 17px;max-width:520px;margin:auto}
 .nav-btn{background:none;border:0;color:var(--muted);font-size:10px;min-width:55px}
-.nav-btn span{display:block;font-size:19px;margin-bottom:5px}
-.nav-btn.active{color:var(--green)}
+.nav-btn span{display:block;font-size:19px;margin-bottom:5px}.nav-btn.active{color:var(--green)}
 .footer{text-align:center;color:#668171;font-size:10px;padding:25px 0}
-
-/* NEW PRODUCT FEATURES */
-.shop-search{
- width:100%;padding:14px 15px;margin:5px 0 14px;
- border-radius:12px;background:var(--panel);
- border:1px solid var(--border);color:var(--text);outline:none;
-}
-.shop-search:focus{border-color:var(--green)}
+.hidden{display:none!important}
+.shop-search,.smm-search{width:100%;padding:13px 14px;margin:5px 0 14px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:white;outline:none}
 .category-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 0 13px}
-.category-filters::-webkit-scrollbar{display:none}
-.filter-btn{
- flex-shrink:0;padding:9px 14px;border-radius:30px;
- border:1px solid var(--border);background:var(--panel);
- color:var(--muted);font-size:11px;
-}
-.filter-btn.active{
- background:var(--green);color:#052015;border-color:var(--green);font-weight:800;
-}
-.product-card{
- background:var(--panel);border:1px solid var(--border);
- border-radius:17px;overflow:hidden;min-width:0;
-}
-.product-image{
- width:100%;height:125px;object-fit:cover;display:block;
- background:linear-gradient(135deg,#164b30,#0c2c1c);
-}
-.product-placeholder{
- height:125px;display:grid;place-items:center;
- font-size:35px;background:linear-gradient(135deg,#164b30,#0c2c1c);
-}
-.product-info{padding:12px}
-.product-category{font-size:10px;color:var(--green)}
+.filter-btn{flex-shrink:0;padding:9px 14px;border-radius:30px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:11px}
+.filter-btn.active{background:var(--green);color:#052015;border-color:var(--green);font-weight:800}
+.product-card{background:var(--panel);border:1px solid var(--border);border-radius:17px;overflow:hidden}
+.product-image,.plan-image{width:100%;height:125px;object-fit:cover;display:block;background:#164b30}
+.product-info{padding:12px}.product-category{font-size:10px;color:var(--green)}
 .product-name{font-size:13px;font-weight:800;margin:7px 0;overflow-wrap:anywhere}
-.product-description{
- color:var(--muted);font-size:10px;line-height:1.5;
- min-height:30px;overflow-wrap:anywhere;
-}
-.product-price{color:var(--lime);font-size:15px;font-weight:900;margin-top:10px}
+.product-description{color:var(--muted);font-size:10px;line-height:1.5;min-height:30px}
+.product-price,.price{color:var(--lime);font-size:15px;font-weight:900;margin-top:10px}
 .product-buttons{display:flex;gap:6px;margin-top:10px}
-.product-buttons button{
- flex:1;padding:9px 4px;border-radius:9px;font-size:10px;font-weight:800;
-}
+.product-buttons button{flex:1;padding:9px 4px;border-radius:9px;font-size:10px;font-weight:800}
 .details-button{background:var(--panel2);border:1px solid var(--border);color:white}
-.order-button{background:linear-gradient(110deg,var(--lime),var(--green));border:0;color:#062116}
-.loading-box,.empty-products{
- grid-column:1/-1;text-align:center;padding:27px 13px;
- color:var(--muted);background:var(--panel);border-radius:15px;
- font-size:12px;line-height:1.7;
-}
-.product-modal{
- display:none;position:fixed;inset:0;z-index:50;
- background:#000b;padding:18px;align-items:center;justify-content:center;
-}
+.order-button,.buy{background:linear-gradient(110deg,var(--lime),var(--green));border:0;color:#062116;padding:10px;border-radius:10px;font-weight:800;font-size:12px}
+.buy{width:100%;margin-top:12px}
+.loading-box,.empty-products{grid-column:1/-1;text-align:center;padding:27px 13px;color:var(--muted);background:var(--panel);border-radius:15px;font-size:12px;line-height:1.7}
+.product-modal{display:none;position:fixed;inset:0;z-index:50;background:#000b;padding:18px;align-items:center;justify-content:center}
 .product-modal.show{display:flex}
-.modal-content{
- width:100%;max-width:430px;max-height:85vh;overflow:auto;
- background:var(--panel);border:1px solid var(--border);
- border-radius:20px;padding:17px;
-}
-.modal-close{
- float:right;background:var(--panel2);color:white;
- border:1px solid var(--border);border-radius:9px;padding:8px 12px;
-}
+.modal-content{width:100%;max-width:430px;max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:17px}
+.modal-close{float:right;background:var(--panel2);color:white;border:1px solid var(--border);border-radius:9px;padding:8px 12px}
 .modal-image{width:100%;max-height:230px;object-fit:cover;border-radius:13px;margin:12px 0}
-.modal-title{font-size:19px;margin:12px 0 7px}
-.modal-description{font-size:12px;line-height:1.7;color:var(--muted);white-space:pre-wrap}
-.modal-buy{width:100%;margin-top:15px}
-
-/* MY ORDERS */
 .orders-list{display:grid;gap:12px}
 .order-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:15px}
-.order-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.order-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
 .order-id{font-size:12px;font-weight:800;color:var(--lime)}
 .order-status{font-size:10px;font-weight:800;padding:6px 9px;border-radius:20px;background:#26352d;color:#d8e8dd}
-.order-status.pending{background:#493b16;color:#ffe28a}
-.order-status.processing{background:#183c57;color:#9ed8ff}
+.order-status.pending{background:#493b16;color:#ffe28a}.order-status.processing{background:#183c57;color:#9ed8ff}
 .order-status.paid,.order-status.completed{background:#123f2c;color:#80ffc0}
-.order-status.cancelled{background:#492326;color:#ffadb4}
+.order-status.cancelled,.order-status.canceled{background:#492326;color:#ffadb4}
 .order-product{font-size:14px;font-weight:800;margin:5px 0 10px;overflow-wrap:anywhere}
 .order-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin-top:7px}
 .order-amount{color:var(--lime);font-weight:900}
-.orders-message{grid-column:1/-1;text-align:center;padding:26px 15px;color:var(--muted);background:var(--panel);border-radius:16px;font-size:12px;line-height:1.7}
-.orders-toolbar{display:flex;justify-content:flex-end;margin-bottom:12px}
-
-@media(max-width:370px){
- .grid{gap:8px}
- .product-info{padding:9px}
- .product-buttons{flex-direction:column}
-}
-
-/* BOOSTORA SOCIAL / SUPPORT EXPERIENCE */
+.orders-message{text-align:center;padding:26px 15px;color:var(--muted);background:var(--panel);border-radius:16px;font-size:12px;line-height:1.7}
 .platform-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:15px;text-align:center;cursor:pointer}
-.platform-card .platform-icon{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto 8px}.platform-card strong{font-size:13px}
+.platform-icon{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto 8px}
+.platform-card strong{font-size:13px}
+.smm-toolbar{display:flex;gap:9px;margin:15px 0;flex-wrap:wrap}
+.smm-toolbar .smm-search{flex:1;min-width:130px;margin:0}
+.smm-select{flex:1;min-width:125px;padding:13px;background:var(--panel);border:1px solid var(--border);border-radius:11px;color:white}
+.smm-service-list{display:grid;gap:10px;margin-top:12px}
+.smm-service{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:13px}
+.smm-service-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.smm-id{color:var(--lime);font-size:11px;font-weight:800}
+.smm-category{background:#173b29;color:#8cffbd;padding:5px 9px;border-radius:20px;font-size:10px}
+.smm-service-name{font-size:13px;font-weight:800;line-height:1.5;margin:8px 0}
+.smm-details{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.smm-detail{background:#07180f;padding:9px 5px;border-radius:9px;text-align:center}
+.smm-detail small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}
+.smm-detail strong{font-size:11px;color:var(--lime)}
+.smm-order-btn{width:100%;padding:11px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--lime),var(--green));color:#062116;font-weight:900}
+.smm-empty{padding:25px;text-align:center;background:var(--panel);border-radius:13px;color:var(--muted);font-size:12px}
+.smm-summary{padding:13px;background:#07180f;border-radius:12px;margin:12px 0;color:var(--lime);font-size:12px;line-height:1.8}
+.smm-back,.page-back{background:#173b29;border:1px solid var(--border);padding:10px 13px;border-radius:10px;color:white;margin-bottom:12px}
 .social-form{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px;margin-top:14px}
-.social-form input,.social-form select,.social-form textarea{width:100%;padding:13px;border-radius:11px;background:#07180f;border:1px solid var(--border);color:var(--text)}
-.social-stat{font-size:11px;color:var(--muted);margin-top:7px}.help-card{background:linear-gradient(135deg,#123c27,#0d2117);border:1px solid var(--border);border-radius:18px;padding:17px;margin-top:15px}
-.chat-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:13px;margin:12px 0;max-height:340px;overflow:auto}.chat-msg{padding:10px 12px;border-radius:12px;margin:8px 0;background:#183325;font-size:12px;line-height:1.6;white-space:pre-wrap}.chat-msg.admin{background:#173c55}.chat-compose{display:flex;gap:8px}.chat-compose input{min-width:0;flex:1;padding:12px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:white}
-
-
-/* PAGE BACK NAVIGATION */
-.page-back{display:inline-flex;align-items:center;gap:8px;margin:2px 0 12px;padding:9px 14px;border:1px solid var(--border);border-radius:12px;background:#10291c;color:var(--text);font-size:13px;font-weight:700;cursor:pointer}
-.page-back:active{transform:scale(.98)}
-
+.social-form input{width:100%;padding:13px;border-radius:11px;background:#07180f;border:1px solid var(--border);color:white}
+.social-stat{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.6}
+.help-card{background:linear-gradient(135deg,#123c27,#0d2117);border:1px solid var(--border);border-radius:18px;padding:17px;margin-top:15px}
+.payment-option{display:flex;align-items:center;gap:12px;padding:15px;background:var(--panel);border:1px solid var(--border);border-radius:14px;margin:10px 0}
+.pay-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:white;font-weight:900}
+.bk{background:#d91d5c}.ng{background:#ed8c21}
+.list-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--border);font-size:13px}
+.info-card{padding:16px}
+.support-contact{display:flex;align-items:center;gap:12px;padding:16px;border-radius:14px;color:inherit;text-decoration:none;border:1px solid var(--border)}
+.chat-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:13px;margin:12px 0;max-height:340px;overflow:auto}
+@media(max-width:370px){.grid{gap:8px}.product-info{padding:9px}.product-buttons{flex-direction:column}}
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <header class="topbar">
  <div class="brand">
-  <svg class="logo" viewBox="0 0 100 100" aria-label="Boostora AI Hub logo">
-   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-     <stop stop-color="#d5ff70"/>
-     <stop offset="1" stop-color="#00c978"/>
-    </linearGradient>
-   </defs>
+  <svg class="logo" viewBox="0 0 100 100" aria-label="Boostora logo">
+   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d5ff70"/><stop offset="1" stop-color="#00c978"/></linearGradient></defs>
    <circle cx="50" cy="50" r="44" fill="#0b2417" stroke="url(#g)" stroke-width="3"/>
-   <path d="M31 24h26c23 0 24 25 0 26 26 1 23 26 0 26H31z"
-    fill="none" stroke="url(#g)" stroke-width="8" stroke-linejoin="round"/>
+   <path d="M31 24h26c23 0 24 25 0 26 26 1 23 26 0 26H31z" fill="none" stroke="url(#g)" stroke-width="8" stroke-linejoin="round"/>
    <path d="M31 50h25" stroke="#d5ff70" stroke-width="7"/>
-   <path d="M16 30Q50 0 82 24" fill="none" stroke="#b9ff73" stroke-width="2" opacity=".8"/>
   </svg>
-  <div>
-   <div class="brand-name">Boostora AI Hub</div>
-   <div class="brand-sub">YOUR DIGITAL SERVICE HUB</div>
-  </div>
+  <div><div class="brand-name">Boostora AI Hub</div><div class="brand-sub">YOUR DIGITAL SERVICE HUB</div></div>
  </div>
  <div class="avatar" id="avatar">B</div>
 </header>
@@ -273,136 +136,114 @@ h2{font-size:19px;margin:25px 0 13px}
 <section class="page active" id="home">
  <div class="hello">Welcome back,</div>
  <h1 id="welcome">Welcome to Boostora 👋</h1>
-
  <div class="hero">
   <div class="hero-label">YOUR DIGITAL WORLD</div>
-  <div class="hero-title" id="homeBannerTitle">Everything you need,<br>in one hub.</div>
+  <div class="hero-title" id="homeBannerTitle">Everything you need, in one hub.</div>
   <p id="homeBannerText">Explore digital tools and services in one simple place.</p>
   <button class="primary" onclick="go('services')">Explore Services →</button>
  </div>
-
  <div class="balance">
   <div class="balance-top"><span>MY WALLET</span><span>● Demo Account</span></div>
   <div class="amount">৳ 0.00</div>
-  <div class="actions">
-   <button class="primary" onclick="go('wallet')">＋ Deposit</button>
-   <button class="secondary" onclick="go('orders')">My Orders</button>
-  </div>
+  <div class="actions"><button class="primary" onclick="go('wallet')">＋ Deposit</button><button class="secondary" onclick="go('orders')">My Orders</button></div>
  </div>
-
- <div class="section-head">
-  <h2>Explore Categories</h2>
-  <button class="link" onclick="go('services')">View all →</button>
- </div>
+ <div class="section-head"><h2>Explore Categories</h2><button class="link" onclick="go('services')">View all →</button></div>
  <div class="grid">
   <div class="category" onclick="go('aiTools');loadPlans('AI Tools')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>AI digital services</small></div>
   <div class="category" onclick="go('vpn');loadPlans('VPN')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Digital connectivity</small></div>
-  <div class="category" onclick="go('social')"><div class="category-icon">📱</div><strong>Social Media</strong><small>Social media services</small></div>
+  <div class="category" onclick="go('social')"><div class="category-icon">📱</div><strong>Social Media</strong><small>SMM services</small></div>
   <div class="category" onclick="openCategory('All')"><div class="category-icon">✨</div><strong>More Services</strong><small>Explore our shop</small></div>
  </div>
-
- <div class="section-head">
-  <h2>Featured Services</h2>
-  <button class="link" onclick="go('services')">See all →</button>
- </div>
- <div class="grid" id="featuredProducts">
-  <div class="loading-box">Loading featured products...</div>
- </div>
+ <div class="section-head"><h2>Featured Services</h2><button class="link" onclick="go('services')">See all →</button></div>
+ <div class="grid" id="featuredProducts"><div class="loading-box">Loading...</div></div>
 </section>
 
-<!-- SERVICES -->
+<!-- GENERAL SERVICES -->
 <section class="page" id="services">
  <div class="page-title">Our Services</div>
  <div class="description">Explore digital services available at Boostora AI Hub.</div>
-
- <input class="shop-search" id="productSearch" type="search"
-  placeholder="⌕ Search products..." oninput="renderShop()">
-
- <div class="category-filters" id="categoryFilters">
-  <button class="filter-btn active" data-category="All">All</button>
- </div>
-
- <div class="grid" id="serviceProducts">
-  <div class="loading-box">Loading products...</div>
- </div>
-
- <div class="note" style="margin-top:16px">
-  নতুন পণ্য Admin Panel থেকে যোগ করা হলে এখানে দেখা যাবে।
- </div>
+ <input class="shop-search" id="productSearch" type="search" placeholder="⌕ Search products..." oninput="renderShop()">
+ <div class="category-filters" id="categoryFilters"><button class="filter-btn active" data-category="All">All</button></div>
+ <div class="grid" id="serviceProducts"><div class="loading-box">Loading products...</div></div>
+ <div class="note" style="margin-top:16px">নতুন পণ্য Admin Panel থেকে যোগ করা হলে এখানে দেখা যাবে।</div>
 </section>
 
-<!-- SOCIAL MEDIA HUB -->
+<!-- SOCIAL MEDIA SMM PANEL -->
 <section class="page" id="social">
- <div class="page-title">Social Media Services</div><div class="description">প্ল্যাটফর্ম বেছে নিয়ে সার্ভিস অর্ডার করো।</div>
- <div class="grid" id="platformGrid">
-  <div class="platform-card" onclick="selectPlatform('Facebook')"><img class="platform-icon" src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook logo"/><strong>Facebook</strong></div>
-  <div class="platform-card" onclick="selectPlatform('Instagram')"><img class="platform-icon" src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram logo"/><strong>Instagram</strong></div>
-  <div class="platform-card" onclick="selectPlatform('YouTube')"><img class="platform-icon" src="https://cdn.simpleicons.org/youtube/FF0033" alt="YouTube logo"/><strong>YouTube</strong></div>
-  <div class="platform-card" onclick="selectPlatform('TikTok')"><img class="platform-icon" src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="TikTok logo"/><strong>TikTok</strong></div>
-  <div class="platform-card" onclick="selectPlatform('Telegram')"><img class="platform-icon" src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram logo"/><strong>Telegram</strong></div>
-  <div class="platform-card" onclick="selectPlatform('X')"><img class="platform-icon" src="https://cdn.simpleicons.org/x/FFFFFF" alt="X logo"/><strong>X</strong></div>
-  <div class="platform-card" onclick="selectPlatform('LinkedIn')"><img class="platform-icon" src="https://cdn.simpleicons.org/linkedin/0A66C2" alt="LinkedIn logo"/><strong>LinkedIn</strong></div>
-  <div class="platform-card" onclick="selectPlatform('Other')"><span class="platform-icon">🌐</span><strong>Other</strong></div>
+ <div class="page-title">Social Media Panel</div>
+ <div class="description">প্ল্যাটফর্ম বেছে নিয়ে সার্ভিস খুঁজে অর্ডার করুন।</div>
+ <div id="smmPlatformArea">
+  <div class="grid" id="platformGrid">
+   <div class="platform-card" onclick="selectPlatform('Facebook')"><img class="platform-icon" src="https://cdn.simpleicons.org/facebook/1877F2" alt="Facebook"><strong>Facebook</strong></div>
+   <div class="platform-card" onclick="selectPlatform('Instagram')"><img class="platform-icon" src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram"><strong>Instagram</strong></div>
+   <div class="platform-card" onclick="selectPlatform('YouTube')"><img class="platform-icon" src="https://cdn.simpleicons.org/youtube/FF0033" alt="YouTube"><strong>YouTube</strong></div>
+   <div class="platform-card" onclick="selectPlatform('TikTok')"><img class="platform-icon" src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="TikTok"><strong>TikTok</strong></div>
+   <div class="platform-card" onclick="selectPlatform('Telegram')"><img class="platform-icon" src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram"><strong>Telegram</strong></div>
+   <div class="platform-card" onclick="selectPlatform('X')"><img class="platform-icon" src="https://cdn.simpleicons.org/x/FFFFFF" alt="X"><strong>X</strong></div>
+   <div class="platform-card" onclick="selectPlatform('LinkedIn')"><img class="platform-icon" src="https://cdn.simpleicons.org/linkedin/0A66C2" alt="LinkedIn"><strong>LinkedIn</strong></div>
+   <div class="platform-card" onclick="selectPlatform('Other')"><span class="platform-icon">🌐</span><strong>Other</strong></div>
+  </div>
  </div>
- <div id="socialServiceArea" class="hidden"><h2 id="socialPlatformTitle">Choose a service</h2><div id="socialServiceList" class="grid"></div></div>
- <div id="socialOrderArea" class="social-form hidden"><h2 style="margin-top:0">New Order</h2><div id="socialSelectedName" class="description"></div>
-  <div class="field"><label>Target Link</label><input id="socialTarget" type="url" placeholder="https://..." /></div>
-  <div class="field"><label>Quantity</label><input id="socialQuantity" type="number" min="1" placeholder="Enter quantity" oninput="calculateSocialCharge()" /></div>
-  <div class="social-stat" id="socialLimits">Min — · Max —</div><div class="field"><label>Charge (BDT)</label><input id="socialCharge" readonly value="৳ 0.00" /></div>
-  <button class="primary" style="width:100%" onclick="submitSocialOrder()">Submit Order</button><div id="socialOrderMsg" class="social-stat"></div>
+ <div id="socialServiceArea" class="hidden">
+  <button class="smm-back" onclick="backToPlatforms()">← Platforms</button>
+  <h2 id="socialPlatformTitle" style="margin-top:8px">Services</h2>
+  <div class="smm-toolbar">
+   <input class="smm-search" id="smmSearch" placeholder="Search service..." oninput="renderSocialServices()">
+   <select class="smm-select" id="smmCategory" onchange="renderSocialServices()"><option value="All">All Categories</option></select>
+  </div>
+  <div class="muted" id="smmServiceCount"></div>
+  <div id="socialServiceList" class="smm-service-list"></div>
+ </div>
+ <div id="socialOrderArea" class="social-form hidden">
+  <button class="smm-back" onclick="closeSocialOrder()">← Back to Services</button>
+  <h2 style="margin-top:5px">New Order</h2>
+  <div id="socialSelectedName" class="description"></div>
+  <div class="smm-summary" id="socialLimits"></div>
+  <div class="field"><label>Target Link</label><input id="socialTarget" type="url" placeholder="https://..."></div>
+  <div class="field"><label>Quantity</label><input id="socialQuantity" type="number" min="1" placeholder="Enter quantity" oninput="calculateSocialCharge()"></div>
+  <div class="field"><label>Total Charge (BDT)</label><input id="socialCharge" readonly value="৳ 0.00"></div>
+  <button class="primary" style="width:100%" onclick="submitSocialOrder()">Submit Order →</button>
+  <div id="socialOrderMsg" class="social-stat"></div>
  </div>
  <div class="help-card"><strong>🎬 Help Video</strong><p class="muted">অর্ডার করার নিয়ম ভিডিওতে দেখো।</p><a id="helpVideoLink" href="#" target="_blank" rel="noopener" style="color:var(--lime)">ভিডিও দেখুন →</a></div>
  <button class="secondary" style="width:100%;margin-top:14px" onclick="go('orders');loadMyOrders(true)">▤ My Order History</button>
 </section>
 
+<!-- AI TOOLS AND VPN -->
 <section class="page" id="aiTools"><div class="page-title">AI Tools</div><div class="description">AI tools ও subscription plan.</div><div class="grid" id="aiPlanList"><div class="loading-box">Loading...</div></div></section>
 <section class="page" id="vpn"><div class="page-title">VPN Services</div><div class="description">সময় অনুযায়ী VPN plan বেছে নাও।</div><div class="grid" id="vpnPlanList"><div class="loading-box">Loading...</div></div></section>
 
 <!-- WALLET -->
 <section class="page" id="wallet">
- <div class="page-title">My Wallet</div>
- <div class="description">Manage your deposits and payment information.</div>
- <div class="balance">
-  <div class="balance-top"><span>AVAILABLE BALANCE</span><span>৳</span></div>
-  <div class="amount">৳ 0.00</div>
-  <div class="muted">Demo balance — real balance is not connected.</div>
- </div>
+ <div class="page-title">My Wallet</div><div class="description">Manage your deposits and payment information.</div>
+ <div class="balance"><div class="balance-top"><span>AVAILABLE BALANCE</span><span>৳</span></div><div class="amount">৳ 0.00</div><div class="muted">Demo balance — real balance is not connected.</div></div>
  <h2>Deposit Method</h2>
  <div class="payment-option"><div class="pay-icon bk">b</div><div><strong>bKash</strong><small>Manual payment</small></div></div>
  <div class="payment-option"><div class="pay-icon ng">N</div><div><strong>Nagad</strong><small>Manual payment</small></div></div>
- <div class="note">এটি এখন শুধু ডিজাইন। আসল পেমেন্ট ও ব্যালেন্স ব্যবস্থা এখনো চালু হয়নি।</div>
+ <div class="note">এটি এখন শুধু ডিজাইন। আসল পেমেন্ট ও ব্যালেন্স ব্যবস্থা চালু হয়নি।</div>
  <button class="primary" style="width:100%;margin-top:16px" onclick="go('deposit')">Continue to Deposit</button>
 </section>
 
 <!-- DEPOSIT -->
 <section class="page" id="deposit">
- <div class="page-title">Deposit</div>
- <div class="description">Choose a payment method and enter your transaction details.</div>
- <div class="field"><label>Payment Method</label>
-  <select id="method"><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select>
- </div>
+ <div class="page-title">Deposit</div><div class="description">Demo payment form.</div>
+ <div class="field"><label>Payment Method</label><select id="method"><option>bKash</option><option>Nagad</option></select></div>
  <div class="field"><label>Amount (৳)</label><input id="amount" type="number" min="1" placeholder="Enter amount"></div>
- <div class="field"><label>Transaction ID</label><input id="trx" type="text" placeholder="Enter Transaction ID"></div>
- <div class="note">Demo form only. কোনো টাকা পাঠাবে না। এই ফর্ম এখনো কোনো তথ্য সার্ভারে জমা করে না।</div>
+ <div class="field"><label>Transaction ID</label><input id="trx" placeholder="Enter Transaction ID"></div>
+ <div class="note">Demo form only. কোনো টাকা পাঠাবে না।</div>
  <button class="primary" style="width:100%;margin-top:17px" onclick="demoSubmit()">Submit Deposit Request</button>
 </section>
 
 <!-- ORDERS -->
 <section class="page" id="orders">
- <div class="page-title">My Orders</div>
- <div class="description">Track your service orders.</div>
- <div class="orders-toolbar">
-  <button class="secondary" id="refreshOrdersButton" onclick="loadMyOrders(true)">↻ Refresh</button>
- </div>
- <div class="orders-list" id="myOrdersList">
-  <div class="orders-message">📦 অর্ডার লোড হচ্ছে...</div>
- </div>
+ <div class="page-title">My Orders</div><div class="description">Track your service orders.</div>
+ <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="secondary" id="refreshOrdersButton" onclick="loadMyOrders(true)">↻ Refresh</button></div>
+ <div class="orders-list" id="myOrdersList"><div class="orders-message">📦 অর্ডার লোড হচ্ছে...</div></div>
 </section>
 
 <!-- PROFILE -->
 <section class="page" id="profile">
- <div class="page-title">My Profile</div>
- <div class="description">Your account information.</div>
+ <div class="page-title">My Profile</div><div class="description">Your account information.</div>
  <div class="info-card">
   <div class="list-row"><span>Name</span><strong id="profileName">Guest User</strong></div>
   <div class="list-row"><span>Telegram ID</span><strong id="profileId">Not connected</strong></div>
@@ -416,16 +257,18 @@ h2{font-size:19px;margin:25px 0 13px}
  </div>
 </section>
 
-<!-- SUPPORT: direct Telegram / WhatsApp contact links managed from Admin Panel -->
+<!-- SUPPORT -->
 <section class="page" id="support">
  <div class="page-title">Customer Support</div>
- <div class="description">যেকোনো সমস্যা বা সহযোগিতার জন্য সরাসরি আমাদের সঙ্গে যোগাযোগ করুন।</div>
- <div class="info-card" style="padding:16px;display:grid;gap:12px">
-  <a class="support-contact" id="telegramSupportLink" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:14px;background:rgba(34,158,217,.12);color:inherit;text-decoration:none;border:1px solid rgba(34,158,217,.25)">
-   <img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram" width="32" height="32" style="width:32px;height:32px;object-fit:contain;flex-shrink:0"><span style="flex:1"><strong style="display:block">Telegram Support</strong><small id="telegramSupportHint">লিংক শীঘ্রই যোগ করা হবে</small></span><strong>→</strong>
+ <div class="description">যেকোনো সমস্যা বা সহযোগিতার জন্য যোগাযোগ করুন।</div>
+ <div class="info-card" style="display:grid;gap:12px">
+  <a class="support-contact" id="telegramSupportLink" href="#" target="_blank" rel="noopener noreferrer">
+   <img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram" width="32" height="32">
+   <span style="flex:1"><strong>Telegram Support</strong><small id="telegramSupportHint" style="display:block">লিংক শীঘ্রই যোগ করা হবে</small></span>→
   </a>
-  <a class="support-contact" id="whatsappSupportLink" href="#" target="_blank" rel="noopener noreferrer" aria-disabled="true" style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:14px;background:rgba(37,211,102,.12);color:inherit;text-decoration:none;border:1px solid rgba(37,211,102,.25)">
-   <img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp" width="32" height="32" style="width:32px;height:32px;object-fit:contain;flex-shrink:0"><span style="flex:1"><strong style="display:block">WhatsApp Support</strong><small id="whatsappSupportHint">নম্বর শীঘ্রই যোগ করা হবে</small></span><strong>→</strong>
+  <a class="support-contact" id="whatsappSupportLink" href="#" target="_blank" rel="noopener noreferrer">
+   <img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp" width="32" height="32">
+   <span style="flex:1"><strong>WhatsApp Support</strong><small id="whatsappSupportHint" style="display:block">নম্বর শীঘ্রই যোগ করা হবে</small></span>→
   </a>
  </div>
  <div class="description" style="margin-top:12px">যোগাযোগের লিংক Admin Panel থেকে আপডেট করা হবে।</div>
@@ -442,436 +285,10 @@ h2{font-size:19px;margin:25px 0 13px}
  <button class="nav-btn" data-page="profile" onclick="go('profile')"><span>◎</span>Profile</button>
 </nav>
 
-<!-- PRODUCT DETAILS POPUP -->
 <div class="product-modal" id="productModal" onclick="if(event.target===this)closeProductModal()">
- <div class="modal-content">
-  <button class="modal-close" onclick="closeProductModal()">✕ Close</button>
-  <div id="modalProductContent"></div>
- </div>
+ <div class="modal-content"><button class="modal-close" onclick="closeProductModal()">✕ Close</button><div id="modalProductContent"></div></div>
 </div>
 
-<script>
-/* SUPABASE CONNECTION */
-const SUPABASE_URL = "https://ytqymmayhzgdzqvbmfxy.supabase.co";
-
-// এখানে নিজের আগের Publishable Key বসাবে।
-// Secret Key কখনো এখানে বসাবে না।
-const SUPABASE_KEY = "sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-/* TELEGRAM */
-const tg = window.Telegram?.WebApp;
-if(tg){
- tg.ready();
- tg.expand();
-}
-
-/* PAGE NAVIGATION + ANDROID / TELEGRAM BACK BUTTON */
-let currentPage='home';
-let pageHistory=['home'];
-let handlingPopState=false;
-
-function showPage(page,scroll=true){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- const target=document.getElementById(page);
- if(!target) return;
- target.classList.add('active');
- currentPage=page;
- if(page==='orders') loadMyOrders();
- document.querySelectorAll('.nav-btn').forEach(b=>{
-  b.classList.toggle('active',b.dataset.page===page);
- });
- if(tg?.BackButton){
-  if(page==='home') tg.BackButton.hide();
-  else tg.BackButton.show();
- }
- if(scroll) window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function go(page){
- if(!document.getElementById(page)) return;
- if(page!==currentPage){
-  pageHistory.push(page);
-  try{window.history.pushState({boostoraPage:page},'', '#'+page);}catch(_){ }
- }
- showPage(page);
-}
-
-function goBack(){
- if(pageHistory.length>1){
-  try{window.history.back();}
-  catch(_){pageHistory.pop();showPage(pageHistory[pageHistory.length-1]||'home');}
- }else if(currentPage!=='home'){
-  pageHistory=['home'];showPage('home');
- }
-}
-
-// Add a visible Back button to every inner page.
-document.querySelectorAll('.page:not(#home)').forEach(section=>{
- if(section.querySelector('.page-back')) return;
- const button=document.createElement('button');
- button.type='button';
- button.className='page-back';
- button.innerHTML='← <span>Back</span>';
- button.addEventListener('click',goBack);
- section.insertBefore(button,section.firstChild);
-});
-
-// Android/browser Back returns to the previous Mini App page.
-try{window.history.replaceState({boostoraPage:'home'},'',window.location.pathname+window.location.search);window.history.pushState({boostoraPage:'home'},'','#home');}catch(_){ }
-window.addEventListener('popstate',event=>{
- if(pageHistory.length>1) pageHistory.pop();
- const previous=event.state?.boostoraPage || pageHistory[pageHistory.length-1] || 'home';
- while(pageHistory.length>1 && pageHistory[pageHistory.length-1]!==previous) pageHistory.pop();
- if(pageHistory[pageHistory.length-1]!==previous) pageHistory=[previous];
- showPage(previous);
-});
-if(tg?.BackButton){
- try{tg.BackButton.onClick(goBack);}catch(_){ }
- tg.BackButton.hide();
-}
-
-/* TELEGRAM USER PROFILE */
-if(tg?.initDataUnsafe?.user){
- const user=tg.initDataUnsafe.user;
- const name=user.first_name || "User";
- document.getElementById('welcome').textContent="Welcome, "+name+" 👋";
- document.getElementById('profileName').textContent=name;
- document.getElementById('profileId').textContent=user.id || "Connected";
- document.getElementById('avatar').textContent=name.charAt(0).toUpperCase();
-}
-
-/* PRODUCT DATA */
-let allProducts=[];
-let visibleProducts=[];
-let selectedCategory="All";
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function money(value){
- return Number(value||0).toLocaleString("en-BD");
-}
-
-/* LOAD PRODUCTS FROM SUPABASE */
-async function loadProducts(){
- const featured=document.getElementById("featuredProducts");
- const services=document.getElementById("serviceProducts");
-
- try{
-  const {data,error}=await db
-   .from("products")
-   .select("id,name,description,price,category,image_url")
-   .eq("is_active",true)
-   .order("created_at",{ascending:false});
-
-  if(error) throw error;
-
-  allProducts=data||[];
-  buildCategoryFilters();
-  renderFeatured();
-  renderShop();
-
- }catch(error){
-  const message=escapeHTML(error.message||"Unknown error");
-  featured.innerHTML='<div class="loading-box">Products load হয়নি।</div>';
-  services.innerHTML='<div class="loading-box">Supabase connection error: '+message+'</div>';
- }
-}
-
-/* CATEGORY FILTERS */
-function buildCategoryFilters(){
- const box=document.getElementById("categoryFilters");
- const categories=[...new Set(
-  allProducts.map(p=>p.category).filter(Boolean)
- )];
-
- box.innerHTML='<button class="filter-btn active" data-category="All">All</button>';
-
- categories.forEach(category=>{
-  const btn=document.createElement("button");
-  btn.className="filter-btn";
-  btn.dataset.category=category;
-  btn.textContent=category;
-  box.appendChild(btn);
- });
-
- box.querySelectorAll(".filter-btn").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-   selectedCategory=btn.dataset.category;
-   box.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
-   btn.classList.add("active");
-   renderShop();
-  });
- });
-}
-
-/* OPEN CATEGORY FROM HOME */
-function openCategory(category){
- go("services");
-
- const found=allProducts.find(p=>
-  String(p.category||"").toLowerCase().includes(category.toLowerCase())
- );
-
- if(category==="All"){
-  selectedCategory="All";
- }else if(found){
-  selectedCategory=found.category;
- }else{
-  selectedCategory=category;
- }
-
- document.querySelectorAll("#categoryFilters .filter-btn").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.category===selectedCategory);
- });
-
- renderShop();
-}
-
-/* PRODUCT CARD HTML */
-function productCard(product,index){
- const image=product.image_url
-  ? '<img class="product-image" src="'+escapeHTML(product.image_url)+'" alt="'+escapeHTML(product.name)+'" onerror="this.style.display=\'none\'">'
-  : '<div class="product-placeholder">✨</div>';
-
- return `
- <article class="product-card">
-  ${image}
-  <div class="product-info">
-   <div class="product-category">${escapeHTML(product.category||"Digital Service")}</div>
-   <div class="product-name">${escapeHTML(product.name)}</div>
-   <div class="product-description">${escapeHTML((product.description||"Premium digital service").slice(0,75))}</div>
-   <div class="product-price">৳ ${money(product.price)}</div>
-   <div class="product-buttons">
-    <button class="details-button" data-action="details" data-index="${index}">Details</button>
-    <button class="order-button" data-action="buy" data-index="${index}">Buy Now</button>
-   </div>
-  </div>
- </article>`;
-}
-
-/* FEATURED PRODUCTS */
-function renderFeatured(){
- const box=document.getElementById("featuredProducts");
- const featured=allProducts.slice(0,4);
-
- if(!featured.length){
-  box.innerHTML='<div class="empty-products">এখনো কোনো পণ্য যোগ করা হয়নি।</div>';
-  return;
- }
-
- box.innerHTML=featured.map((p,i)=>productCard(p,i)).join("");
- bindProductButtons(box,featured);
-}
-
-/* ALL PRODUCTS + SEARCH + CATEGORY */
-function renderShop(){
- const box=document.getElementById("serviceProducts");
- const search=(document.getElementById("productSearch").value||"").toLowerCase().trim();
-
- visibleProducts=allProducts.filter(p=>{
-  const categoryMatch=selectedCategory==="All" ||
-   String(p.category||"").toLowerCase()===selectedCategory.toLowerCase();
-
-  const searchMatch=
-   String(p.name||"").toLowerCase().includes(search) ||
-   String(p.description||"").toLowerCase().includes(search) ||
-   String(p.category||"").toLowerCase().includes(search);
-
-  return categoryMatch&&searchMatch;
- });
-
- if(!visibleProducts.length){
-  box.innerHTML='<div class="empty-products">কোনো পণ্য পাওয়া যায়নি।<br>অন্য Category অথবা Search চেষ্টা করো।</div>';
-  return;
- }
-
- box.innerHTML=visibleProducts.map((p,i)=>productCard(p,i)).join("");
- bindProductButtons(box,visibleProducts);
-}
-
-/* PRODUCT BUTTON EVENTS */
-function bindProductButtons(container,products){
- container.querySelectorAll("[data-action]").forEach(button=>{
-  button.addEventListener("click",()=>{
-   const product=products[Number(button.dataset.index)];
-   if(!product)return;
-
-   if(button.dataset.action==="details")showProductDetails(product);
-   if(button.dataset.action==="buy")buyProduct(product);
-  });
- });
-}
-
-/* PRODUCT DETAILS */
-function showProductDetails(product){
- const image=product.image_url
-  ? '<img class="modal-image" src="'+escapeHTML(product.image_url)+'" alt="'+escapeHTML(product.name)+'">'
-  : '<div class="product-placeholder" style="border-radius:13px;margin-top:12px">✨</div>';
-
- document.getElementById("modalProductContent").innerHTML=`
-  ${image}
-  <div class="product-category">${escapeHTML(product.category||"Digital Service")}</div>
-  <h2 class="modal-title">${escapeHTML(product.name)}</h2>
-  <div class="modal-description">${escapeHTML(product.description||"Premium digital service")}</div>
-  <div class="product-price" style="font-size:20px;margin-top:15px">৳ ${money(product.price)}</div>
-  <button class="primary modal-buy" id="modalBuyButton">Buy Now →</button>
- `;
-
- document.getElementById("modalBuyButton").addEventListener("click",()=>{
-  buyProduct(product);
- });
-
- document.getElementById("productModal").classList.add("show");
-}
-
-function closeProductModal(){
- document.getElementById("productModal").classList.remove("show");
-}
-
-/* BUY NOW: OPENS TELEGRAM BOT */
-function buyProduct(product){
- if(!product || !product.id){
-  alert("পণ্যটি পাওয়া যায়নি। আবার চেষ্টা করো।");
-  return;
- }
- closeProductModal();
- const url="https://t.me/BoostoraAIHubBot?start="+
-   encodeURIComponent("product_"+String(product.id));
-
- try{
-  if(tg && typeof tg.openTelegramLink === "function"){
-   tg.openTelegramLink(url);
-   return;
-  }
- }catch(error){
-  console.error("Telegram link open failed:",error);
- }
- window.location.href=url;
-}
-
-/* MY ORDERS: SECURELY LOAD USING TELEGRAM SIGNED INIT DATA */
-let ordersLoading=false;
-let ordersLoadedAt=0;
-
-function formatOrderDate(value){
- try{
-  return new Date(value).toLocaleString("en-BD",{
-   year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"
-  });
- }catch(_){return String(value||"");}
-}
-
-function statusLabel(status){
- const labels={pending:"Pending",processing:"Processing",in_progress:"In Progress",paid:"Paid",completed:"Completed",partial:"Partial",canceled:"Canceled",cancelled:"Canceled"};
- return labels[String(status||"").toLowerCase()]||String(status||"Pending");
-}
-
-async function loadMyOrders(force=false){
- const box=document.getElementById("myOrdersList");
- const button=document.getElementById("refreshOrdersButton");
- if(!box||ordersLoading)return;
- if(!force&&ordersLoadedAt&&Date.now()-ordersLoadedAt<15000)return;
-
- if(!tg||!tg.initData){
-  box.innerHTML='<div class="orders-message">অর্ডার দেখতে Telegram-এর ভেতর থেকে Boostora AI Hub Mini App খুলুন।</div>';
-  return;
- }
-
- ordersLoading=true;
- if(button)button.disabled=true;
- box.innerHTML='<div class="orders-message">📦 তোমার অর্ডার খোঁজা হচ্ছে...</div>';
-
- try{
-  const response=await fetch(SUPABASE_URL+"/functions/v1/quick-handler",{
-   method:"POST",
-   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
-   body:JSON.stringify({action:"get_orders",initData:tg.initData})
-  });
-  const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error(result.error||"অর্ডার লোড করা যায়নি।");
-
-  const orders=Array.isArray(result.orders)?result.orders:[];
-  ordersLoadedAt=Date.now();
-
-  if(!orders.length){
-   box.innerHTML='<div class="orders-message"><div style="font-size:35px">📦</div><h3>No orders yet</h3><p>তুমি অর্ডার করলে এখানে দেখা যাবে।</p><button class="primary" onclick="go(&quot;services&quot;)">Browse Services</button></div>';
-   return;
-  }
-
-  box.innerHTML=orders.map(order=>{
-   const status=String(order.status||"pending").toLowerCase();
-   return `<article class="order-card">
-    <div class="order-top">
-     <span class="order-id">Order #${escapeHTML(order.id)}</span>
-     <span class="order-status ${escapeHTML(status)}">${escapeHTML(statusLabel(status))}</span>
-    </div>
-    <div class="order-product">${escapeHTML(order.product_name||"Product")}</div>
-    <div class="order-meta"><span>Amount</span><span class="order-amount">৳ ${money(order.amount)}</span></div>
-    <div class="order-meta"><span>Order date</span><span>${escapeHTML(formatOrderDate(order.created_at))}</span></div>
-   </article>`;
-  }).join("");
- }catch(error){
-  box.innerHTML='<div class="orders-message">অর্ডার লোড করা যায়নি।<br>'+escapeHTML(error.message||"Connection error")+'<br><button class="primary" style="margin-top:12px" onclick="loadMyOrders(true)">আবার চেষ্টা করো</button></div>';
- }finally{
-  ordersLoading=false;
-  if(button)button.disabled=false;
- }
-}
-
-/* DEMO DEPOSIT FORM */
-
-// SOCIAL MEDIA / AI / VPN / HELP VIDEO / VERIFIED CUSTOMER SUPPORT
-let socialServices=[], selectedSocial=null, selectedPlatformName='';
-const edgeUrl=SUPABASE_URL+'/functions/v1/quick-handler';
-function telegramReady(){return !!(tg&&tg.initData);}
-async function callEdge(action,extra={}){if(!telegramReady())throw new Error('Telegram Mini App-এর ভেতর থেকে খুলে আবার চেষ্টা করো।');const r=await fetch(edgeUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,initData:tg.initData,...extra})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Request failed');return d;}
-async function selectPlatform(platform){selectedPlatformName=platform;go('social');document.getElementById('socialServiceArea').classList.remove('hidden');document.getElementById('socialOrderArea').classList.add('hidden');document.getElementById('socialPlatformTitle').textContent=platform+' Services';const box=document.getElementById('socialServiceList');box.innerHTML='<div class="loading-box">সার্ভিস লোড হচ্ছে...</div>';try{const {data,error}=await db.from('social_services').select('id,platform,category,service_name,description,price_per_1000,min_quantity,max_quantity,delivery_time,warranty').eq('is_active',true).eq('platform',platform).order('created_at',{ascending:false});if(error)throw error;socialServices=data||[];if(!socialServices.length){box.innerHTML='<div class="empty-products">এই প্ল্যাটফর্মে এখনো কোনো সার্ভিস যোগ করা হয়নি।</div>';return;}box.innerHTML=socialServices.map((s,i)=>`<article class="service"><div class="muted">${escapeHTML(s.category||platform)}</div><h3>${escapeHTML(s.service_name)}</h3><p>${escapeHTML(s.description||'')}</p><div class="price">৳${money(s.price_per_1000)} / 1000</div><div class="muted">Min ${s.min_quantity} · Max ${s.max_quantity}</div><button class="buy" onclick="chooseSocialService(${i})">Order Now</button></article>`).join('');}catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}}
-function chooseSocialService(i){selectedSocial=socialServices[i];if(!selectedSocial)return;document.getElementById('socialOrderArea').classList.remove('hidden');document.getElementById('socialSelectedName').textContent=selectedSocial.service_name+' · ৳'+money(selectedSocial.price_per_1000)+' / 1000';document.getElementById('socialLimits').textContent='Min: '+selectedSocial.min_quantity+' · Max: '+selectedSocial.max_quantity+' · Delivery: '+(selectedSocial.delivery_time||'To be confirmed')+' · Warranty: '+(selectedSocial.warranty||'Not specified');document.getElementById('socialQuantity').value='';document.getElementById('socialTarget').value='';document.getElementById('socialCharge').value='৳ 0.00';document.getElementById('socialOrderMsg').textContent='';document.getElementById('socialOrderArea').scrollIntoView({behavior:'smooth'});}
-function calculateSocialCharge(){if(!selectedSocial)return;const q=Number(document.getElementById('socialQuantity').value);const total=q*Number(selectedSocial.price_per_1000)/1000;document.getElementById('socialCharge').value='৳ '+money(total.toFixed(2));}
-async function submitSocialOrder(){const msg=document.getElementById('socialOrderMsg');try{if(!selectedSocial)throw new Error('আগে একটি সার্ভিস বেছে নাও।');const target_url=document.getElementById('socialTarget').value.trim();const quantity=Number(document.getElementById('socialQuantity').value);if(!/^https:\/\//i.test(target_url))throw new Error('সঠিক https লিংক দাও।');if(!Number.isInteger(quantity)||quantity<Number(selectedSocial.min_quantity)||quantity>Number(selectedSocial.max_quantity))throw new Error('Quantity Min '+selectedSocial.min_quantity+' থেকে Max '+selectedSocial.max_quantity+' হতে হবে।');const d=await callEdge('create_social_order',{service_id:selectedSocial.id,target_url,quantity});msg.textContent='অর্ডার গ্রহণ করা হয়েছে। Order ID: '+d.order.id+' · Status: Pending';document.getElementById('socialTarget').value='';document.getElementById('socialQuantity').value='';document.getElementById('socialCharge').value='৳ 0.00';}catch(e){msg.textContent=e.message;}}
-async function loadPlans(category){const id=category==='AI Tools'?'aiPlanList':'vpnPlanList';const box=document.getElementById(id);if(!box)return;box.innerHTML='<div class="loading-box">Loading...</div>';try{const {data,error}=await db.from('service_plans').select('id,category,product_name,duration,price,description,image_url').eq('is_active',true).eq('category',category).order('created_at',{ascending:false});if(error)throw error;if(!data?.length){box.innerHTML='<div class="empty-products">এখনো কোনো প্ল্যান নেই।</div>';return;}box.innerHTML=data.map(p=>`<article class="service">${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.product_name)}" loading="lazy" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:''}<div class="muted">${escapeHTML(p.category)}</div><h3>${escapeHTML(p.product_name)}</h3><p>${escapeHTML(p.description||'')}</p><div class="muted">Duration: ${escapeHTML(p.duration)}</div><div class="price">৳ ${money(p.price)}</div><button class="buy" onclick="submitPlanOrder(${Number(p.id)})">Order This Plan</button></article>`).join('');}catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}}
-async function submitPlanOrder(planId){try{const d=await callEdge('create_plan_order',{plan_id:planId});alert('অর্ডার গ্রহণ করা হয়েছে। Order ID: '+d.order.id+' · Pending');}catch(e){alert(e.message);}}
-function setSupportContact(id,hintId,value,emptyText){
- const a=document.getElementById(id), hint=document.getElementById(hintId); if(!a||!hint)return;
- const raw=String(value||'').trim();
- if(raw && /^https:\/\//i.test(raw)) { a.href=raw; a.style.opacity='1'; a.style.pointerEvents='auto'; a.setAttribute('aria-disabled','false'); hint.textContent='এখানে চাপ দিয়ে মেসেজ পাঠান'; }
- else { a.href='#'; a.style.opacity='.62'; a.style.pointerEvents='none'; a.setAttribute('aria-disabled','true'); hint.textContent=emptyText; }
-}
-async function loadShopSettings(){
- try{
-  const {data,error}=await db.from('shop_settings').select('setting_key,setting_value'); if(error)throw error;
-  const x=Object.fromEntries((data||[]).map(v=>[v.setting_key,v.setting_value]));
-  const bannerTitle=document.getElementById('homeBannerTitle'), bannerText=document.getElementById('homeBannerText');
-  if(bannerTitle && x.home_banner_title) bannerTitle.textContent=x.home_banner_title;
-  if(bannerText && x.home_banner_text) bannerText.textContent=x.home_banner_text;
-  const link=document.getElementById('helpVideoLink');
-  if(x.help_video_url){link.href=x.help_video_url;link.style.display='inline';}else{link.href='#';link.textContent='ভিডিও শীঘ্রই যোগ করা হবে';}
-  setSupportContact('telegramSupportLink','telegramSupportHint',x.support_telegram_url,'Telegram লিংক শীঘ্রই যোগ করা হবে');
-  setSupportContact('whatsappSupportLink','whatsappSupportHint',x.support_whatsapp_url,'WhatsApp নম্বর শীঘ্রই যোগ করা হবে');
- }catch(e){console.warn('Shop settings:',e.message);}
-}
-
-function demoSubmit(){
- const amount=document.getElementById('amount').value;
- const trx=document.getElementById('trx').value.trim();
-
- if(!amount || Number(amount)<=0 || !trx){
-  alert("Please enter an amount and Transaction ID.");
-  return;
- }
-
- alert("এটি Demo Form। কোনো পেমেন্ট রিকোয়েস্ট জমা হয়নি। Backend যুক্ত হলে এই ব্যবস্থা চালু হবে।");
-}
-
-/* LOAD */
-loadProducts();
-loadShopSettings();
-</script>
+<!-- PART 2: JAVASCRIPT WILL BE ADDED HERE -->
 </body>
-  </html>
+                                               </html>
