@@ -271,8 +271,8 @@ h2{font-size:19px;margin:25px 0 13px}
 
  <div class="hero">
   <div class="hero-label">YOUR DIGITAL WORLD</div>
-  <div class="hero-title">Everything you need,<br>in one hub.</div>
-  <p>Explore digital tools and services in one simple place.</p>
+  <div class="hero-title" id="homeBannerTitle">Everything you need,<br>in one hub.</div>
+  <p id="homeBannerText">Explore digital tools and services in one simple place.</p>
   <button class="primary" onclick="go('services')">Explore Services →</button>
  </div>
 
@@ -778,7 +778,7 @@ async function selectPlatform(platform){selectedPlatformName=platform;go('social
 function chooseSocialService(i){selectedSocial=socialServices[i];if(!selectedSocial)return;document.getElementById('socialOrderArea').classList.remove('hidden');document.getElementById('socialSelectedName').textContent=selectedSocial.service_name+' · ৳'+money(selectedSocial.price_per_1000)+' / 1000';document.getElementById('socialLimits').textContent='Min: '+selectedSocial.min_quantity+' · Max: '+selectedSocial.max_quantity+' · Delivery: '+(selectedSocial.delivery_time||'To be confirmed')+' · Warranty: '+(selectedSocial.warranty||'Not specified');document.getElementById('socialQuantity').value='';document.getElementById('socialTarget').value='';document.getElementById('socialCharge').value='৳ 0.00';document.getElementById('socialOrderMsg').textContent='';document.getElementById('socialOrderArea').scrollIntoView({behavior:'smooth'});}
 function calculateSocialCharge(){if(!selectedSocial)return;const q=Number(document.getElementById('socialQuantity').value);const total=q*Number(selectedSocial.price_per_1000)/1000;document.getElementById('socialCharge').value='৳ '+money(total.toFixed(2));}
 async function submitSocialOrder(){const msg=document.getElementById('socialOrderMsg');try{if(!selectedSocial)throw new Error('আগে একটি সার্ভিস বেছে নাও।');const target_url=document.getElementById('socialTarget').value.trim();const quantity=Number(document.getElementById('socialQuantity').value);if(!/^https:\/\//i.test(target_url))throw new Error('সঠিক https লিংক দাও।');if(!Number.isInteger(quantity)||quantity<Number(selectedSocial.min_quantity)||quantity>Number(selectedSocial.max_quantity))throw new Error('Quantity Min '+selectedSocial.min_quantity+' থেকে Max '+selectedSocial.max_quantity+' হতে হবে।');const d=await callEdge('create_social_order',{service_id:selectedSocial.id,target_url,quantity});msg.textContent='অর্ডার গ্রহণ করা হয়েছে। Order ID: '+d.order.id+' · Status: Pending';document.getElementById('socialTarget').value='';document.getElementById('socialQuantity').value='';document.getElementById('socialCharge').value='৳ 0.00';}catch(e){msg.textContent=e.message;}}
-async function loadPlans(category){const id=category==='AI Tools'?'aiPlanList':'vpnPlanList';const box=document.getElementById(id);if(!box)return;box.innerHTML='<div class="loading-box">Loading...</div>';try{const {data,error}=await db.from('service_plans').select('id,category,product_name,duration,price,description').eq('is_active',true).eq('category',category).order('created_at',{ascending:false});if(error)throw error;if(!data?.length){box.innerHTML='<div class="empty-products">এখনো কোনো প্ল্যান নেই।</div>';return;}box.innerHTML=data.map(p=>`<article class="service"><div class="muted">${escapeHTML(p.category)}</div><h3>${escapeHTML(p.product_name)}</h3><p>${escapeHTML(p.description||'')}</p><div class="muted">Duration: ${escapeHTML(p.duration)}</div><div class="price">৳ ${money(p.price)}</div><button class="buy" onclick="submitPlanOrder(${Number(p.id)})">Order This Plan</button></article>`).join('');}catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}}
+async function loadPlans(category){const id=category==='AI Tools'?'aiPlanList':'vpnPlanList';const box=document.getElementById(id);if(!box)return;box.innerHTML='<div class="loading-box">Loading...</div>';try{const {data,error}=await db.from('service_plans').select('id,category,product_name,duration,price,description,image_url').eq('is_active',true).eq('category',category).order('created_at',{ascending:false});if(error)throw error;if(!data?.length){box.innerHTML='<div class="empty-products">এখনো কোনো প্ল্যান নেই।</div>';return;}box.innerHTML=data.map(p=>`<article class="service">${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.product_name)}" loading="lazy" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:''}<div class="muted">${escapeHTML(p.category)}</div><h3>${escapeHTML(p.product_name)}</h3><p>${escapeHTML(p.description||'')}</p><div class="muted">Duration: ${escapeHTML(p.duration)}</div><div class="price">৳ ${money(p.price)}</div><button class="buy" onclick="submitPlanOrder(${Number(p.id)})">Order This Plan</button></article>`).join('');}catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}}
 async function submitPlanOrder(planId){try{const d=await callEdge('create_plan_order',{plan_id:planId});alert('অর্ডার গ্রহণ করা হয়েছে। Order ID: '+d.order.id+' · Pending');}catch(e){alert(e.message);}}
 function setSupportContact(id,hintId,value,emptyText){
  const a=document.getElementById(id), hint=document.getElementById(hintId); if(!a||!hint)return;
@@ -790,6 +790,9 @@ async function loadShopSettings(){
  try{
   const {data,error}=await db.from('shop_settings').select('setting_key,setting_value'); if(error)throw error;
   const x=Object.fromEntries((data||[]).map(v=>[v.setting_key,v.setting_value]));
+  const bannerTitle=document.getElementById('homeBannerTitle'), bannerText=document.getElementById('homeBannerText');
+  if(bannerTitle && x.home_banner_title) bannerTitle.textContent=x.home_banner_title;
+  if(bannerText && x.home_banner_text) bannerText.textContent=x.home_banner_text;
   const link=document.getElementById('helpVideoLink');
   if(x.help_video_url){link.href=x.help_video_url;link.style.display='inline';}else{link.href='#';link.textContent='ভিডিও শীঘ্রই যোগ করা হবে';}
   setSupportContact('telegramSupportLink','telegramSupportHint',x.support_telegram_url,'Telegram লিংক শীঘ্রই যোগ করা হবে');
@@ -814,4 +817,4 @@ loadProducts();
 loadShopSettings();
 </script>
 </body>
-  </html>
+</html>
