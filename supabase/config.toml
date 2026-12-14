@@ -1,1 +1,2 @@
-
+[functions.quick-handler]
+verify_jwt = false
