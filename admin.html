@@ -300,47 +300,12 @@ async function loadDeposits(){
  $("depositList").innerHTML='<table><thead><tr><th>Customer</th><th>Amount</th><th>Method / Ref</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
  rows.map(d=>`<tr><td>${safe(d.customer_name)}<br>TG: ${safe(d.telegram_user_id)}</td><td>৳${money(d.amount)}</td><td>${safe(d.payment_method)}<br>${safe(d.transaction_reference)}</td><td>${safe(d.status)}</td><td><button class="btn2 smallbtn" onclick="reviewDeposit('${safe(d.id)}','approved')">Approve</button> <button class="btn2 danger smallbtn" onclick="reviewDeposit('${safe(d.id)}','rejected')">Reject</button></td></tr>`).join("")+'</tbody></table>';
 }
-async function reviewDeposit(id, status) {
-  if (status === "approved") {
-    if (!confirm("পেমেন্ট যাচাই করা হয়েছে? Deposit Approve করবে?")) return;
-
-    const { data, error } = await db.rpc(
-      "approve_manual_deposit",
-      { p_deposit_id: Number(id) }
-    );
-
-    if (error) {
-      return alert("Approve failed: " + error.message);
-    }
-
-    alert(
-      "Deposit Approved!\nUSD Added: $" +
-      Number(data.usd_credited).toFixed(2)
-    );
-
-    await loadDeposits();
-    return;
-  }
-
-  if (status === "rejected") {
-    if (!confirm("এই Deposit Reject করবে?")) return;
-
-    const { error } = await db
-      .from("deposit_requests")
-      .update({
-        status: "rejected",
-        reviewed_at: new Date().toISOString()
-      })
-      .eq("id", id)
-      .eq("status", "pending");
-
-    if (error) {
-      return alert("Reject failed: " + error.message);
-    }
-
-    alert("Deposit Rejected");
-    await loadDeposits();
-  }
+async function reviewDeposit(id,status){
+ if(!confirm("পেমেন্ট যাচাই করা হয়েছে? Request "+status+" করবে?"))return;
+ const {data:userData}=await db.auth.getUser();
+ const {error}=await db.from("deposit_requests").update({status,reviewed_at:new Date().toISOString(),reviewed_by:userData.user.id}).eq("id",id);
+ if(error)return alert("Update failed: "+error.message);
+ await loadDeposits();
 }
 function extractTelegramUsername(value){const v=String(value||"").trim();const m=v.match(/(?:https?:\/\/)?(?:www\.)?t\.me\/([A-Za-z0-9_]{5,32})\/?$/i);return (m?m[1]:v.replace(/^@/,""));}
 function extractWhatsappNumber(value){return String(value||"").replace(/^https?:\/\/(?:www\.)?wa\.me\//i,"").replace(/[^0-9]/g,"");}
@@ -386,4 +351,4 @@ async function saveSettings(){
 db.auth.getSession().then(({data,error})=>{if(error){message("loginMsg",error.message,true);return}if(data.session)showDashboard(data.session.user)}).catch(e=>message("loginMsg",e.message||"Supabase connection failed",true));
 </script>
 </body>
-  </html>
+</html>
