@@ -419,10 +419,15 @@ function toggleThemeMode(){document.body.classList.toggle("light-mode");}
 function usd(v){return "$"+Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4});}
 function bdt(v){return "৳"+Number(v||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function showSmmTab(tab){
- ["new","funds","rules"].forEach(k=>{
-  document.getElementById("smm"+({new:"New",funds:"Funds",rules:"Rules"}[k])+"Panel").classList.toggle("hidden",k!==tab);
-  document.getElementById("smmTab"+({new:"New",funds:"Funds",rules:"Rules"}[k])).classList.toggle("active",k===tab);
- });
+  if(tab==="funds"){
+    location.href="payment.html";
+    return;
+  }
+
+  ["new","funds","rules"].forEach(k=>{
+    document.getElementById("smm"+({new:"New",funds:"Funds",rules:"Rules"}[k])+"Panel").classList.toggle("hidden",k!==tab);
+    document.getElementById("smmTab"+({new:"New",funds:"Funds",rules:"Rules"}[k])).classList.toggle("active",k===tab);
+  });
 }
 async function selectPlatform(platform,button){
  selectedPlatformName=platform;selectedSocial=null;showSmmTab("new");
