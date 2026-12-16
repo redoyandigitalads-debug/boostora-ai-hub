@@ -501,6 +501,177 @@ function demoSubmit(){
  if(!amount||Number(amount)<=0||!trx){alert("Amount এবং Transaction ID লিখুন।");return;}
  alert("এটি Demo Form। কোনো পেমেন্ট রিকোয়েস্ট জমা হয়নি।");
 }
+  const languageText = {
+  "Welcome back,": "স্বাগতম,",
+  "Welcome to Boostora 👋": "Boostora-তে স্বাগতম 👋",
+  "YOUR DIGITAL WORLD": "আপনার ডিজিটাল জগৎ",
+  "Everything you need,": "আপনার প্রয়োজনীয় সবকিছু,",
+  "in one hub.": "এক জায়গায়।",
+  "Explore digital tools and services in one simple place.": "এক জায়গায় সহজে ডিজিটাল টুল ও সার্ভিস ব্যবহার করুন।",
+  "Explore Services →": "সার্ভিস দেখুন →",
+  "MY WALLET": "আমার ওয়ালেট",
+  "● Demo Account": "● ডেমো অ্যাকাউন্ট",
+  "＋ Deposit": "＋ ডিপোজিট",
+  "My Orders": "আমার অর্ডার",
+  "Explore Categories": "ক্যাটাগরি দেখুন",
+  "View all →": "সব দেখুন →",
+  "AI Tools": "এআই টুলস",
+  "AI digital services": "এআই ডিজিটাল সার্ভিস",
+  "VPN Services": "ভিপিএন সার্ভিস",
+  "Digital connectivity": "ডিজিটাল সংযোগ",
+  "Social Media": "সোশ্যাল মিডিয়া",
+  "SMM services": "এসএমএম সার্ভিস",
+  "More Services": "আরও সার্ভিস",
+  "Explore our shop": "আমাদের শপ দেখুন",
+  "Featured Services": "বিশেষ সার্ভিস",
+  "See all →": "সব দেখুন →",
+  "Our Services": "আমাদের সার্ভিস",
+  "Explore digital services available at Boostora AI Hub.": "Boostora AI Hub-এর ডিজিটাল সার্ভিসগুলো দেখুন।",
+  "⌕ Search products...": "⌕ পণ্য খুঁজুন...",
+  "All": "সব",
+  "Social Media Panel": "সোশ্যাল মিডিয়া প্যানেল",
+  "Choose a platform, find a service and place your order.": "প্ল্যাটফর্ম বেছে সার্ভিস খুঁজে অর্ডার করুন।",
+  "TOTAL ORDERS": "মোট অর্ডার",
+  "ACCOUNT STATUS": "অ্যাকাউন্টের অবস্থা",
+  "New User": "নতুন ব্যবহারকারী",
+  "Select Platform": "প্ল্যাটফর্ম নির্বাচন করুন",
+  "＋ New Order": "＋ নতুন অর্ডার",
+  "＋ Add Funds": "＋ টাকা যোগ করুন",
+  "ⓘ Rule": "ⓘ নিয়ম",
+  "New Order": "নতুন অর্ডার",
+  "⌕ Search service name or ID...": "⌕ সার্ভিসের নাম বা ID খুঁজুন...",
+  "All Categories": "সব ক্যাটাগরি",
+  "Target Link": "টার্গেট লিংক",
+  "Quantity": "পরিমাণ",
+  "Average Time": "গড় সময়",
+  "Total Charge (USD)": "মোট মূল্য (USD)",
+  "Payable Amount (BDT)": "পরিশোধযোগ্য টাকা (BDT)",
+  "Submit Order →": "অর্ডার জমা দিন →",
+  "Add Funds": "টাকা যোগ করুন",
+  "Order Rules": "অর্ডারের নিয়ম",
+  "▤ My Order History": "▤ আমার অর্ডার ইতিহাস",
+  "My Wallet": "আমার ওয়ালেট",
+  "Manage your deposits and payment information.": "ডিপোজিট ও পেমেন্টের তথ্য পরিচালনা করুন।",
+  "AVAILABLE BALANCE": "বর্তমান ব্যালেন্স",
+  "Deposit Method": "ডিপোজিট পদ্ধতি",
+  "Manual payment": "ম্যানুয়াল পেমেন্ট",
+  "Continue to Deposit": "ডিপোজিট চালিয়ে যান",
+  "Deposit": "ডিপোজিট",
+  "Demo payment form.": "ডেমো পেমেন্ট ফর্ম।",
+  "Payment Method": "পেমেন্ট পদ্ধতি",
+  "Amount (৳)": "পরিমাণ (৳)",
+  "Enter amount": "পরিমাণ লিখুন",
+  "Transaction ID": "ট্রানজেকশন আইডি",
+  "Enter Transaction ID": "ট্রানজেকশন আইডি লিখুন",
+  "Submit Deposit Request": "ডিপোজিট অনুরোধ জমা দিন",
+  "Track your service orders.": "আপনার সার্ভিস অর্ডার দেখুন।",
+  "↻ Refresh": "↻ রিফ্রেশ",
+  "My Profile": "আমার প্রোফাইল",
+  "Your account information.": "আপনার অ্যাকাউন্টের তথ্য।",
+  "Name": "নাম",
+  "Telegram ID": "টেলিগ্রাম ID",
+  "Account": "অ্যাকাউন্ট",
+  "Demo": "ডেমো",
+  "More": "আরও",
+  "📦 Order History": "📦 অর্ডার ইতিহাস",
+  "💳 Wallet": "💳 ওয়ালেট",
+  "💬 Support": "💬 সাপোর্ট",
+  "Open": "খুলুন",
+  "Customer Support": "কাস্টমার সাপোর্ট",
+  "Home": "হোম",
+  "Services": "সার্ভিস",
+  "Wallet": "ওয়ালেট",
+  "Orders": "অর্ডার",
+  "Profile": "প্রোফাইল",
+  "Details": "বিস্তারিত",
+  "Buy Now": "এখনই কিনুন",
+  "Buy Now →": "এখনই কিনুন →",
+  "Order This Plan": "এই প্ল্যান অর্ডার করুন",
+  "Loading...": "লোড হচ্ছে...",
+  "Loading products...": "পণ্য লোড হচ্ছে...",
+  "Loading featured products...": "বিশেষ পণ্য লোড হচ্ছে...",
+  "No orders yet": "এখনো কোনো অর্ডার নেই",
+  "Browse Services": "সার্ভিস দেখুন",
+  "Refresh": "রিফ্রেশ",
+  "Back": "ফিরে যান",
+  "Guest User": "অতিথি ব্যবহারকারী",
+  "Not connected": "সংযুক্ত নয়"
+};
+
+const languageReverse = Object.fromEntries(
+  Object.entries(languageText).map(([en, bn]) => [bn, en])
+);
+
+function setLanguage(lang) {
+  const selected = lang === "en" ? "en" : "bn";
+  localStorage.setItem("boostora_language", selected);
+  document.documentElement.lang = selected;
+
+  const dictionary = selected === "bn" ? languageReverse : languageText;
+
+  function translateElement(root) {
+    const walker = document.createTreeWalker(
+      root,
+      NodeFilter.SHOW_TEXT
+    );
+
+    let node;
+    while ((node = walker.nextNode())) {
+      const original = node.nodeValue;
+      const trimmed = original.trim();
+      if (!trimmed || !dictionary[trimmed]) continue;
+
+      const leading = original.match(/^\s*/)?.[0] || "";
+      const trailing = original.match(/\s*$/)?.[0] || "";
+      node.nodeValue = leading + dictionary[trimmed] + trailing;
+    }
+
+    const elements = root.querySelectorAll
+      ? root.querySelectorAll("[placeholder],[title],[aria-label]")
+      : [];
+
+    elements.forEach(el => {
+      ["placeholder", "title", "aria-label"].forEach(attr => {
+        const value = el.getAttribute(attr);
+        if (value && dictionary[value]) {
+          el.setAttribute(attr, dictionary[value]);
+        }
+      });
+    });
+  }
+
+  translateElement(document.body);
+
+  const selector = document.getElementById("languageSelect");
+  if (selector) selector.value = selected;
+}
+
+function initializeLanguage() {
+  const saved = localStorage.getItem("boostora_language");
+  const telegramLanguage = tg?.initDataUnsafe?.user?.language_code || "en";
+
+  const initialLanguage = saved ||
+    (telegramLanguage.toLowerCase().startsWith("bn") ? "bn" : "en");
+
+  setLanguage(initialLanguage);
+
+  const observer = new MutationObserver(mutations => {
+    mutations.forEach(mutation => {
+      mutation.addedNodes.forEach(node => {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          setLanguage(localStorage.getItem("boostora_language") || "en");
+        }
+      });
+    });
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+}
+
+initializeLanguage();
 loadProducts();
 loadShopSettings();
 </script>
