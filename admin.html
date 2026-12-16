@@ -371,6 +371,12 @@ async function loadSettings(){
  $("settingPaymentInstructions").value=values.payment_instructions||"";
  $("settingPaymentEnabled").value=values.payment_enabled||"true";
  $("settingUsdRate").value=values.usd_bdt_rate||"120";
+ $("minBkash").value=values.min_deposit_bdt_bkash||"20";
+$("maxBkash").value=values.max_deposit_bdt_bkash||"10000";
+$("minNagad").value=values.min_deposit_bdt_nagad||"20";
+$("maxNagad").value=values.max_deposit_bdt_nagad||"10000";
+$("minBinance").value=values.min_deposit_usd_binance||"0.20";
+$("maxBinance").value=values.max_deposit_usd_binance||"100";
 }
 async function saveSupportContacts(){
  const telegram=extractTelegramUsername($("supportTelegramUsername").value);
