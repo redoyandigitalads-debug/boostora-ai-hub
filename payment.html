@@ -8,375 +8,130 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#06140e;--panel:#0d2118;--panel2:#10291e;--green:#20d477;--lime:#a4f06b;--text:#effff5;--muted:#9bb6a5;--border:#214432;--red:#ff7777}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#123323 0,#06140e 48%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh;padding:18px 14px 40px}
-.wrap{max-width:520px;margin:auto}
-header{display:flex;align-items:center;gap:12px;margin:8px 0 20px}
-.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--green)}
-h1{font-size:20px;margin:0}
-.sub{color:var(--muted);font-size:12px;margin-top:5px}
-.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:18px;padding:17px;margin-bottom:15px}
-.balance-label,.muted{color:var(--muted);font-size:13px}
-.balance{font-size:27px;font-weight:800;color:var(--lime);margin-top:7px}
-h2{font-size:16px;margin:0 0 15px}
-label{display:block;color:#c5ddce;font-size:13px;margin:14px 0 8px}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--border);background:#06170f;color:white;font-size:16px;outline:none}
-input:focus{border-color:var(--green)}
-.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.method{padding:14px 5px;border:1px solid var(--border);background:#0a1b12;border-radius:13px;color:white;font-weight:bold;cursor:pointer}
-.method.active{border:1px solid var(--green);background:#123b27;color:var(--lime)}
-.preview{margin-top:12px;padding:13px;background:#07180f;border-radius:12px;border:1px dashed #315a40}
-.preview strong{color:var(--lime)}
-button{border:0;border-radius:12px;padding:14px;width:100%;font-weight:bold;font-size:15px;cursor:pointer}
-.primary{background:linear-gradient(90deg,#16bd68,#a4e85d);color:#062011;margin-top:17px}
-.secondary{background:#183526;color:#d9f8e4;margin-top:10px}
-button:disabled{opacity:.5;cursor:not-allowed}
-.hidden{display:none!important}
-.details{background:#07180f;border:1px solid var(--border);padding:14px;border-radius:13px;margin:10px 0}
-.detail-row{margin:10px 0;overflow-wrap:anywhere}
-.detail-row span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
-.detail-row strong{font-size:15px;color:var(--lime)}
-.notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
-.status{font-size:13px;margin:12px 0;padding:11px;border-radius:10px;display:none;line-height:1.5}
-.status.error{display:block;background:#3a1717;color:#ffc2c2}
-.status.success{display:block;background:#103a24;color:#b9ffd2}
-.history-item{border-top:1px solid var(--border);padding:12px 0;font-size:13px;line-height:1.7}
-.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#203d2c;color:#c5f6d5;font-size:11px}
-footer{text-align:center;color:#718d7c;font-size:11px;margin:25px 0 5px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#123323 0,#06140e 48%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh;padding:18px 14px 40px}.wrap{max-width:520px;margin:auto}header{display:flex;align-items:center;gap:12px;margin:8px 0 20px}.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--green)}h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:5px}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:18px;padding:17px;margin-bottom:15px}.balance-label,.muted{color:var(--muted);font-size:13px}.balance{font-size:27px;font-weight:800;color:var(--lime);margin-top:7px}h2{font-size:16px;margin:0 0 15px}label{display:block;color:#c5ddce;font-size:13px;margin:14px 0 8px}input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--border);background:#06170f;color:white;font-size:16px;outline:none}input:focus{border-color:var(--green)}.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.method{padding:14px 5px;border:1px solid var(--border);background:#0a1b12;border-radius:13px;color:white;font-weight:bold;cursor:pointer}.method.active{border:1px solid var(--green);background:#123b27;color:var(--lime)}.preview{margin-top:12px;padding:13px;background:#07180f;border-radius:12px;border:1px dashed #315a40}.preview strong{color:var(--lime)}button{border:0;border-radius:12px;padding:14px;width:100%;font-weight:bold;font-size:15px;cursor:pointer}.primary{background:linear-gradient(90deg,#16bd68,#a4e85d);color:#062011;margin-top:17px}.secondary{background:#183526;color:#d9f8e4;margin-top:10px}.method:disabled,button:disabled{opacity:.5;cursor:not-allowed}.hidden{display:none!important}.details{background:#07180f;border:1px solid var(--border);padding:14px;border-radius:13px;margin:10px 0}.detail-row{margin:10px 0;overflow-wrap:anywhere}.detail-row span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.detail-row strong{font-size:15px;color:var(--lime)}.notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}.status{font-size:13px;margin:12px 0;padding:11px;border-radius:10px;display:none;line-height:1.5}.status.error{display:block;background:#3a1717;color:#ffc2c2}.status.success{display:block;background:#103a24;color:#b9ffd2}.history-item{border-top:1px solid var(--border);padding:12px 0;font-size:13px;line-height:1.7}.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#203d2c;color:#c5f6d5;font-size:11px}footer{text-align:center;color:#718d7c;font-size:11px;margin:25px 0 5px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-<img class="logo" src="https://raw.githubusercontent.com/redoyandigitalads-debug/boostora-ai-hub/main/file_0000000005b882119c16bd90b717179c.png" alt="Boostora">
-<div>
-<h1>Boostora AI Hub</h1>
-<div class="sub">Secure Payment Center</div>
-</div>
-</header>
-
-<div class="card">
-<div class="balance-label">YOUR WALLET BALANCE</div>
-<div class="balance" id="walletBalance">$0.00</div>
-<div class="sub">আপনার বর্তমান Wallet Balance</div>
-</div>
-
+<header><img class="logo" src="https://raw.githubusercontent.com/redoyandigitalads-debug/boostora-ai-hub/main/file_0000000005b882119c16bd90b717179c.png" alt="Boostora"><div><h1>Boostora AI Hub</h1><div class="sub">Secure Payment Center</div></div></header>
+<div class="card"><div class="balance-label">YOUR WALLET BALANCE</div><div class="balance" id="walletBalance">$0.00</div><div class="sub">আপনার বর্তমান Wallet Balance</div></div>
 <div class="card" id="stepOne">
-<h2>১. Deposit Amount</h2>
-<label for="amount">কত টাকা Add করতে চান?</label>
-<input id="amount" type="number" min="1" step="0.01" placeholder="Amount লিখুন">
+<h2>১. Deposit Amount</h2><label for="amount">কত টাকা Add করতে চান?</label><input id="amount" type="number" min="20" step="0.01" placeholder="Amount লিখুন">
 <div class="muted" id="currencyHint" style="margin-top:8px">bKash / Nagad: BDT | Binance: USD</div>
-
-<label>Payment Method নির্বাচন করুন</label>
-<div class="methods">
-<button type="button" class="method active" data-method="bkash">bKash</button>
-<button type="button" class="method" data-method="nagad">Nagad</button>
-<button type="button" class="method" data-method="binance">Binance</button>
+<label>Payment Method নির্বাচন করুন</label><div class="methods"><button type="button" class="method active" data-method="bkash">bKash</button><button type="button" class="method" data-method="nagad">Nagad</button><button type="button" class="method" data-method="binance">Binance</button></div>
+<div class="preview"><div class="muted">আপনার Wallet-এ যোগ হবে</div><strong id="convertedAmount">$0.00 USD</strong><div class="muted" id="rateText" style="margin-top:6px">Exchange rate লোড হচ্ছে...</div></div>
+<div class="status" id="statusOne"></div><button class="primary" id="confirmBtn" type="button">Confirm & Continue</button>
 </div>
-
-<div class="preview">
-<div class="muted">আপনার Wallet-এ যোগ হবে</div>
-<strong id="convertedAmount">$0.00 USD</strong>
-<div class="muted" id="rateText" style="margin-top:6px">Exchange rate লোড হচ্ছে...</div>
-</div>
-<div class="status" id="statusOne"></div>
-<button class="primary" id="confirmBtn" type="button">Confirm & Continue</button>
-</div>
-
 <div class="card hidden" id="stepTwo">
-<h2>২. Payment Instructions</h2>
-<div class="preview">
-<div class="muted">আপনার Deposit Amount</div>
-<strong id="finalAmount">—</strong>
-<div class="muted" id="finalUsd" style="margin-top:6px">—</div>
+<h2>২. Payment Instructions</h2><div class="preview"><div class="muted">আপনার Deposit Amount</div><strong id="finalAmount">—</strong><div class="muted" id="finalUsd" style="margin-top:6px">—</div></div>
+<div class="details" id="paymentDetails"></div><div class="notice" id="paymentNote"></div>
+<label for="reference">Transaction ID / Reference</label><input id="reference" type="text" maxlength="150" placeholder="আপনার Transaction ID লিখুন">
+<div class="status" id="statusTwo"></div><button class="primary" id="submitBtn" type="button">Submit for Verification</button><button class="secondary" id="backBtn" type="button">Back</button>
 </div>
-
-<div class="details" id="paymentDetails"></div>
-<div class="notice" id="paymentNote"></div>
-
-<label for="reference">Transaction ID / Reference</label>
-<input id="reference" type="text" maxlength="150" placeholder="আপনার Transaction ID লিখুন">
-
-<div class="status" id="statusTwo"></div>
-<button class="primary" id="submitBtn" type="button">Submit for Verification</button>
-<button class="secondary" id="backBtn" type="button">Back</button>
-</div>
-
-<div class="card">
-<h2>Deposit History</h2>
-<div id="history"><div class="muted">History লোড হচ্ছে...</div></div>
-</div>
-
+<div class="card"><h2>Deposit History</h2><div id="history"><div class="muted">History লোড হচ্ছে...</div></div></div>
 <footer>Boostora AI Hub · Manual Payment Verification</footer>
 </div>
-
 <script>
 const ENDPOINT="https://ytqymmayhzgdzqvbmfxy.supabase.co/functions/v1/clever-endpoint";
 const PUBLIC_KEY="sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
-const tg=window.Telegram?.WebApp;
-const initData=tg?.initData||"";
-
+const tg=window.Telegram?.WebApp,initData=tg?.initData||"";
 if(tg){tg.ready();tg.expand();}
-
 const $=id=>document.getElementById(id);
-let settings={};
-let selectedMethod="bkash";
-let confirmedAmount=0;
-let confirmedUsd=0;
-let confirmedCurrency="BDT";
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function money(value,currency="USD"){
- return new Intl.NumberFormat("en-US",{
-  style:"currency",currency,
-  minimumFractionDigits:2,
-  maximumFractionDigits:2
- }).format(Number(value)||0);
-}
-
+let settings={},selectedMethod="bkash",confirmedAmount=0,confirmedUsd=0,confirmedCurrency="BDT";
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function money(value,currency="USD"){return new Intl.NumberFormat("en-US",{style:"currency",currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);}
 async function api(action,extra={}){
- if(!initData) throw new Error("Telegram Mini App-এর ভিতর থেকে Payment Page খুলুন।");
- const response=await fetch(ENDPOINT,{
-  method:"POST",
-  headers:{
-   "Content-Type":"application/json",
-   "apikey":PUBLIC_KEY,
-   "x-telegram-init-data":initData
-  },
-  body:JSON.stringify({action,...extra})
- });
- const result=await response.json();
- if(!response.ok||result.error||result.success===false){
-  throw new Error(result.error||result.message||"Request failed");
- }
+ if(!initData)throw new Error("Telegram Mini App-এর ভিতর থেকে Payment Page খুলুন।");
+ const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":PUBLIC_KEY,"x-telegram-init-data":initData},body:JSON.stringify({action,...extra})});
+ let result;try{result=await response.json();}catch{throw new Error("Server থেকে সঠিক response পাওয়া যায়নি।");}
+ if(!response.ok||result.error||result.success===false)throw new Error(result.error||result.message||"Request failed");
  return result;
 }
-
-function showStatus(id,message,type="error"){
- const el=$(id);
- el.textContent=message;
- el.className="status "+type;
+function showStatus(id,message,type="error"){const el=$(id);el.textContent=message;el.className="status "+type;}
+function clearStatus(id){const el=$(id);el.textContent="";el.className="status";}
+function getRate(){const rate=Number(settings.usd_bdt_rate);return Number.isFinite(rate)&&rate>0?rate:0;}
+function getDepositLimits(){
+ const defaults={
+  bkash:{min:20,max:10000,currency:"BDT",minKey:"min_deposit_bdt_bkash",maxKey:"max_deposit_bdt_bkash"},
+  nagad:{min:20,max:10000,currency:"BDT",minKey:"min_deposit_bdt_nagad",maxKey:"max_deposit_bdt_nagad"},
+  binance:{min:0.20,max:100,currency:"USD",minKey:"min_deposit_usd_binance",maxKey:"max_deposit_usd_binance"}
+ };
+ const item=defaults[selectedMethod];
+ const minValue=Number(settings[item.minKey]),maxValue=Number(settings[item.maxKey]);
+ const min=Number.isFinite(minValue)&&minValue>0?minValue:item.min;
+ const max=Number.isFinite(maxValue)&&maxValue>=min?maxValue:item.max;
+ return {min,max,currency:item.currency};
 }
-
-function clearStatus(id){
- const el=$(id);
- el.textContent="";
- el.className="status";
-}
-
-function getRate(){
- const rate=Number(settings.usd_bdt_rate);
- return Number.isFinite(rate)&&rate>0?rate:0;
-}
-
 function calculate(){
- const amount=Number($("amount").value);
- const isBinance=selectedMethod==="binance";
- const rate=getRate();
-
- if(!Number.isFinite(amount)||amount<=0){
-  $("convertedAmount").textContent="$0.00 USD";
-  $("rateText").textContent=isBinance?"USD deposit":"Amount লিখুন";
-  return;
- }
-
- if(isBinance){
-  $("convertedAmount").textContent=money(amount,"USD")+" USD";
-  $("rateText").textContent="Binance deposit · USD";
- }else if(rate){
-  $("convertedAmount").textContent=money(amount/rate,"USD")+" USD";
-  $("rateText").textContent="1 USD = "+rate+" BDT";
- }else{
-  $("convertedAmount").textContent="Rate unavailable";
-  $("rateText").textContent="Admin exchange rate সেট করেননি";
- }
+ const amount=Number($("amount").value),limits=getDepositLimits(),rate=getRate();
+ $("amount").min=String(limits.min);$("amount").max=String(limits.max);
+ if(!Number.isFinite(amount)||amount<=0){$("convertedAmount").textContent="$0.00 USD";$("rateText").textContent=`সীমা: ${money(limits.min,limits.currency)} – ${money(limits.max,limits.currency)} · ${limits.currency}`;return;}
+ if(selectedMethod==="binance"){$("convertedAmount").textContent=money(amount,"USD")+" USD";$("rateText").textContent=`Binance · সীমা ${money(limits.min,"USD")} – ${money(limits.max,"USD")}`;}
+ else if(rate){$("convertedAmount").textContent=money(amount/rate,"USD")+" USD";$("rateText").textContent=`1 USD = ${rate} BDT · সীমা ৳${money(limits.min,"BDT")} – ৳${money(limits.max,"BDT")}`;}
+ else{$("convertedAmount").textContent="Rate unavailable";$("rateText").textContent="Admin exchange rate সেট করেননি";}
 }
-
 function selectMethod(method){
- selectedMethod=method;
- document.querySelectorAll(".method").forEach(btn=>{
-  btn.classList.toggle("active",btn.dataset.method===method);
- });
- $("amount").value="";
- $("currencyHint").textContent=method==="binance"
-  ?"Binance: USD amount লিখুন"
-  :"bKash / Nagad: BDT amount লিখুন";
- calculate();
+ if(!["bkash","nagad","binance"].includes(method))return;
+ selectedMethod=method;document.querySelectorAll(".method").forEach(btn=>btn.classList.toggle("active",btn.dataset.method===method));
+ $("amount").value="";$("currencyHint").textContent=method==="binance"?"Binance: USD amount লিখুন":"bKash / Nagad: BDT amount লিখুন";
+ clearStatus("statusOne");calculate();
 }
-
-document.querySelectorAll(".method").forEach(btn=>{
- btn.addEventListener("click",()=>selectMethod(btn.dataset.method));
-});
+document.querySelectorAll(".method").forEach(btn=>btn.addEventListener("click",()=>selectMethod(btn.dataset.method)));
 $("amount").addEventListener("input",calculate);
-
 function paymentInfo(){
- const method=selectedMethod;
- let rows=[];
-
- if(method==="bkash"){
-  rows.push(["Payment Method",settings.bkash_payment_type||"Send Money"]);
-  rows.push(["bKash Number",settings.bkash_number||"Admin এখনো নম্বর সেট করেননি"]);
- }else if(method==="nagad"){
-  rows.push(["Payment Method",settings.nagad_payment_type||"Send Money"]);
-  rows.push(["Nagad Number",settings.nagad_number||"Admin এখনো নম্বর সেট করেননি"]);
- }else{
-  rows.push(["Binance Pay ID",settings.binance_pay_id||"Admin এখনো Pay ID সেট করেননি"]);
-  rows.push(["Network",settings.binance_network||"Admin এখনো Network সেট করেননি"]);
-  rows.push(["Wallet Address",settings.binance_wallet_address||"Admin এখনো Wallet Address সেট করেননি"]);
- }
-
- $("paymentDetails").innerHTML=rows.map(([label,value])=>
-  `<div class="detail-row"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`
- ).join("");
-
- const custom=settings.payment_instructions||"পেমেন্ট করার পর Transaction ID এখানে লিখে Submit করুন।";
- $("paymentNote").textContent=custom;
+ const method=selectedMethod;let rows=[];
+ if(method==="bkash"){rows.push(["Payment Method",settings.bkash_payment_type||"Send Money"],["bKash Number",settings.bkash_number||"Admin এখনো নম্বর সেট করেননি"]);}
+ else if(method==="nagad"){rows.push(["Payment Method",settings.nagad_payment_type||"Send Money"],["Nagad Number",settings.nagad_number||"Admin এখনো নম্বর সেট করেননি"]);}
+ else{rows.push(["Binance Pay ID",settings.binance_pay_id||"Admin এখনো Pay ID সেট করেননি"],["Network",settings.binance_network||"Admin এখনো Network সেট করেননি"],["Wallet Address",settings.binance_wallet_address||"Admin এখনো Wallet Address সেট করেননি"]);}
+ $("paymentDetails").innerHTML=rows.map(([label,value])=>`<div class="detail-row"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join("");
+ $("paymentNote").textContent=settings.payment_instructions||"পেমেন্ট করার পর Transaction ID এখানে লিখে Submit করুন।";
 }
-
 function paymentDetailsConfigured(){
- if(selectedMethod==="bkash") return !!String(settings.bkash_number||"").trim();
- if(selectedMethod==="nagad") return !!String(settings.nagad_number||"").trim();
- return !!(String(settings.binance_pay_id||"").trim()||
-  String(settings.binance_wallet_address||"").trim());
+ if(selectedMethod==="bkash")return !!String(settings.bkash_number||"").trim();
+ if(selectedMethod==="nagad")return !!String(settings.nagad_number||"").trim();
+ return !!(String(settings.binance_pay_id||"").trim()||String(settings.binance_wallet_address||"").trim());
 }
-
 $("confirmBtn").addEventListener("click",()=>{
  clearStatus("statusOne");
- const amount=Number($("amount").value);
- const isBinance=selectedMethod==="binance";
- const rate=getRate();
-
- if(settings.payment_enabled!=="true"){
-  showStatus("statusOne","Admin আপাতত Deposit বন্ধ রেখেছেন।");
-  return;
- }
- if(!Number.isFinite(amount)||amount<=0||amount>1000000){
-  showStatus("statusOne","সঠিক Deposit Amount লিখুন।");
-  return;
- }
- if(!isBinance&&!rate){
-  showStatus("statusOne","Admin এখনো USD/BDT Exchange Rate সেট করেননি।");
-  return;
- }
- if(!paymentDetailsConfigured()){
-  showStatus("statusOne","এই Payment Method-এর তথ্য Admin Panel-এ এখনো সেট করা হয়নি।");
-  return;
- }
-
- confirmedAmount=amount;
- confirmedCurrency=isBinance?"USD":"BDT";
- confirmedUsd=isBinance?amount:amount/rate;
-
- $("finalAmount").textContent=money(amount,confirmedCurrency);
- $("finalUsd").textContent="Wallet Credit: "+money(confirmedUsd,"USD");
- paymentInfo();
-
- $("stepOne").classList.add("hidden");
- $("stepTwo").classList.remove("hidden");
- window.scrollTo({top:0,behavior:"smooth"});
+ const raw=$("amount").value,amount=Number(raw),limits=getDepositLimits(),isBinance=selectedMethod==="binance",rate=getRate();
+ if(settings.payment_enabled!=="true"){showStatus("statusOne","Admin আপাতত Deposit বন্ধ রেখেছেন।");return;}
+ if(raw.trim()===""||!Number.isFinite(amount)||amount<limits.min||amount>limits.max){showStatus("statusOne",`এই Method-এর Deposit সীমা ${money(limits.min,limits.currency)} থেকে ${money(limits.max,limits.currency)} ${limits.currency}।`);return;}
+ if(!isBinance&&!rate){showStatus("statusOne","Admin এখনো USD/BDT Exchange Rate সেট করেননি।");return;}
+ if(!paymentDetailsConfigured()){showStatus("statusOne","এই Payment Method-এর তথ্য Admin Panel-এ এখনো সেট করা হয়নি।");return;}
+ confirmedAmount=amount;confirmedCurrency=isBinance?"USD":"BDT";confirmedUsd=isBinance?amount:amount/rate;
+ $("finalAmount").textContent=money(amount,confirmedCurrency);$("finalUsd").textContent="Wallet Credit: "+money(confirmedUsd,"USD");paymentInfo();
+ $("stepOne").classList.add("hidden");$("stepTwo").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});
 });
-
-$("backBtn").addEventListener("click",()=>{
- $("stepTwo").classList.add("hidden");
- $("stepOne").classList.remove("hidden");
- clearStatus("statusTwo");
-});
-
+$("backBtn").addEventListener("click",()=>{$("stepTwo").classList.add("hidden");$("stepOne").classList.remove("hidden");clearStatus("statusTwo");});
 $("submitBtn").addEventListener("click",async()=>{
- clearStatus("statusTwo");
- const reference=$("reference").value.trim();
-
- if(reference.length<4||reference.length>150){
-  showStatus("statusTwo","সঠিক Transaction ID / Reference লিখুন।");
-  return;
- }
-
- const btn=$("submitBtn");
- btn.disabled=true;
- btn.textContent="Submitting...";
-
+ clearStatus("statusTwo");const reference=$("reference").value.trim();
+ if(reference.length<4||reference.length>150){showStatus("statusTwo","সঠিক Transaction ID / Reference লিখুন।");return;}
+ const btn=$("submitBtn");btn.disabled=true;btn.textContent="Submitting...";
  try{
-  const result=await api("create_deposit",{
-   amount:confirmedAmount,
-   payment_method:selectedMethod,
-   transaction_reference:reference,
-   amount_currency:confirmedCurrency
-  });
-
-  if(!result.success) throw new Error(result.error||"Deposit submit হয়নি।");
-
+  const result=await api("create_deposit",{amount:confirmedAmount,payment_method:selectedMethod,transaction_reference:reference,amount_currency:confirmedCurrency});
   showStatus("statusTwo","আপনার Deposit Request জমা হয়েছে। Admin যাচাই করার পর Wallet-এ টাকা যোগ হবে।","success");
-  $("reference").value="";
-  await loadHistory();
-  await loadWallet();
-  btn.textContent="Submitted";
- }catch(error){
-  showStatus("statusTwo",error.message||"Request জমা হয়নি।");
-  btn.disabled=false;
-  btn.textContent="Submit for Verification";
- }
+  $("reference").value="";await loadHistory();await loadWallet();btn.textContent="Submitted";
+ }catch(error){showStatus("statusTwo",error.message||"Request জমা হয়নি।");btn.disabled=false;btn.textContent="Submit for Verification";}
 });
-
 async function loadSettings(){
- const result=await api("get_settings");
- settings=result.settings||{};
- $("rateText").textContent=getRate()
-  ?"1 USD = "+getRate()+" BDT"
-  :"Exchange rate সেট করা হয়নি";
- if(settings.payment_enabled!=="true"){
-  $("confirmBtn").disabled=true;
-  showStatus("statusOne","Deposits are temporarily disabled.");
- }
+ const result=await api("get_settings");settings=result.settings||{};
+ $("confirmBtn").disabled=settings.payment_enabled!=="true";
+ if(settings.payment_enabled!=="true")showStatus("statusOne","Deposits are temporarily disabled.");
  calculate();
 }
-
-async function loadWallet(){
- const result=await api("get_wallet");
- $("walletBalance").textContent=money(result.balance||0,"USD");
-}
-
+async function loadWallet(){const result=await api("get_wallet");$("walletBalance").textContent=money(result.balance||0,"USD");}
 async function loadHistory(){
- const result=await api("get_history");
- const list=result.history||[];
-
- if(!list.length){
-  $("history").innerHTML='<div class="muted">এখনো কোনো Deposit Request নেই।</div>';
-  return;
- }
-
+ const result=await api("get_history"),list=result.history||[];
+ if(!list.length){$("history").innerHTML='<div class="muted">এখনো কোনো Deposit Request নেই।</div>';return;}
  $("history").innerHTML=list.map(item=>{
-  const status=String(item.status||"pending").toLowerCase();
-  const statusText=status==="approved"?"Approved":
-   status==="rejected"?"Rejected":"Pending";
-  const currency=item.amount_currency==="USD"?"USD":"BDT";
-
-  return `<div class="history-item">
-   <strong>${escapeHTML(money(item.amount,currency))}</strong>
-   <span class="pill">${statusText}</span><br>
-   <span class="muted">Method: ${escapeHTML(item.payment_method)}</span><br>
-   <span class="muted">Reference: ${escapeHTML(item.transaction_reference)}</span><br>
-   <span class="muted">Date: ${escapeHTML(new Date(item.created_at).toLocaleString())}</span>
-   ${item.usd_credited?`<br><span style="color:#a4f06b">Credited: ${escapeHTML(money(item.usd_credited,"USD"))}</span>`:""}
-   ${item.admin_note?`<br><span class="muted">Admin Note: ${escapeHTML(item.admin_note)}</span>`:""}
-  </div>`;
+  const status=String(item.status||"pending").toLowerCase(),statusText=status==="approved"?"Approved":status==="rejected"?"Rejected":"Pending",currency=String(item.amount_currency||"BDT").toUpperCase()==="USD"?"USD":"BDT";
+  return `<div class="history-item"><strong>${escapeHTML(money(item.amount,currency))}</strong> <span class="pill">${statusText}</span><br><span class="muted">Method: ${escapeHTML(item.payment_method)}</span><br><span class="muted">Reference: ${escapeHTML(item.transaction_reference)}</span><br><span class="muted">Date: ${escapeHTML(new Date(item.created_at).toLocaleString())}</span>${item.usd_credited?`<br><span style="color:#a4f06b">Credited: ${escapeHTML(money(item.usd_credited,"USD"))}</span>`:""}${item.admin_note?`<br><span class="muted">Admin Note: ${escapeHTML(item.admin_note)}</span>`:""}</div>`;
  }).join("");
 }
-
 async function start(){
- try{
-  await loadSettings();
-  await Promise.all([loadWallet(),loadHistory()]);
- }catch(error){
-  showStatus("statusOne",error.message||"Payment data লোড করা যায়নি।");
-  $("history").innerHTML='<div class="muted">History লোড করা যায়নি।</div>';
- }
+ try{await loadSettings();await Promise.all([loadWallet(),loadHistory()]);}
+ catch(error){showStatus("statusOne",error.message||"Payment data লোড করা যায়নি।");$("history").innerHTML='<div class="muted">History লোড করা যায়নি।</div>';}
 }
-
 start();
 </script>
 </body>
