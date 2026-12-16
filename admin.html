@@ -133,6 +133,30 @@
    <div class="title">Manual Deposit / Payment Settings</div>
    <div class="grid">
     <div class="field"><label>USD to BDT Rate (1 USD = কত টাকা)</label><input id="settingUsdRate" type="number" min="1" step="0.01" placeholder="120"></div>
+    <div class="field">
+ <label>bKash Minimum (BDT)</label>
+ <input id="minBkash" type="number" min="20" max="10000" step="0.01" value="20">
+</div>
+<div class="field">
+ <label>bKash Maximum (BDT)</label>
+ <input id="maxBkash" type="number" min="20" max="10000" step="0.01" value="10000">
+</div>
+<div class="field">
+ <label>Nagad Minimum (BDT)</label>
+ <input id="minNagad" type="number" min="20" max="10000" step="0.01" value="20">
+</div>
+<div class="field">
+ <label>Nagad Maximum (BDT)</label>
+ <input id="maxNagad" type="number" min="20" max="10000" step="0.01" value="10000">
+</div>
+<div class="field">
+ <label>Binance Minimum (USD)</label>
+ <input id="minBinance" type="number" min="0.20" max="100" step="0.01" value="0.20">
+</div>
+<div class="field">
+ <label>Binance Maximum (USD)</label>
+ <input id="maxBinance" type="number" min="0.20" max="100" step="0.01" value="100">
+</div>
     <div class="field"><label>Payment system</label><select id="settingPaymentEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
     <div class="field"><label>bKash Number</label><input id="settingBkashNumber" inputmode="tel" placeholder="01XXXXXXXXX"></div>
     <div class="field"><label>bKash Payment Type</label><select id="settingBkashType"><option value="Send Money">Send Money</option><option value="Personal Payment">Personal Payment</option><option value="Merchant Payment">Merchant Payment</option></select></div>
