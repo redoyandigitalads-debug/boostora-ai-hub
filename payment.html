@@ -49,8 +49,14 @@
 const ENDPOINT="https://ytqymmayhzgdzqvbmfxy.supabase.co/functions/v1/clever-endpoint";
 const PUBLIC_KEY="sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
 const tg=window.Telegram?.WebApp,initData=tg?.initData||"";
-if(tg){tg.ready();tg.expand();}
-  function goBackToShop(){
+const $=id=>document.getElementById(id);
+
+if(tg){
+  tg.ready();
+  tg.expand();
+}
+
+function goBackToShop(){
   if(window.history.length>1){
     window.history.back();
   }else{
@@ -64,7 +70,6 @@ if(tg?.BackButton){
   tg.BackButton.show();
   tg.BackButton.onClick(goBackToShop);
 }
-const $=id=>document.getElementById(id);
 let settings={},selectedMethod="bkash",confirmedAmount=0,confirmedUsd=0,confirmedCurrency="BDT";
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function money(value,currency="USD"){return new Intl.NumberFormat("en-US",{style:"currency",currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0);}
