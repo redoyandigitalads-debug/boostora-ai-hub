@@ -15,7 +15,18 @@ button,input,select{font:inherit}button{cursor:pointer}
 .app{max-width:520px;margin:auto;padding:18px 16px}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo{width:58px;height:58px;object-fit:contain;display:block;flex-shrink:0;filter:drop-shadow(0 0 9px #19e68c)}
+.logo{
+  width:58px;
+  height:58px;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:center;
+  display:block;
+  flex-shrink:0;
+  border:2px solid #19e68c;
+  background:#06140e;
+  box-shadow:0 0 8px rgba(25,230,140,.65),0 0 18px rgba(25,230,140,.3);
+}
 .brand-name{font-size:17px;font-weight:800;color:var(--lime)}
 .brand-sub{font-size:10px;color:var(--muted);margin-top:4px}
 .avatar{width:40px;height:40px;flex-shrink:0;border-radius:14px;background:linear-gradient(135deg,#19e68c,#a6ff61);color:#052015;display:grid;place-items:center;font-weight:900}
