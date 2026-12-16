@@ -169,7 +169,11 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
  </div>
  <div class="smm-tools-right">
   <button class="secondary" type="button" onclick="toggleThemeMode()" title="Toggle light/dark mode">☼</button>
-  <span class="smm-mini-select">USD $</span>
+  <select id="languageSelect" onchange="setLanguage(this.value)" class="smm-mini-select">
+  <option value="en">English</option>
+  <option value="bn">বাংলা</option>
+</select>
+<span class="smm-mini-select">USD $</span>
   <div class="avatar" id="avatar" onclick="go('profile')" role="button">B</div>
  </div>
 </header>
