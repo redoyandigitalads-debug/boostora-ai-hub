@@ -16,7 +16,7 @@ button{cursor:pointer}
 .app{max-width:520px;margin:auto;padding:18px 16px}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
 .brand{display:flex;align-items:center;gap:10px}
-.logo{width:47px;height:47px;filter:drop-shadow(0 0 9px #19e68c)}
+.logo{width:58px;height:58px;object-fit:contain;display:block;flex-shrink:0;filter:drop-shadow(0 0 9px #19e68c)}
 .brand-name{font-size:17px;font-weight:800;color:var(--lime)}
 .brand-sub{font-size:10px;color:var(--muted);margin-top:4px}
 .avatar{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#19e68c,#a6ff61);color:#052015;display:grid;place-items:center;font-weight:900}
@@ -63,7 +63,7 @@ h2{font-size:19px;margin:25px 0 13px}
 .nav-btn.active{color:var(--green)}
 .footer{text-align:center;color:#668171;font-size:10px;padding:25px 0}
 .hidden{display:none!important}
-  .shop-search,.smm-search{width:100%;padding:14px 15px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);outline:none}
+.shop-search,.smm-search{width:100%;padding:14px 15px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);outline:none}
 .category-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 0 13px}
 .category-filters::-webkit-scrollbar{display:none}
 .filter-btn{flex-shrink:0;padding:9px 14px;border-radius:30px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:11px}
@@ -102,7 +102,6 @@ h2{font-size:19px;margin:25px 0 13px}
 .orders-toolbar{display:flex;justify-content:flex-end;margin-bottom:12px}
 .platform-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:15px;text-align:center;cursor:pointer}
 .platform-icon{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto 8px}
-.platform-card strong{font-size:13px}
 .smm-toolbar{display:flex;gap:9px;margin:15px 0;flex-wrap:wrap}
 .smm-toolbar .smm-search{flex:1;min-width:130px;margin:0}
 .smm-select{flex:1;min-width:125px;padding:13px;background:var(--panel);border:1px solid var(--border);border-radius:11px;color:white}
@@ -146,7 +145,8 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
 .smm-platform-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:13px 0 17px}
 .smm-platform{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:13px;padding:11px 5px;min-width:0}
 .smm-platform.active{border-color:var(--green);background:#123b27;box-shadow:0 0 0 1px #19e68c33}
-.smm-platform .p-icon{display:block;font-size:20px;margin-bottom:5px}
+.smm-platform .p-icon{display:block;width:25px;height:25px;object-fit:contain;margin:0 auto 6px}
+.smm-platform .p-icon.globe{font-size:22px;line-height:25px}
 .smm-platform .p-name{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .smm-action-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:7px;background:#0a1c12;border:1px solid var(--border);border-radius:14px;margin:15px 0}
 .smm-action-tabs button{border:0;background:transparent;color:var(--muted);padding:11px 5px;border-radius:10px;font-weight:800;font-size:12px}
@@ -160,6 +160,7 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
 .smm-floating{position:fixed;bottom:86px;z-index:30;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:white;text-decoration:none;font-size:21px;font-weight:900;box-shadow:0 8px 25px #0008;border:2px solid #ffffff22}
 .smm-floating.tg{left:14px;background:#229ed9}
 .smm-floating.wa{right:14px;background:#20b85a}
+.smm-floating img{width:25px;height:25px;object-fit:contain;display:block}
 @media(max-width:600px){.app:has(#social.active){padding:13px 12px}.smm-platform-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.smm-platform{padding:10px 3px}.smm-field-grid{grid-template-columns:1fr}.smm-stats{gap:8px}.smm-stat-card{padding:11px}.smm-stat-value{font-size:16px}}
 @media(min-width:601px){#social .smm-service-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -169,7 +170,7 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
 <header class="topbar">
  <div class="brand">
   <button class="secondary" type="button" aria-label="Open menu" onclick="toggleSmmMenu()" style="padding:9px 11px;font-size:18px">☰</button>
-  <svg class="logo" viewBox="0 0 100 100" aria-label="Boostora logo"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d5ff70"/><stop offset="1" stop-color="#00c978"/></linearGradient></defs><circle cx="50" cy="50" r="44" fill="#0b2417" stroke="url(#g)" stroke-width="3"/><path d="M31 24h26c23 0 24 25 0 26 26 1 23 26 0 26H31z" fill="none" stroke="url(#g)" stroke-width="8" stroke-linejoin="round"/><path d="M31 50h25" stroke="#d5ff70" stroke-width="7"/></svg>
+  <img class="logo" src="assets/boostora-logo.png" alt="Boostora AI Hub Logo">
   <div><div class="brand-name">Boostora AI Hub</div><div class="brand-sub">YOUR DIGITAL SERVICE HUB</div></div>
  </div><div class="smm-tools-right"><button class="secondary" type="button" onclick="toggleThemeMode()" title="Toggle light/dark mode">☼</button><span class="smm-mini-select" aria-label="Display currency">USD $</span><div class="avatar" id="avatar" onclick="go('profile')" role="button" aria-label="Profile">B</div></div>
 </header>
@@ -210,18 +211,18 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
  </div>
  <h2 style="margin-top:20px">Select Platform</h2>
  <div class="smm-platform-grid" id="platformGrid">
-  <button class="smm-platform active" onclick="selectPlatform('All',this)"><span class="p-icon">🌐</span><span class="p-name">All</span></button>
-  <button class="smm-platform" onclick="selectPlatform('Instagram',this)"><span class="p-icon">📸</span><span class="p-name">Instagram</span></button>
-  <button class="smm-platform" onclick="selectPlatform('Facebook',this)"><span class="p-icon">📘</span><span class="p-name">Facebook</span></button>
-  <button class="smm-platform" onclick="selectPlatform('YouTube',this)"><span class="p-icon">▶️</span><span class="p-name">YouTube</span></button>
-  <button class="smm-platform" onclick="selectPlatform('X',this)"><span class="p-icon">𝕏</span><span class="p-name">Twitter / X</span></button>
-  <button class="smm-platform" onclick="selectPlatform('Spotify',this)"><span class="p-icon">🎵</span><span class="p-name">Spotify</span></button>
-  <button class="smm-platform" onclick="selectPlatform('TikTok',this)"><span class="p-icon">♪</span><span class="p-name">TikTok</span></button>
-  <button class="smm-platform" onclick="selectPlatform('LinkedIn',this)"><span class="p-icon">💼</span><span class="p-name">LinkedIn</span></button>
-  <button class="smm-platform" onclick="selectPlatform('SoundCloud',this)"><span class="p-icon">☁️</span><span class="p-name">SoundCloud</span></button>
-  <button class="smm-platform" onclick="selectPlatform('Telegram',this)"><span class="p-icon">✈️</span><span class="p-name">Telegram</span></button>
-  <button class="smm-platform" onclick="selectPlatform('Website Traffic',this)"><span class="p-icon">🌍</span><span class="p-name">Website</span></button>
-  <button class="smm-platform" onclick="selectPlatform('Discord',this)"><span class="p-icon">🎮</span><span class="p-name">Discord</span></button>
+  <button class="smm-platform active" onclick="selectPlatform('All',this)"><span class="p-icon globe">🌐</span><span class="p-name">All</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Instagram',this)"><img class="p-icon" src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram"><span class="p-name">Instagram</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Facebook',this)"><img class="p-icon" src="https://cdn.simpleicons.org/facebook/0866FF" alt="Facebook"><span class="p-name">Facebook</span></button>
+  <button class="smm-platform" onclick="selectPlatform('YouTube',this)"><img class="p-icon" src="https://cdn.simpleicons.org/youtube/FF0033" alt="YouTube"><span class="p-name">YouTube</span></button>
+  <button class="smm-platform" onclick="selectPlatform('X',this)"><img class="p-icon" src="https://cdn.simpleicons.org/x/FFFFFF" alt="X"><span class="p-name">Twitter / X</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Spotify',this)"><img class="p-icon" src="https://cdn.simpleicons.org/spotify/1ED760" alt="Spotify"><span class="p-name">Spotify</span></button>
+  <button class="smm-platform" onclick="selectPlatform('TikTok',this)"><img class="p-icon" src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="TikTok"><span class="p-name">TikTok</span></button>
+  <button class="smm-platform" onclick="selectPlatform('LinkedIn',this)"><img class="p-icon" src="https://cdn.simpleicons.org/linkedin/0A66C2" alt="LinkedIn"><span class="p-name">LinkedIn</span></button>
+  <button class="smm-platform" onclick="selectPlatform('SoundCloud',this)"><img class="p-icon" src="https://cdn.simpleicons.org/soundcloud/FF5500" alt="SoundCloud"><span class="p-name">SoundCloud</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Telegram',this)"><img class="p-icon" src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram"><span class="p-name">Telegram</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Website Traffic',this)"><span class="p-icon globe">🌍</span><span class="p-name">Website</span></button>
+  <button class="smm-platform" onclick="selectPlatform('Discord',this)"><img class="p-icon" src="https://cdn.simpleicons.org/discord/5865F2" alt="Discord"><span class="p-name">Discord</span></button>
  </div>
  <div class="smm-action-tabs">
   <button class="active" id="smmTabNew" onclick="showSmmTab('new')">＋ New Order</button>
@@ -288,7 +289,7 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
 <nav class="bottom">
  <button class="nav-btn active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button><button class="nav-btn" data-page="services" onclick="go('services')"><span>▦</span>Services</button><button class="nav-btn" data-page="wallet" onclick="go('wallet')"><span>◈</span>Wallet</button><button class="nav-btn" data-page="orders" onclick="go('orders')"><span>▤</span>Orders</button><button class="nav-btn" data-page="profile" onclick="go('profile')"><span>◎</span>Profile</button>
 </nav>
-<a class="smm-floating tg" id="floatingTelegram" href="#" target="_blank" rel="noopener" aria-label="Telegram Support">✈</a><a class="smm-floating wa" id="floatingWhatsApp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp Support">◉</a>
+<a class="smm-floating tg" id="floatingTelegram" href="#" target="_blank" rel="noopener" aria-label="Telegram Support"><img src="https://cdn.simpleicons.org/telegram/FFFFFF" alt="Telegram"></a><a class="smm-floating wa" id="floatingWhatsApp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp Support">◉</a>
 <div class="product-modal" id="productModal" onclick="if(event.target===this)closeProductModal()"><div class="modal-content"><button class="modal-close" onclick="closeProductModal()">✕ Close</button><div id="modalProductContent"></div></div></div>
 <script>
 const SUPABASE_URL="https://ytqymmayhzgdzqvbmfxy.supabase.co";
@@ -316,7 +317,7 @@ try{history.replaceState({boostoraPage:"home"},"",location.pathname+location.sea
 window.addEventListener("popstate",e=>{if(pageHistory.length>1)pageHistory.pop();const p=e.state?.boostoraPage||pageHistory[pageHistory.length-1]||"home";while(pageHistory.length>1&&pageHistory[pageHistory.length-1]!==p)pageHistory.pop();if(pageHistory[pageHistory.length-1]!==p)pageHistory=[p];showPage(p);});
 if(tg?.BackButton){try{tg.BackButton.onClick(goBack);}catch(_){}tg.BackButton.hide();}
 if(tg?.initDataUnsafe?.user){const u=tg.initDataUnsafe.user,n=u.first_name||"User";document.getElementById("welcome").textContent="Welcome, "+n+" 👋";document.getElementById("profileName").textContent=n;document.getElementById("profileId").textContent=u.id||"Connected";document.getElementById("avatar").textContent=n.charAt(0).toUpperCase();}
-  async function loadProducts(){
+async function loadProducts(){
  const featured=document.getElementById("featuredProducts"),services=document.getElementById("serviceProducts");
  try{const {data,error}=await db.from("products").select("id,name,description,price,category,image_url,created_at").eq("is_active",true).order("created_at",{ascending:false});if(error)throw error;allProducts=data||[];buildCategoryFilters();renderFeatured();renderShop();}
  catch(e){const m=escapeHTML(e.message||"Unknown error");featured.innerHTML='<div class="loading-box">Products load হয়নি।</div>';services.innerHTML='<div class="loading-box">Supabase error: '+m+'</div>';}
