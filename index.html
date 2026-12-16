@@ -337,7 +337,17 @@ function showPage(page,scroll=true){
  }
  if(scroll)window.scrollTo({top:0,behavior:"smooth"});
 }
-function go(page){if(!document.getElementById(page))return;if(page!==currentPage){pageHistory.push(page);try{history.pushState({boostoraPage:page},"","#"+page);}catch(_){}}showPage(page);}
+function showSmmTab(tab){
+  if(tab==="funds"){
+    location.href="payment.html";
+    return;
+  }
+
+  ["new","funds","rules"].forEach(k=>{
+    document.getElementById("smm"+({new:"New",funds:"Funds",rules:"Rules"}[k])+"Panel").classList.toggle("hidden",k!==tab);
+    document.getElementById("smmTab"+({new:"New",funds:"Funds",rules:"Rules"}[k])).classList.toggle("active",k===tab);
+  });
+}
 function goBack(){if(pageHistory.length>1){history.back();}else if(currentPage!=="home"){pageHistory=["home"];showPage("home");}}
 document.querySelectorAll(".page:not(#home)").forEach(section=>{const b=document.createElement("button");b.type="button";b.className="page-back";b.textContent="← Back";b.addEventListener("click",goBack);section.insertBefore(b,section.firstChild);});
 try{history.replaceState({boostoraPage:"home"},"",location.pathname+location.search);history.pushState({boostoraPage:"home"},"","#home");}catch(_){}
