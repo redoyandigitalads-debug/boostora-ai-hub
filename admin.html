@@ -60,11 +60,11 @@
   <div class="panel">
    <div class="title" id="socialFormTitle">Add Social Media Service</div><input id="sId" type="hidden">
    <div class="grid">
-    <div class="field"><label>Platform</label><select id="sPlatform"><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>Twitter / X</option><option>Spotify</option><option>TikTok</option><option>LinkedIn</option><option>SoundCloud</option><option>Telegram</option><option>Website Traffic</option><option>Discord</option><option>Other</option></select></div>
+    <div class="field"><label>Platform</label><select id="sPlatform"><option>Facebook</option><option>Instagram</option><option>YouTube</option><option>TikTok</option><option>Telegram</option><option>Other</option></select></div>
     <div class="field"><label>Category</label><input id="sCategory" placeholder="যেমন: Page Management / Content"></div>
     <div class="field"><label>Service Name</label><input id="sName" placeholder="Service name"></div>
     <div class="field"><label>Service ID (optional)</label><input id="sServiceCode" placeholder="নিজস্ব ID"></div>
-    <div class="field"><label>Price per 1000 (USD $)</label><input id="sPrice" type="number" min="0" step="0.01"></div>
+    <div class="field"><label>Price per 1000 (BDT)</label><input id="sPrice" type="number" min="0" step="0.01"></div>
     <div class="field"><label>Minimum Quantity</label><input id="sMin" type="number" min="1" value="1"></div>
     <div class="field"><label>Maximum Quantity</label><input id="sMax" type="number" min="1" value="1000"></div>
     <div class="field"><label>Average Delivery Time</label><input id="sDelivery" placeholder="যেমন: 1–2 days"></div>
@@ -123,14 +123,28 @@
  </section>
  <section id="settingsTab" class="hidden">
   <div class="panel"><div class="title">Shop Settings</div>
-   <div class="field"><label>Social Media Help Video URL</label><input id="settingHelpVideo" type="url" placeholder="YouTube / Vimeo / MP4 HTTPS link"></div>
-   <div class="field"><label>AI Tools Video URL</label><input id="settingAiVideo" type="url" placeholder="YouTube / Vimeo / MP4 HTTPS link"></div>
-   <div class="field"><label>VPN Video URL</label><input id="settingVpnVideo" type="url" placeholder="YouTube / Vimeo / MP4 HTTPS link"></div>
-   <div class="field"><label>Payment Guide Video URL</label><input id="settingPaymentVideo" type="url" placeholder="YouTube / Vimeo / MP4 HTTPS link"></div>
-   <div class="field"><label>USD to BDT Exchange Rate (1 USD = কত টাকা)</label><input id="settingUsdBdtRate" type="number" min="1" step="0.01" placeholder="120"></div>
+   <div class="field"><label>Social Media Help Video URL</label><input id="settingHelpVideo" type="url" placeholder="https://..."></div>
+   <div class="field"><label>AI Tools Video URL</label><input id="settingAiVideo" type="url" placeholder="https://..."></div>
+   <div class="field"><label>VPN Video URL</label><input id="settingVpnVideo" type="url" placeholder="https://..."></div>
+   <div class="field"><label>Payment Guide Video URL</label><input id="settingPaymentVideo" type="url" placeholder="https://..."></div>
    <div class="field"><label>Home Banner Title</label><input id="settingBannerTitle"></div>
    <div class="field"><label>Home Banner Text</label><textarea id="settingBannerText"></textarea></div>
-   <button class="btn" onclick="saveSettings()">Save Shop Settings</button><div id="settingsMsg" class="msg hidden" style="margin-top:12px"></div>
+   <hr style="border-color:var(--border);margin:18px 0">
+   <div class="title">Manual Deposit / Payment Settings</div>
+   <div class="grid">
+    <div class="field"><label>USD to BDT Rate (1 USD = কত টাকা)</label><input id="settingUsdRate" type="number" min="1" step="0.01" placeholder="120"></div>
+    <div class="field"><label>Payment system</label><select id="settingPaymentEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+    <div class="field"><label>bKash Number</label><input id="settingBkashNumber" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+    <div class="field"><label>bKash Payment Type</label><select id="settingBkashType"><option value="Send Money">Send Money</option><option value="Personal Payment">Personal Payment</option><option value="Merchant Payment">Merchant Payment</option></select></div>
+    <div class="field"><label>Nagad Number</label><input id="settingNagadNumber" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+    <div class="field"><label>Nagad Payment Type</label><select id="settingNagadType"><option value="Send Money">Send Money</option><option value="Personal Payment">Personal Payment</option><option value="Merchant Payment">Merchant Payment</option></select></div>
+    <div class="field"><label>Binance Pay ID</label><input id="settingBinancePayId" placeholder="Binance Pay ID (optional)"></div>
+    <div class="field"><label>Binance Network</label><input id="settingBinanceNetwork" placeholder="যেমন: BEP20 / TRC20"></div>
+    <div class="field"><label>Binance Wallet Address</label><input id="settingBinanceWallet" placeholder="Wallet address (optional)"></div>
+   </div>
+   <div class="field"><label>Customer Payment Instructions</label><textarea id="settingPaymentInstructions" placeholder="পেমেন্ট করার নিয়ম লিখুন"></textarea></div>
+   <p class="notice">bKash/Nagad-এর জন্য BDT এবং Binance-এর জন্য USD amount ব্যবহার হবে। Binance payment স্বয়ংক্রিয়ভাবে যাচাই হয় না; Transaction ID ও পেমেন্ট নিজে যাচাই করে Approve করবে।</p>
+   <button class="btn" onclick="saveSettings()">Save All Settings</button><div id="settingsMsg" class="msg hidden" style="margin-top:12px"></div>
   </div>
  </section>
 </main>
@@ -206,7 +220,7 @@ async function deleteProduct(id){if(!confirm("এই product delete করবে
 async function loadSocial(){
  const {data,error}=await db.from("social_services").select("*").order("created_at",{ascending:false});
  if(error){$("socialList").textContent=error.message+" — SQL setup file চালানো হয়েছে কি?";return}
- socialServices=data||[];$("socialList").innerHTML=socialServices.length?socialServices.map(s=>`<div class="item"><strong>${safe(s.service_name)} <span class="pill">${safe(s.platform)}</span> <span class="pill">${s.is_active?"Active":"Inactive"}</span></strong><div class="muted">${safe(s.category)} · $${money(s.price_per_1000)} / 1000 · Min ${s.min_quantity} / Max ${s.max_quantity}<br>${safe(s.description||"")}<br>Delivery: ${safe(s.delivery_time||"Not set")} · Warranty: ${safe(s.warranty||"Not set")}</div><div class="row" style="margin-top:8px"><button class="btn2 smallbtn" onclick="editSocial(${s.id})">Edit</button><button class="btn2 danger smallbtn" onclick="deleteSocial(${s.id})">Delete</button></div></div>`).join(""):"No services yet.";
+ socialServices=data||[];$("socialList").innerHTML=socialServices.length?socialServices.map(s=>`<div class="item"><strong>${safe(s.service_name)} <span class="pill">${safe(s.platform)}</span> <span class="pill">${s.is_active?"Active":"Inactive"}</span></strong><div class="muted">${safe(s.category)} · ৳${money(s.price_per_1000)} / 1000 · Min ${s.min_quantity} / Max ${s.max_quantity}<br>${safe(s.description||"")}<br>Delivery: ${safe(s.delivery_time||"Not set")} · Warranty: ${safe(s.warranty||"Not set")}</div><div class="row" style="margin-top:8px"><button class="btn2 smallbtn" onclick="editSocial(${s.id})">Edit</button><button class="btn2 danger smallbtn" onclick="deleteSocial(${s.id})">Delete</button></div></div>`).join(""):"No services yet.";
 }
 function clearSocialForm(){["sId","sCategory","sName","sServiceCode","sPrice","sDelivery","sDescription","sWarranty"].forEach(id=>$(id).value="");$("sPlatform").value="Facebook";$("sMin").value=1;$("sMax").value=1000;$("sActive").value="true";$("socialFormTitle").textContent="Add Social Media Service";clearMessage("socialMsg")}
 function editSocial(id){const s=socialServices.find(x=>x.id===id);if(!s)return;$("sId").value=s.id;$("sPlatform").value=s.platform;$("sCategory").value=s.category||"";$("sName").value=s.service_name||"";$("sServiceCode").value=s.service_code||"";$("sPrice").value=s.price_per_1000;$("sMin").value=s.min_quantity;$("sMax").value=s.max_quantity;$("sDelivery").value=s.delivery_time||"";$("sDescription").value=s.description||"";$("sWarranty").value=s.warranty||"";$("sActive").value=String(!!s.is_active);$("socialFormTitle").textContent="Edit Social Media Service";showTab("social");window.scrollTo(0,0)}
@@ -298,13 +312,15 @@ async function loadDeposits(){
  const rows=data||[];
  if(!rows.length){$("depositList").textContent="এখনো কোনো deposit request নেই।";return}
  $("depositList").innerHTML='<table><thead><tr><th>Customer</th><th>Amount</th><th>Method / Ref</th><th>Status</th><th>Action</th></tr></thead><tbody>'+
- rows.map(d=>`<tr><td>${safe(d.customer_name)}<br>TG: ${safe(d.telegram_user_id)}</td><td>৳${money(d.amount)}</td><td>${safe(d.payment_method)}<br>${safe(d.transaction_reference)}</td><td>${safe(d.status)}</td><td><button class="btn2 smallbtn" onclick="reviewDeposit('${safe(d.id)}','approved')">Approve</button> <button class="btn2 danger smallbtn" onclick="reviewDeposit('${safe(d.id)}','rejected')">Reject</button></td></tr>`).join("")+'</tbody></table>';
+ rows.map(d=>`<tr><td>${safe(d.customer_name)}<br>TG: ${safe(d.telegram_user_id)}<br><span class="muted">${safe(new Date(d.created_at).toLocaleString())}</span></td><td>${String(d.amount_currency||'BDT').toUpperCase()==='USD'?'$':'৳'}${money(d.amount)}<br><span class="muted">Wallet credit: $${money(d.usd_credited||0)}</span></td><td>${safe(d.payment_method)}<br>${safe(d.transaction_reference)}</td><td>${safe(d.status)}</td><td>${d.status==='pending'?`<button class="btn2 smallbtn" onclick="reviewDeposit('${safe(d.id)}','approved')">Approve</button> <button class="btn2 danger smallbtn" onclick="reviewDeposit('${safe(d.id)}','rejected')">Reject</button>`:'—'}</td></tr>`).join("")+'</tbody></table>';
 }
 async function reviewDeposit(id,status){
- if(!confirm("পেমেন্ট যাচাই করা হয়েছে? Request "+status+" করবে?"))return;
- const {data:userData}=await db.auth.getUser();
- const {error}=await db.from("deposit_requests").update({status,reviewed_at:new Date().toISOString(),reviewed_by:userData.user.id}).eq("id",id);
- if(error)return alert("Update failed: "+error.message);
+ if(!confirm(status==='approved'?'পেমেন্ট সত্যি যাচাই করা হয়েছে? Approve করলে USD Wallet-এ যোগ হবে।':'এই Deposit Reject করবে?'))return;
+ const rpc=status==='approved'?'approve_manual_deposit':'reject_manual_deposit';
+ const {data,error}=await db.rpc(rpc,{p_deposit_id:id});
+ if(error){alert('Deposit review failed: '+error.message);return;}
+ if(status==='approved')alert('Deposit Approved. USD Added: $'+money(data?.usd_credited||0));
+ else alert('Deposit Rejected.');
  await loadDeposits();
 }
 function extractTelegramUsername(value){const v=String(value||"").trim();const m=v.match(/(?:https?:\/\/)?(?:www\.)?t\.me\/([A-Za-z0-9_]{5,32})\/?$/i);return (m?m[1]:v.replace(/^@/,""));}
@@ -314,11 +330,23 @@ async function loadSettings(){
  if(error){message("settingsMsg","Load failed: "+error.message,true);message("supportContactMsg","সাপোর্ট তথ্য লোড হয়নি: "+error.message,true);return}
  const values=Object.fromEntries((data||[]).map(x=>[x.setting_key,x.setting_value]));
  $("settingHelpVideo").value=values.help_video_url||"";
- $("settingAiVideo").value=values.ai_video_url||"";$("settingVpnVideo").value=values.vpn_video_url||"";$("settingPaymentVideo").value=values.payment_video_url||"";$("settingUsdBdtRate").value=values.usd_bdt_rate||"120";
+ $("settingAiVideo").value=values.ai_video_url||"";
+ $("settingVpnVideo").value=values.vpn_video_url||"";
+ $("settingPaymentVideo").value=values.payment_video_url||"";
  $("settingBannerTitle").value=values.home_banner_title||"";
  $("settingBannerText").value=values.home_banner_text||"";
  $("supportTelegramUsername").value=extractTelegramUsername(values.support_telegram_url);
  $("supportWhatsappNumber").value=extractWhatsappNumber(values.support_whatsapp_url);
+ $("settingBkashNumber").value=values.bkash_number||"";
+ $("settingBkashType").value=values.bkash_payment_type||"Send Money";
+ $("settingNagadNumber").value=values.nagad_number||"";
+ $("settingNagadType").value=values.nagad_payment_type||"Send Money";
+ $("settingBinancePayId").value=values.binance_pay_id||"";
+ $("settingBinanceNetwork").value=values.binance_network||"";
+ $("settingBinanceWallet").value=values.binance_wallet_address||"";
+ $("settingPaymentInstructions").value=values.payment_instructions||"";
+ $("settingPaymentEnabled").value=values.payment_enabled||"true";
+ $("settingUsdRate").value=values.usd_bdt_rate||"120";
 }
 async function saveSupportContacts(){
  const telegram=extractTelegramUsername($("supportTelegramUsername").value);
@@ -336,15 +364,33 @@ async function saveSupportContacts(){
  }catch(e){message("supportContactMsg","Save হয়নি: "+(e.message||"Unknown error"),true)}
 }
 async function saveSettings(){
- const rate=Number($("settingUsdBdtRate").value);if(!Number.isFinite(rate)||rate<=0)return message("settingsMsg","সঠিক USD to BDT rate দাও।",true);
- const values={help_video_url:$("settingHelpVideo").value.trim(),ai_video_url:$("settingAiVideo").value.trim(),vpn_video_url:$("settingVpnVideo").value.trim(),payment_video_url:$("settingPaymentVideo").value.trim(),usd_bdt_rate:String(rate),home_banner_title:$("settingBannerTitle").value.trim(),home_banner_text:$("settingBannerText").value.trim()};
+ const rate=Number($("settingUsdRate").value);
+ if(!Number.isFinite(rate)||rate<=0)return message("settingsMsg","USD to BDT rate ০-এর বেশি হতে হবে।",true);
+ const values={
+  help_video_url:$("settingHelpVideo").value.trim(),
+  ai_video_url:$("settingAiVideo").value.trim(),
+  vpn_video_url:$("settingVpnVideo").value.trim(),
+  payment_video_url:$("settingPaymentVideo").value.trim(),
+  home_banner_title:$("settingBannerTitle").value.trim(),
+  home_banner_text:$("settingBannerText").value.trim(),
+  usd_bdt_rate:String(rate),
+  bkash_number:$("settingBkashNumber").value.trim(),
+  bkash_payment_type:$("settingBkashType").value,
+  nagad_number:$("settingNagadNumber").value.trim(),
+  nagad_payment_type:$("settingNagadType").value,
+  binance_pay_id:$("settingBinancePayId").value.trim(),
+  binance_network:$("settingBinanceNetwork").value.trim(),
+  binance_wallet_address:$("settingBinanceWallet").value.trim(),
+  payment_instructions:$("settingPaymentInstructions").value.trim(),
+  payment_enabled:$("settingPaymentEnabled").value
+ };
  try{
   const {data:userData,error:userError}=await db.auth.getUser();if(userError||!userData.user)throw new Error("Admin session পাওয়া যায়নি। আবার login করো।");
   for(const [setting_key,setting_value] of Object.entries(values)){
    const {error}=await db.from("shop_settings").upsert({setting_key,setting_value,updated_at:new Date().toISOString(),updated_by:userData.user.id},{onConflict:"setting_key"});
    if(error)throw error;
   }
-  message("settingsMsg","Shop settings saved.");
+  message("settingsMsg","সব Shop ও Payment settings সফলভাবে Save হয়েছে।");
  }catch(e){message("settingsMsg","Save হয়নি: "+(e.message||"Unknown error"),true)}
 }
 
