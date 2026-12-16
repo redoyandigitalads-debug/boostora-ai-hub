@@ -395,8 +395,74 @@ async function saveSupportContacts(){
 }
 async function saveSettings(){
  const rate=Number($("settingUsdRate").value);
- if(!Number.isFinite(rate)||rate<=0)return message("settingsMsg","USD to BDT rate ০-এর বেশি হতে হবে।",true);
+
+ if(!Number.isFinite(rate)||rate<=0)
+  return message("settingsMsg","USD to BDT rate ০-এর বেশি হতে হবে।",true);
+
+ const limits=[
+  {name:"bKash",min:Number($("minBkash").value),max:Number($("maxBkash").value),floor:20,ceiling:10000},
+  {name:"Nagad",min:Number($("minNagad").value),max:Number($("maxNagad").value),floor:20,ceiling:10000},
+  {name:"Binance",min:Number($("minBinance").value),max:Number($("maxBinance").value),floor:0.20,ceiling:100}
+ ];
+
+ for(const x of limits){
+  if(!Number.isFinite(x.min)||!Number.isFinite(x.max)||
+     x.min<x.floor||x.max>x.ceiling||x.max<x.min){
+   return message(
+    "settingsMsg",
+    `${x.name}: Minimum ${x.floor} থেকে কম হতে পারবে না, Maximum ${x.ceiling} ছাড়াতে পারবে না এবং Maximum অবশ্যই Minimum-এর সমান বা বেশি হতে হবে।`,
+    true
+   );
+  }
+ }
+
  const values={
+  help_video_url:$("settingHelpVideo").value.trim(),
+  ai_video_url:$("settingAiVideo").value.trim(),
+  vpn_video_url:$("settingVpnVideo").value.trim(),
+  payment_video_url:$("settingPaymentVideo").value.trim(),
+  home_banner_title:$("settingBannerTitle").value.trim(),
+  home_banner_text:$("settingBannerText").value.trim(),
+  usd_bdt_rate:String(rate),
+
+  min_deposit_bdt_bkash:String(limits[0].min),
+  max_deposit_bdt_bkash:String(limits[0].max),
+  min_deposit_bdt_nagad:String(limits[1].min),
+  max_deposit_bdt_nagad:String(limits[1].max),
+  min_deposit_usd_binance:String(limits[2].min),
+  max_deposit_usd_binance:String(limits[2].max),
+
+  bkash_number:$("settingBkashNumber").value.trim(),
+  bkash_payment_type:$("settingBkashType").value,
+  nagad_number:$("settingNagadNumber").value.trim(),
+  nagad_payment_type:$("settingNagadType").value,
+  binance_pay_id:$("settingBinancePayId").value.trim(),
+  binance_network:$("settingBinanceNetwork").value.trim(),
+  binance_wallet_address:$("settingBinanceWallet").value.trim(),
+  payment_instructions:$("settingPaymentInstructions").value.trim(),
+  payment_enabled:$("settingPaymentEnabled").value
+ };
+
+ try{
+  const {data:userData,error:userError}=await db.auth.getUser();
+  if(userError||!userData.user)
+   throw new Error("Admin session পাওয়া যায়নি। আবার login করো।");
+
+  for(const [setting_key,setting_value] of Object.entries(values)){
+   const {error}=await db.from("shop_settings").upsert({
+    setting_key,
+    setting_value,
+    updated_at:new Date().toISOString(),
+    updated_by:userData.user.id
+   },{onConflict:"setting_key"});
+
+   if(error)throw error;
+  }
+
+  message("settingsMsg","সব Shop ও Payment settings সফলভাবে Save হয়েছে।");
+ }catch(e){
+  message("settingsMsg","Save হয়নি: "+(e.message||"Unknown error"),true);
+ }
   help_video_url:$("settingHelpVideo").value.trim(),
   ai_video_url:$("settingAiVideo").value.trim(),
   vpn_video_url:$("settingVpnVideo").value.trim(),
