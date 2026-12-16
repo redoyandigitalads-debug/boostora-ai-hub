@@ -322,6 +322,23 @@ function money(v){return Number(v||0).toLocaleString("en-BD",{maximumFractionDig
 let currentPage="home",pageHistory=["home"],allProducts=[],visibleProducts=[],selectedCategory="All";
 let socialServices=[],selectedSocial=null,selectedPlatformName="All",ordersLoading=false,ordersLoadedAt=0,plansLoading={},usdBdtRate=120,socialLoaded=false;
 
+  function go(page){
+  if(page==="wallet" || page==="deposit"){
+    location.href="payment.html";
+    return;
+  }
+
+  if(!document.getElementById(page))return;
+
+  if(page!==currentPage){
+    pageHistory.push(page);
+    try{
+      history.pushState({boostoraPage:page},"","#"+page);
+    }catch(_){}
+  }
+
+  showPage(page);
+  }
 function showPage(page,scroll=true){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  const target=document.getElementById(page);if(!target)return;
