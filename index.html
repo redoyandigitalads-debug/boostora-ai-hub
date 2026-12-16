@@ -607,7 +607,7 @@ function setLanguage(lang) {
   localStorage.setItem("boostora_language", selected);
   document.documentElement.lang = selected;
 
-  const dictionary = selected === "bn" ? languageReverse : languageText;
+  const dictionary = selected === "bn" ? languageText : languageReverse;
 
   function translateElement(root) {
     const walker = document.createTreeWalker(
