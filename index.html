@@ -648,7 +648,7 @@ function setLanguage(lang) {
 
 function initializeLanguage() {
   const saved = localStorage.getItem("boostora_language");
-  const telegramLanguage = tg?.initDataUnsafe?.user?.language_code || "en";
+  const telegramLanguage = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code || "en";
 
   const initialLanguage = saved ||
     (telegramLanguage.toLowerCase().startsWith("bn") ? "bn" : "en");
