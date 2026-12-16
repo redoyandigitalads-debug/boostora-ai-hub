@@ -11,56 +11,46 @@
 :root{--bg:#06140e;--panel:#0d2117;--panel2:#122b1d;--green:#19e68c;--lime:#c5ff69;--text:#f2fff6;--muted:#8ba697;--border:rgba(119,255,174,.13)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif;padding-bottom:90px}
-button,input,select{font:inherit}
-button{cursor:pointer}
+button,input,select{font:inherit}button{cursor:pointer}
 .app{max-width:520px;margin:auto;padding:18px 16px}
 .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
-.brand{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{width:58px;height:58px;object-fit:contain;display:block;flex-shrink:0;filter:drop-shadow(0 0 9px #19e68c)}
 .brand-name{font-size:17px;font-weight:800;color:var(--lime)}
 .brand-sub{font-size:10px;color:var(--muted);margin-top:4px}
-.avatar{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#19e68c,#a6ff61);color:#052015;display:grid;place-items:center;font-weight:900}
-.page{display:none;animation:show .2s ease}
-.page.active{display:block}
+.avatar{width:40px;height:40px;flex-shrink:0;border-radius:14px;background:linear-gradient(135deg,#19e68c,#a6ff61);color:#052015;display:grid;place-items:center;font-weight:900}
+.page{display:none;animation:show .2s ease}.page.active{display:block}
 @keyframes show{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 .hello{font-size:14px;color:var(--muted)}
-h1{font-size:25px;margin:7px 0 20px}
-h2{font-size:19px;margin:25px 0 13px}
+h1{font-size:25px;margin:7px 0 20px}h2{font-size:19px;margin:25px 0 13px}
 .hero{padding:22px;border-radius:24px;background:linear-gradient(135deg,#123c27,#087b4c 65%,#0a3725);border:1px solid #a9ffc233;box-shadow:0 15px 40px #00d26e19;position:relative;overflow:hidden}
-.hero-label{font-size:12px;color:#c3f9d4}
-.hero-title{font-size:25px;font-weight:800;margin:12px 0 8px;line-height:1.3}
+.hero-label{font-size:12px;color:#c3f9d4}.hero-title{font-size:25px;font-weight:800;margin:12px 0 8px;line-height:1.3}
 .hero p{font-size:12px;color:#d0f5dd;line-height:1.6;margin:0 0 17px}
 .primary{border:0;border-radius:12px;padding:12px 17px;background:linear-gradient(110deg,var(--lime),var(--green));color:#062116;font-weight:800}
 .secondary{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:11px 15px;border-radius:11px;font-size:12px}
 .balance{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin-top:15px}
 .balance-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
-.amount{font-size:28px;font-weight:800;margin:12px 0}
-.actions{display:flex;gap:9px}
+.amount{font-size:28px;font-weight:800;margin:12px 0}.actions{display:flex;gap:9px}
 .section-head{display:flex;justify-content:space-between;align-items:center}
-.section-head h2{margin:25px 0 13px}
-.link{color:var(--green);font-size:12px;background:none;border:0}
+.section-head h2{margin:25px 0 13px}.link{color:var(--green);font-size:12px;background:none;border:0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .category,.service,.info-card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:15px;min-width:0}
 .category-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#164b30,#0c2c1c);display:grid;place-items:center;font-size:21px;margin-bottom:12px}
-.category strong{font-size:13px}
-.category small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.category strong{font-size:13px}.category small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 .page-title{font-size:24px;margin:12px 0 7px}
 .description{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:20px}
-.field{margin:15px 0}
-.field label{display:block;font-size:12px;color:#b8d4c4;margin-bottom:8px}
+.field{margin:15px 0}.field label{display:block;font-size:12px;color:#b8d4c4;margin-bottom:8px}
 .field input,.field select,.field textarea{width:100%;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);outline:none}
 .note{background:#17331f;border:1px solid #517b3d55;color:#c7e9b6;border-radius:13px;padding:13px;font-size:11px;line-height:1.7}
 .payment-option{display:flex;align-items:center;gap:12px;padding:15px;background:var(--panel);border:1px solid var(--border);border-radius:14px;margin:10px 0}
 .pay-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:white;font-weight:900}
-.bk{background:#d91d5c}
-.ng{background:#ed8c21}
+.bk{background:#d91d5c}.ng{background:#ed8c21}
 .list-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--border);font-size:13px}
 .muted{color:var(--muted);font-size:11px}
 .empty{text-align:center;padding:35px 15px;color:var(--muted);background:var(--panel);border-radius:17px}
 .bottom{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#091a11f5;backdrop-filter:blur(15px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 4px 17px;max-width:520px;margin:auto}
 .nav-btn{background:none;border:0;color:var(--muted);font-size:10px;min-width:55px}
-.nav-btn span{display:block;font-size:19px;margin-bottom:5px}
-.nav-btn.active{color:var(--green)}
+.nav-btn span{display:block;font-size:19px;margin-bottom:5px}.nav-btn.active{color:var(--green)}
 .footer{text-align:center;color:#668171;font-size:10px;padding:25px 0}
 .hidden{display:none!important}
 .shop-search,.smm-search{width:100%;padding:14px 15px;border-radius:12px;background:var(--panel);border:1px solid var(--border);color:var(--text);outline:none}
@@ -71,8 +61,7 @@ h2{font-size:19px;margin:25px 0 13px}
 .product-card{background:var(--panel);border:1px solid var(--border);border-radius:17px;overflow:hidden;min-width:0}
 .product-image{width:100%;height:125px;object-fit:cover;display:block;background:#164b30}
 .product-placeholder{height:125px;display:grid;place-items:center;font-size:35px;background:linear-gradient(135deg,#164b30,#0c2c1c)}
-.product-info{padding:12px}
-.product-category{font-size:10px;color:var(--green)}
+.product-info{padding:12px}.product-category{font-size:10px;color:var(--green)}
 .product-name{font-size:13px;font-weight:800;margin:7px 0;overflow-wrap:anywhere}
 .product-description{color:var(--muted);font-size:10px;line-height:1.5;min-height:30px;overflow-wrap:anywhere}
 .product-price,.price{color:var(--lime);font-size:15px;font-weight:900;margin-top:10px}
@@ -100,8 +89,6 @@ h2{font-size:19px;margin:25px 0 13px}
 .order-amount{color:var(--lime);font-weight:900}
 .orders-message{text-align:center;padding:26px 15px;color:var(--muted);background:var(--panel);border-radius:16px;font-size:12px;line-height:1.7}
 .orders-toolbar{display:flex;justify-content:flex-end;margin-bottom:12px}
-.platform-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:15px;text-align:center;cursor:pointer}
-.platform-icon{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto 8px}
 .smm-toolbar{display:flex;gap:9px;margin:15px 0;flex-wrap:wrap}
 .smm-toolbar .smm-search{flex:1;min-width:130px;margin:0}
 .smm-select{flex:1;min-width:125px;padding:13px;background:var(--panel);border:1px solid var(--border);border-radius:11px;color:white}
@@ -110,11 +97,11 @@ h2{font-size:19px;margin:25px 0 13px}
 .smm-service-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
 .smm-id{color:var(--lime);font-size:11px;font-weight:800}
 .smm-category{background:#173b29;color:#8cffbd;padding:5px 9px;border-radius:20px;font-size:10px}
-.smm-service-name{font-size:13px;font-weight:800;line-height:1.5;margin:8px 0}
+.smm-service-name{font-size:14px;font-weight:800;line-height:1.5;margin:8px 0}
 .smm-details{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
 .smm-detail{background:#07180f;padding:9px 5px;border-radius:9px;text-align:center}
 .smm-detail small{display:block;color:var(--muted);font-size:9px;margin-bottom:5px}
-.smm-detail strong{font-size:11px;color:var(--lime)}
+.smm-detail strong{font-size:12px;color:var(--lime)}
 .smm-order-btn{width:100%;padding:11px;border:0;border-radius:10px;background:linear-gradient(110deg,var(--lime),var(--green));color:#062116;font-weight:900}
 .smm-empty{padding:25px;text-align:center;background:var(--panel);border-radius:13px;color:var(--muted);font-size:12px}
 .smm-summary{padding:13px;background:#07180f;border-radius:12px;margin:12px 0;color:var(--lime);font-size:12px;line-height:1.8}
@@ -124,16 +111,7 @@ h2{font-size:19px;margin:25px 0 13px}
 .social-stat{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.6}
 .help-card{background:linear-gradient(135deg,#123c27,#0d2117);border:1px solid var(--border);border-radius:18px;padding:17px;margin-top:15px}
 .support-contact{display:flex;align-items:center;gap:12px;padding:16px;border-radius:14px;color:inherit;text-decoration:none;border:1px solid var(--border)}
-.chat-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:13px;margin:12px 0;max-height:340px;overflow:auto}
 .page-back{display:inline-flex;align-items:center;gap:8px;margin:2px 0 12px;padding:9px 14px;background:#10291c;color:var(--text);font-size:13px;font-weight:700}
-@media(max-width:370px){.grid{gap:8px}.product-info{padding:9px}.product-buttons{flex-direction:column}}
-body.light-mode{--bg:#eef7f1;--panel:#ffffff;--panel2:#e3f2e9;--text:#10251a;--muted:#587363;--border:rgba(20,110,65,.18);background:var(--bg);color:var(--text)}
-body.light-mode .bottom{background:#f4fbf6}
-body.light-mode .smm-detail{background:#edf7f0}
-body.light-mode .social-form input{background:#f7fcf8;color:#10251a}
-body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
-.app:has(#social.active){max-width:980px}
-#social .page-title{font-size:26px}
 .smm-head-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .smm-tools-right{display:flex;align-items:center;gap:8px}
 .smm-mini-select{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:10px}
@@ -154,15 +132,20 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
 .smm-panel-box{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:15px;margin-top:12px}
 .smm-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .smm-rate-note{font-size:11px;color:var(--muted);line-height:1.7;margin:7px 0}
-.smm-service{border-radius:13px}
-.smm-service-name{font-size:14px}
-.smm-detail strong{font-size:12px}
 .smm-floating{position:fixed;bottom:86px;z-index:30;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:white;text-decoration:none;font-size:21px;font-weight:900;box-shadow:0 8px 25px #0008;border:2px solid #ffffff22}
 .smm-floating.tg{left:14px;background:#229ed9}
 .smm-floating.wa{right:14px;background:#20b85a}
 .smm-floating img{width:25px;height:25px;object-fit:contain;display:block}
 @media(max-width:600px){.app:has(#social.active){padding:13px 12px}.smm-platform-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.smm-platform{padding:10px 3px}.smm-field-grid{grid-template-columns:1fr}.smm-stats{gap:8px}.smm-stat-card{padding:11px}.smm-stat-value{font-size:16px}}
 @media(min-width:601px){#social .smm-service-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){.grid{gap:8px}.product-info{padding:9px}.product-buttons{flex-direction:column}}
+body.light-mode{--bg:#eef7f1;--panel:#fff;--panel2:#e3f2e9;--text:#10251a;--muted:#587363;--border:rgba(20,110,65,.18);background:var(--bg);color:var(--text)}
+body.light-mode .bottom{background:#f4fbf6}
+body.light-mode .smm-detail{background:#edf7f0}
+body.light-mode .social-form input{background:#f7fcf8;color:#10251a}
+body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
+.app:has(#social.active){max-width:980px}
+#social .page-title{font-size:26px}
 </style>
 </head>
 <body>
@@ -170,16 +153,23 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
 <header class="topbar">
  <div class="brand">
   <button class="secondary" type="button" aria-label="Open menu" onclick="toggleSmmMenu()" style="padding:9px 11px;font-size:18px">☰</button>
-  <img class="logo" src="assets/boostora-logo.png" alt="Boostora AI Hub Logo">
+  <img class="logo" src="https://raw.githubusercontent.com/redoyandigitalads-debug/boostora-ai-hub/main/file_0000000005b882119c16bd90b717179c.png" alt="Boostora AI Hub Logo">
   <div><div class="brand-name">Boostora AI Hub</div><div class="brand-sub">YOUR DIGITAL SERVICE HUB</div></div>
- </div><div class="smm-tools-right"><button class="secondary" type="button" onclick="toggleThemeMode()" title="Toggle light/dark mode">☼</button><span class="smm-mini-select" aria-label="Display currency">USD $</span><div class="avatar" id="avatar" onclick="go('profile')" role="button" aria-label="Profile">B</div></div>
+ </div>
+ <div class="smm-tools-right">
+  <button class="secondary" type="button" onclick="toggleThemeMode()" title="Toggle light/dark mode">☼</button>
+  <span class="smm-mini-select">USD $</span>
+  <div class="avatar" id="avatar" onclick="go('profile')" role="button">B</div>
+ </div>
 </header>
+
 <div id="smmQuickMenu" class="smm-panel-box hidden" style="margin:-12px 0 16px">
  <button class="secondary" style="margin:3px" onclick="go('home');toggleSmmMenu(true)">Home</button>
  <button class="secondary" style="margin:3px" onclick="go('services');toggleSmmMenu(true)">Services</button>
  <button class="secondary" style="margin:3px" onclick="go('orders');toggleSmmMenu(true)">My Orders</button>
  <button class="secondary" style="margin:3px" onclick="go('wallet');toggleSmmMenu(true)">Wallet</button>
 </div>
+
 <section class="page active" id="home">
  <div class="hello">Welcome back,</div><h1 id="welcome">Welcome to Boostora 👋</h1>
  <div class="hero"><div class="hero-label">YOUR DIGITAL WORLD</div><div class="hero-title" id="homeBannerTitle">Everything you need,<br>in one hub.</div><p id="homeBannerText">Explore digital tools and services in one simple place.</p><button class="primary" onclick="go('services')">Explore Services →</button></div>
@@ -193,6 +183,7 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
  </div>
  <div class="section-head"><h2>Featured Services</h2><button class="link" onclick="go('services')">See all →</button></div><div class="grid" id="featuredProducts"><div class="loading-box">Loading featured products...</div></div>
 </section>
+
 <section class="page" id="services">
  <div class="page-title">Our Services</div><div class="description">Explore digital services available at Boostora AI Hub.</div>
  <input class="shop-search" id="productSearch" type="search" placeholder="⌕ Search products..." oninput="renderShop()">
@@ -200,10 +191,11 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
  <div class="grid" id="serviceProducts"><div class="loading-box">Loading products...</div></div>
  <div class="note" style="margin-top:16px">নতুন পণ্য Admin Panel থেকে যোগ করা হলে এখানে দেখা যাবে।</div>
 </section>
+
 <section class="page" id="social">
  <div class="smm-head-tools">
   <div><div class="page-title">Social Media Panel</div><div class="description" style="margin:4px 0 0">Choose a platform, find a service and place your order.</div></div>
-  <div class="smm-tools-right"><select class="smm-mini-select" id="smmCurrency" aria-label="Currency"><option value="USD">USD $</option></select><button class="secondary" onclick="go('profile')">◎ Profile</button></div>
+  <div class="smm-tools-right"><select class="smm-mini-select" id="smmCurrency"><option value="USD">USD $</option></select><button class="secondary" onclick="go('profile')">◎ Profile</button></div>
  </div>
  <div class="smm-stats">
   <div class="smm-stat-card"><div class="smm-stat-icon">▤</div><div><div class="smm-stat-label">TOTAL ORDERS</div><div class="smm-stat-value" id="smmTotalOrders">—</div></div></div>
@@ -258,8 +250,10 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
  <div class="help-card"><strong>🎬 Help Video</strong><p class="muted">অর্ডার করার নিয়ম ভিডিওতে দেখো।</p><a id="helpVideoLink" href="#" target="_blank" rel="noopener" style="color:var(--lime)">ভিডিও দেখুন →</a></div>
  <button class="secondary" style="width:100%;margin-top:14px" onclick="go('orders');loadMyOrders(true)">▤ My Order History</button>
 </section>
+
 <section class="page" id="aiTools"><div class="page-title">AI Tools</div><div class="description">৩ দিন, ৭ দিন, ১৫ দিন, ৩০ দিন, ১ বছর ও Lifetime মেয়াদের প্ল্যান Admin Panel থেকে যোগ করা যাবে।</div><div class="grid" id="aiPlanList"><div class="loading-box">Loading...</div></div></section>
 <section class="page" id="vpn"><div class="page-title">VPN Services</div><div class="description">৩ দিন, ৭ দিন, ১৫ দিন, ৩০ দিন, ১ বছর ও Lifetime মেয়াদের প্ল্যান Admin Panel থেকে যোগ করা যাবে।</div><div class="grid" id="vpnPlanList"><div class="loading-box">Loading...</div></div></section>
+
 <section class="page" id="wallet">
  <div class="page-title">My Wallet</div><div class="description">Manage your deposits and payment information.</div>
  <div class="balance"><div class="balance-top"><span>AVAILABLE BALANCE</span><span>৳</span></div><div class="amount">৳ 0.00</div><div class="muted">Demo balance — real balance is not connected.</div></div>
@@ -284,23 +278,35 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
   <a class="support-contact" id="whatsappSupportLink" href="#" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp" width="32" height="32"><span style="flex:1"><strong>WhatsApp Support</strong><small id="whatsappSupportHint" style="display:block">নম্বর শীঘ্রই যোগ করা হবে</small></span>→</a>
  </div><div class="description" style="margin-top:12px">যোগাযোগের লিংক Admin Panel থেকে আপডেট করা হবে।</div>
 </section>
+
 <div class="footer">BOOSTORA AI HUB · DIGITAL SERVICES</div>
 </div>
+
 <nav class="bottom">
- <button class="nav-btn active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button><button class="nav-btn" data-page="services" onclick="go('services')"><span>▦</span>Services</button><button class="nav-btn" data-page="wallet" onclick="go('wallet')"><span>◈</span>Wallet</button><button class="nav-btn" data-page="orders" onclick="go('orders')"><span>▤</span>Orders</button><button class="nav-btn" data-page="profile" onclick="go('profile')"><span>◎</span>Profile</button>
+ <button class="nav-btn active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button>
+ <button class="nav-btn" data-page="services" onclick="go('services')"><span>▦</span>Services</button>
+ <button class="nav-btn" data-page="wallet" onclick="go('wallet')"><span>◈</span>Wallet</button>
+ <button class="nav-btn" data-page="orders" onclick="go('orders')"><span>▤</span>Orders</button>
+ <button class="nav-btn" data-page="profile" onclick="go('profile')"><span>◎</span>Profile</button>
 </nav>
-<a class="smm-floating tg" id="floatingTelegram" href="#" target="_blank" rel="noopener" aria-label="Telegram Support"><img src="https://cdn.simpleicons.org/telegram/FFFFFF" alt="Telegram"></a><a class="smm-floating wa" id="floatingWhatsApp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp Support">◉</a>
+
+<a class="smm-floating tg" id="floatingTelegram" href="#" target="_blank" rel="noopener" aria-label="Telegram Support"><img src="https://cdn.simpleicons.org/telegram/FFFFFF" alt="Telegram"></a>
+<a class="smm-floating wa" id="floatingWhatsApp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp Support"><img src="https://cdn.simpleicons.org/whatsapp/FFFFFF" alt="WhatsApp"></a>
+
 <div class="product-modal" id="productModal" onclick="if(event.target===this)closeProductModal()"><div class="modal-content"><button class="modal-close" onclick="closeProductModal()">✕ Close</button><div id="modalProductContent"></div></div></div>
+
 <script>
 const SUPABASE_URL="https://ytqymmayhzgdzqvbmfxy.supabase.co";
 const SUPABASE_KEY="sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
+
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function money(v){return Number(v||0).toLocaleString("en-BD",{maximumFractionDigits:2});}
 let currentPage="home",pageHistory=["home"],allProducts=[],visibleProducts=[],selectedCategory="All";
-let socialServices=[],selectedSocial=null,selectedPlatformName="All",ordersLoading=false,ordersLoadedAt=0,plansLoading={},usdBdtRate=120;
+let socialServices=[],selectedSocial=null,selectedPlatformName="All",ordersLoading=false,ordersLoadedAt=0,plansLoading={},usdBdtRate=120,socialLoaded=false;
+
 function showPage(page,scroll=true){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
  const target=document.getElementById(page);if(!target)return;
@@ -308,6 +314,12 @@ function showPage(page,scroll=true){
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  if(tg?.BackButton){if(page==="home")tg.BackButton.hide();else tg.BackButton.show();}
  if(page==="orders")loadMyOrders();
+ /* FIX: Social Media page প্রথমবার খুললেই সার্ভিস লোড */
+ if(page==="social"&&!socialLoaded){
+  socialLoaded=true;
+  const allBtn=document.querySelector('#platformGrid .smm-platform');
+  selectPlatform("All",allBtn);
+ }
  if(scroll)window.scrollTo({top:0,behavior:"smooth"});
 }
 function go(page){if(!document.getElementById(page))return;if(page!==currentPage){pageHistory.push(page);try{history.pushState({boostoraPage:page},"","#"+page);}catch(_){}}showPage(page);}
@@ -317,23 +329,49 @@ try{history.replaceState({boostoraPage:"home"},"",location.pathname+location.sea
 window.addEventListener("popstate",e=>{if(pageHistory.length>1)pageHistory.pop();const p=e.state?.boostoraPage||pageHistory[pageHistory.length-1]||"home";while(pageHistory.length>1&&pageHistory[pageHistory.length-1]!==p)pageHistory.pop();if(pageHistory[pageHistory.length-1]!==p)pageHistory=[p];showPage(p);});
 if(tg?.BackButton){try{tg.BackButton.onClick(goBack);}catch(_){}tg.BackButton.hide();}
 if(tg?.initDataUnsafe?.user){const u=tg.initDataUnsafe.user,n=u.first_name||"User";document.getElementById("welcome").textContent="Welcome, "+n+" 👋";document.getElementById("profileName").textContent=n;document.getElementById("profileId").textContent=u.id||"Connected";document.getElementById("avatar").textContent=n.charAt(0).toUpperCase();}
+
 async function loadProducts(){
  const featured=document.getElementById("featuredProducts"),services=document.getElementById("serviceProducts");
- try{const {data,error}=await db.from("products").select("id,name,description,price,category,image_url,created_at").eq("is_active",true).order("created_at",{ascending:false});if(error)throw error;allProducts=data||[];buildCategoryFilters();renderFeatured();renderShop();}
- catch(e){const m=escapeHTML(e.message||"Unknown error");featured.innerHTML='<div class="loading-box">Products load হয়নি।</div>';services.innerHTML='<div class="loading-box">Supabase error: '+m+'</div>';}
+ try{
+  const {data,error}=await db.from("products").select("id,name,description,price,category,image_url,created_at").eq("is_active",true).order("created_at",{ascending:false});
+  if(error)throw error;allProducts=data||[];buildCategoryFilters();renderFeatured();renderShop();
+ }catch(e){const m=escapeHTML(e.message||"Unknown error");featured.innerHTML='<div class="loading-box">Products load হয়নি।</div>';services.innerHTML='<div class="loading-box">Supabase error: '+m+'</div>';}
 }
-function buildCategoryFilters(){const box=document.getElementById("categoryFilters"),cats=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];box.innerHTML='<button class="filter-btn active" data-category="All">All</button>';cats.forEach(c=>{const b=document.createElement("button");b.className="filter-btn";b.dataset.category=c;b.textContent=c;box.appendChild(b);});box.querySelectorAll(".filter-btn").forEach(b=>b.addEventListener("click",()=>{selectedCategory=b.dataset.category;box.querySelectorAll(".filter-btn").forEach(x=>x.classList.toggle("active",x===b));renderShop();}));}
+function buildCategoryFilters(){
+ const box=document.getElementById("categoryFilters"),cats=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
+ box.innerHTML='<button class="filter-btn active" data-category="All">All</button>';
+ cats.forEach(c=>{const b=document.createElement("button");b.className="filter-btn";b.dataset.category=c;b.textContent=c;box.appendChild(b);});
+ box.querySelectorAll(".filter-btn").forEach(b=>b.addEventListener("click",()=>{selectedCategory=b.dataset.category;box.querySelectorAll(".filter-btn").forEach(x=>x.classList.toggle("active",x===b));renderShop();}));
+}
 function openCategory(category){go("services");selectedCategory=category;document.querySelectorAll("#categoryFilters .filter-btn").forEach(b=>b.classList.toggle("active",b.dataset.category===category));renderShop();}
-function productCard(p,i){const img=p.image_url?'<img class="product-image" src="'+escapeHTML(p.image_url)+'" alt="'+escapeHTML(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="product-placeholder">✨</div>';return `<article class="product-card">${img}<div class="product-info"><div class="product-category">${escapeHTML(p.category||"Digital Service")}</div><div class="product-name">${escapeHTML(p.name)}</div><div class="product-description">${escapeHTML((p.description||"Premium digital service").slice(0,75))}</div><div class="product-price">৳ ${money(p.price)}</div><div class="product-buttons"><button class="details-button" data-action="details" data-index="${i}">Details</button><button class="order-button" data-action="buy" data-index="${i}">Buy Now</button></div></div></article>`;}
+function productCard(p,i){
+ const img=p.image_url?'<img class="product-image" src="'+escapeHTML(p.image_url)+'" alt="'+escapeHTML(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="product-placeholder">✨</div>';
+ return `<article class="product-card">${img}<div class="product-info"><div class="product-category">${escapeHTML(p.category||"Digital Service")}</div><div class="product-name">${escapeHTML(p.name)}</div><div class="product-description">${escapeHTML((p.description||"Premium digital service").slice(0,75))}</div><div class="product-price">৳ ${money(p.price)}</div><div class="product-buttons"><button class="details-button" data-action="details" data-index="${i}">Details</button><button class="order-button" data-action="buy" data-index="${i}">Buy Now</button></div></div></article>`;
+}
 function bindProductButtons(box,items){box.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{const p=items[Number(b.dataset.index)];if(!p)return;if(b.dataset.action==="details")showProductDetails(p);else buyProduct(p);}));}
 function renderFeatured(){const box=document.getElementById("featuredProducts"),items=allProducts.slice(0,4);if(!items.length){box.innerHTML='<div class="empty-products">এখনো কোনো পণ্য যোগ করা হয়নি।</div>';return;}box.innerHTML=items.map(productCard).join("");bindProductButtons(box,items);}
-function renderShop(){const box=document.getElementById("serviceProducts"),search=(document.getElementById("productSearch").value||"").toLowerCase().trim();visibleProducts=allProducts.filter(p=>(selectedCategory==="All"||String(p.category||"").toLowerCase()===selectedCategory.toLowerCase())&&[p.name,p.description,p.category].some(v=>String(v||"").toLowerCase().includes(search)));if(!visibleProducts.length){box.innerHTML='<div class="empty-products">কোনো পণ্য পাওয়া যায়নি।</div>';return;}box.innerHTML=visibleProducts.map(productCard).join("");bindProductButtons(box,visibleProducts);}
-function showProductDetails(p){const image=p.image_url?'<img class="modal-image" src="'+escapeHTML(p.image_url)+'" alt="'+escapeHTML(p.name)+'">':'<div class="product-placeholder" style="border-radius:13px;margin-top:12px">✨</div>';document.getElementById("modalProductContent").innerHTML=`${image}<div class="product-category">${escapeHTML(p.category||"Digital Service")}</div><h2>${escapeHTML(p.name)}</h2><div class="description">${escapeHTML(p.description||"Premium digital service")}</div><div class="product-price">৳ ${money(p.price)}</div><button class="primary" style="width:100%;margin-top:15px" id="modalBuyButton">Buy Now →</button>`;document.getElementById("modalBuyButton").onclick=()=>buyProduct(p);document.getElementById("productModal").classList.add("show");}
+function renderShop(){
+ const box=document.getElementById("serviceProducts"),search=(document.getElementById("productSearch").value||"").toLowerCase().trim();
+ visibleProducts=allProducts.filter(p=>(selectedCategory==="All"||String(p.category||"").toLowerCase()===selectedCategory.toLowerCase())&&[p.name,p.description,p.category].some(v=>String(v||"").toLowerCase().includes(search)));
+ if(!visibleProducts.length){box.innerHTML='<div class="empty-products">কোনো পণ্য পাওয়া যায়নি।</div>';return;}
+ box.innerHTML=visibleProducts.map(productCard).join("");bindProductButtons(box,visibleProducts);
+}
+function showProductDetails(p){
+ const image=p.image_url?'<img class="modal-image" src="'+escapeHTML(p.image_url)+'" alt="'+escapeHTML(p.name)+'">':'<div class="product-placeholder" style="border-radius:13px;margin-top:12px">✨</div>';
+ document.getElementById("modalProductContent").innerHTML=`${image}<div class="product-category">${escapeHTML(p.category||"Digital Service")}</div><h2>${escapeHTML(p.name)}</h2><div class="description">${escapeHTML(p.description||"Premium digital service")}</div><div class="product-price">৳ ${money(p.price)}</div><button class="primary" style="width:100%;margin-top:15px" id="modalBuyButton">Buy Now →</button>`;
+ document.getElementById("modalBuyButton").onclick=()=>buyProduct(p);document.getElementById("productModal").classList.add("show");
+}
 function closeProductModal(){document.getElementById("productModal").classList.remove("show");}
 function buyProduct(p){if(!p?.id){alert("পণ্যটি পাওয়া যায়নি।");return;}closeProductModal();const url="https://t.me/BoostoraAIHubBot?start="+encodeURIComponent("product_"+p.id);if(tg?.openTelegramLink)tg.openTelegramLink(url);else location.href=url;}
+
 const edgeUrl=SUPABASE_URL+"/functions/v1/quick-handler";
 function telegramReady(){return !!(tg&&tg.initData);}
-async function callEdge(action,extra={}){if(!telegramReady())throw new Error("Telegram Mini App-এর ভেতর থেকে খুলে আবার চেষ্টা করো।");const r=await fetch(edgeUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action,initData:tg.initData,...extra})});let d;try{d=await r.json();}catch(_){throw new Error("সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।");}if(!r.ok||!d.ok)throw new Error(d.error||"Request failed");return d;}
+async function callEdge(action,extra={}){
+ if(!telegramReady())throw new Error("Telegram Mini App-এর ভেতর থেকে খুলে আবার চেষ্টা করো।");
+ const r=await fetch(edgeUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action,initData:tg.initData,...extra})});
+ let d;try{d=await r.json();}catch(_){throw new Error("সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।");}
+ if(!r.ok||!d.ok)throw new Error(d.error||"Request failed");return d;
+}
 function toggleSmmMenu(forceClose=false){const m=document.getElementById("smmQuickMenu");if(!m)return;if(forceClose)m.classList.add("hidden");else m.classList.toggle("hidden");}
 function toggleThemeMode(){document.body.classList.toggle("light-mode");}
 function usd(v){return "$"+Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4});}
@@ -344,10 +382,6 @@ function showSmmTab(tab){
   document.getElementById("smmTab"+({new:"New",funds:"Funds",rules:"Rules"}[k])).classList.toggle("active",k===tab);
  });
 }
-function setSmmPlatformActive(platform){
- document.querySelectorAll(".smm-platform").forEach(b=>b.classList.toggle("active",b.textContent.trim().toLowerCase().includes(platform.toLowerCase()) || (platform==="All"&&b.textContent.includes("All"))));
-}
-function backToPlatforms(){selectedSocial=null;document.getElementById("socialOrderArea").classList.add("hidden");}
 async function selectPlatform(platform,button){
  selectedPlatformName=platform;selectedSocial=null;showSmmTab("new");
  document.querySelectorAll(".smm-platform").forEach(b=>b.classList.remove("active"));if(button)button.classList.add("active");
@@ -393,11 +427,11 @@ function calculateSocialCharge(){
  document.getElementById("socialCharge").value=bdt(total*usdBdtRate);
 }
 async function submitSocialOrder(){
- const msg=document.getElementById("socialOrderMsg");
- msg.textContent="এই অর্ডার ব্যবস্থা এখন চালু করা হয়নি। এখানে শুধু বৈধ বিজ্ঞাপন, কনটেন্ট তৈরি, ডিজাইন ও অ্যানালিটিক্স সেবা যোগ করা যাবে।";
+ document.getElementById("socialOrderMsg").textContent="এই অর্ডার ব্যবস্থা এখন চালু করা হয়নি। এখানে শুধু বৈধ বিজ্ঞাপন, কনটেন্ট তৈরি, ডিজাইন ও অ্যানালিটিক্স সেবা যোগ করা যাবে।";
 }
 async function loadPlans(category){
- const id=category==="AI Tools"?"aiPlanList":"vpnPlanList",box=document.getElementById(id);if(!box)return;if(plansLoading[category])return;plansLoading[category]=true;box.innerHTML='<div class="loading-box">Loading...</div>';
+ const id=category==="AI Tools"?"aiPlanList":"vpnPlanList",box=document.getElementById(id);if(!box||plansLoading[category])return;
+ plansLoading[category]=true;box.innerHTML='<div class="loading-box">Loading...</div>';
  try{
   const {data,error}=await db.from("service_plans").select("id,category,product_name,duration,price,description,image_url,created_at").eq("is_active",true).eq("category",category).order("created_at",{ascending:false});
   if(error)throw error;
@@ -411,12 +445,15 @@ async function submitPlanOrder(planId){try{const d=await callEdge("create_plan_o
 function formatOrderDate(v){try{return new Date(v).toLocaleString("en-BD",{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}catch(_){return String(v||"");}}
 function statusLabel(s){const labels={pending:"Pending",processing:"Processing",in_progress:"In Progress",paid:"Paid",completed:"Completed",partial:"Partial",canceled:"Canceled",cancelled:"Canceled"};return labels[String(s||"pending").toLowerCase()]||String(s||"Pending");}
 async function loadMyOrders(force=false){
- const box=document.getElementById("myOrdersList"),button=document.getElementById("refreshOrdersButton");if(!box||ordersLoading)return;if(!force&&ordersLoadedAt&&Date.now()-ordersLoadedAt<15000)return;
+ const box=document.getElementById("myOrdersList"),button=document.getElementById("refreshOrdersButton");
+ if(!box||ordersLoading)return;if(!force&&ordersLoadedAt&&Date.now()-ordersLoadedAt<15000)return;
  if(!telegramReady()){box.innerHTML='<div class="orders-message">অর্ডার দেখতে Telegram-এর ভেতর থেকে Boostora AI Hub Mini App খুলুন।</div>';return;}
  ordersLoading=true;if(button)button.disabled=true;box.innerHTML='<div class="orders-message">📦 তোমার অর্ডার খোঁজা হচ্ছে...</div>';
  try{
-  const r=await fetch(edgeUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"get_orders",initData:tg.initData})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"অর্ডার লোড করা যায়নি।");
-  const rows=Array.isArray(d.orders)?d.orders:[];ordersLoadedAt=Date.now();const smmCount=document.getElementById("smmTotalOrders");if(smmCount)smmCount.textContent=String(rows.length);
+  const r=await fetch(edgeUrl,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"get_orders",initData:tg.initData})});
+  const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"অর্ডার লোড করা যায়নি।");
+  const rows=Array.isArray(d.orders)?d.orders:[];ordersLoadedAt=Date.now();
+  const smmCount=document.getElementById("smmTotalOrders");if(smmCount)smmCount.textContent=String(rows.length);
   if(!rows.length){box.innerHTML='<div class="orders-message">📦<h3>No orders yet</h3><p>তুমি অর্ডার করলে এখানে দেখা যাবে।</p><button class="primary" onclick="go(\'services\')">Browse Services</button></div>';return;}
   box.innerHTML=rows.map(o=>{const s=String(o.status||"pending").toLowerCase();return `<article class="order-card"><div class="order-top"><span class="order-id">Order #${escapeHTML(o.id)}</span><span class="order-status ${escapeHTML(s)}">${escapeHTML(statusLabel(s))}</span></div><div class="order-product">${escapeHTML(o.product_name||"Product")}</div><div class="order-meta"><span>Amount</span><span class="order-amount">৳ ${money(o.amount)}</span></div><div class="order-meta"><span>Order date</span><span>${escapeHTML(formatOrderDate(o.created_at))}</span></div></article>`;}).join("");
  }catch(e){box.innerHTML='<div class="orders-message">অর্ডার লোড করা যায়নি।<br>'+escapeHTML(e.message)+'<br><button class="primary" style="margin-top:12px" onclick="loadMyOrders(true)">আবার চেষ্টা করো</button></div>';}
@@ -428,18 +465,29 @@ function setSupportContact(id,hintId,value,emptyText){
  else{a.href="#";a.style.opacity=".62";a.style.pointerEvents="none";a.setAttribute("aria-disabled","true");hint.textContent=emptyText;}
 }
 async function loadShopSettings(){
- try{const {data,error}=await db.from("shop_settings").select("setting_key,setting_value");if(error)throw error;const x=Object.fromEntries((data||[]).map(v=>[v.setting_key,v.setting_value]));if(x.home_banner_title)document.getElementById("homeBannerTitle").textContent=x.home_banner_title;if(x.home_banner_text)document.getElementById("homeBannerText").textContent=x.home_banner_text;
- const link=document.getElementById("helpVideoLink");if(x.help_video_url){link.href=x.help_video_url;link.style.display="inline";}else{link.href="#";link.textContent="ভিডিও শীঘ্রই যোগ করা হবে";}
- setSupportContact("telegramSupportLink","telegramSupportHint",x.support_telegram_url,"Telegram লিংক শীঘ্রই যোগ করা হবে");setSupportContact("whatsappSupportLink","whatsappSupportHint",x.support_whatsapp_url,"WhatsApp নম্বর শীঘ্রই যোগ করা হবে");
- if(x.usd_bdt_rate&&Number(x.usd_bdt_rate)>0)usdBdtRate=Number(x.usd_bdt_rate);
- const tgFloat=document.getElementById("floatingTelegram"),waFloat=document.getElementById("floatingWhatsApp");
- if(tgFloat&&x.support_telegram_url&&/^https:\/\//i.test(x.support_telegram_url))tgFloat.href=x.support_telegram_url;else if(tgFloat)tgFloat.style.display="none";
- if(waFloat&&x.support_whatsapp_url&&/^https:\/\//i.test(x.support_whatsapp_url))waFloat.href=x.support_whatsapp_url;else if(waFloat)waFloat.style.display="none";
- document.getElementById("smmRateText").textContent="Prices shown in USD · Admin rate: $1 = "+bdt(usdBdtRate);
+ try{
+  const {data,error}=await db.from("shop_settings").select("setting_key,setting_value");if(error)throw error;
+  const x=Object.fromEntries((data||[]).map(v=>[v.setting_key,v.setting_value]));
+  if(x.home_banner_title)document.getElementById("homeBannerTitle").textContent=x.home_banner_title;
+  if(x.home_banner_text)document.getElementById("homeBannerText").textContent=x.home_banner_text;
+  const link=document.getElementById("helpVideoLink");
+  if(x.help_video_url){link.href=x.help_video_url;link.style.display="inline";}else{link.href="#";link.textContent="ভিডিও শীঘ্রই যোগ করা হবে";}
+  setSupportContact("telegramSupportLink","telegramSupportHint",x.support_telegram_url,"Telegram লিংক শীঘ্রই যোগ করা হবে");
+  setSupportContact("whatsappSupportLink","whatsappSupportHint",x.support_whatsapp_url,"WhatsApp নম্বর শীঘ্রই যোগ করা হবে");
+  if(x.usd_bdt_rate&&Number(x.usd_bdt_rate)>0)usdBdtRate=Number(x.usd_bdt_rate);
+  const tgFloat=document.getElementById("floatingTelegram"),waFloat=document.getElementById("floatingWhatsApp");
+  if(tgFloat&&x.support_telegram_url&&/^https:\/\//i.test(x.support_telegram_url))tgFloat.href=x.support_telegram_url;else if(tgFloat)tgFloat.style.display="none";
+  if(waFloat&&x.support_whatsapp_url&&/^https:\/\//i.test(x.support_whatsapp_url))waFloat.href=x.support_whatsapp_url;else if(waFloat)waFloat.style.display="none";
+  document.getElementById("smmRateText").textContent="Prices shown in USD · Admin rate: $1 = "+bdt(usdBdtRate);
  }catch(e){console.warn("Shop settings:",e.message);}
 }
-function demoSubmit(){const amount=document.getElementById("amount").value,trx=document.getElementById("trx").value.trim();if(!amount||Number(amount)<=0||!trx){alert("Amount এবং Transaction ID লিখুন।");return;}alert("এটি Demo Form। কোনো পেমেন্ট রিকোয়েস্ট জমা হয়নি।");}
-loadProducts();loadShopSettings();
+function demoSubmit(){
+ const amount=document.getElementById("amount").value,trx=document.getElementById("trx").value.trim();
+ if(!amount||Number(amount)<=0||!trx){alert("Amount এবং Transaction ID লিখুন।");return;}
+ alert("এটি Demo Form। কোনো পেমেন্ট রিকোয়েস্ট জমা হয়নি।");
+}
+loadProducts();
+loadShopSettings();
 </script>
 </body>
-</html>
+   </html>
