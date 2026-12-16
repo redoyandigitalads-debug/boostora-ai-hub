@@ -1,1 +1,219 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06140e">
+<title>Boostora AI Hub - Payment Center</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#06140e;color:#eafff1;font-family:Arial,sans-serif;padding:18px}
+.wrap{max-width:520px;margin:auto}
+.header{display:flex;align-items:center;gap:12px;margin:12px 0 24px}
+.logo{width:48px;height:48px;border-radius:50%;object-fit:cover}
+h2{margin:0;font-size:21px}
+.sub{color:#91aa9a;font-size:13px;margin-top:5px}
+.card{background:#10251a;border:1px solid #214832;border-radius:17px;padding:17px;margin-bottom:15px}
+h3{margin:0 0 14px;font-size:17px}
+label{display:block;color:#b8d5c1;font-size:13px;margin:13px 0 7px}
+input,select{width:100%;padding:14px;border-radius:10px;border:1px solid #315b40;background:#07180e;color:white;font-size:15px;outline:none}
+button{width:100%;padding:14px;border:0;border-radius:11px;background:#36d477;color:#052010;font-weight:bold;font-size:15px;margin-top:15px}
+button:disabled{opacity:.5}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.method button{background:#173524;color:#d8ffe5;border:1px solid #315b40;margin:0}
+.method button.active{background:#36d477;color:#052010}
+.info{background:#07180e;padding:13px;border-radius:10px;color:#c8e8d2;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.muted{color:#91aa9a;font-size:12px;line-height:1.6}
+#message{font-size:13px;line-height:1.6;margin-top:12px;white-space:pre-wrap}
+.history{border-top:1px solid #254632;padding:12px 0;font-size:13px;line-height:1.7}
+.green{color:#65e69b}.yellow{color:#ffd36a}.red{color:#ff8585}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <img class="logo" src="https://raw.githubusercontent.com/redoyandigitalads-debug/boostora-ai-hub/main/file_0000000005b882119c16bd90b717179c.png">
+    <div>
+      <h2>Payment Center</h2>
+      <div class="sub">Boostora AI Hub • নিরাপদ পেমেন্ট</div>
+    </div>
+  </div>
 
+  <div class="card">
+    <h3>Wallet Balance</h3>
+    <div style="font-size:28px;font-weight:bold" id="balance">$0.00</div>
+    <div class="muted">Your wallet balance in USD</div>
+  </div>
+
+  <div class="card">
+    <h3>পেমেন্ট পদ্ধতি</h3>
+    <div class="method">
+      <button type="button" class="active" data-method="bkash">bKash</button>
+      <button type="button" data-method="nagad">Nagad</button>
+      <button type="button" data-method="binance">Binance</button>
+    </div>
+    <div class="info" id="instructions" style="margin-top:14px">পেমেন্ট তথ্য লোড হচ্ছে...</div>
+
+    <label>কত টাকা/ডলার জমা দেবে?</label>
+    <input id="amount" type="number" min="1" step="0.01" placeholder="Amount">
+
+    <div class="muted" id="currencyNote">bKash/Nagad-এর জন্য BDT দিতে হবে।</div>
+
+    <label>Transaction ID / Reference</label>
+    <input id="reference" type="text" maxlength="120" placeholder="পেমেন্টের Transaction ID">
+
+    <button id="submitBtn" type="button">Submit Deposit Request</button>
+    <div id="message"></div>
+  </div>
+
+  <div class="card">
+    <h3>Deposit History</h3>
+    <div id="history" class="muted">History লোড হচ্ছে...</div>
+  </div>
+
+  <button type="button" style="background:#173524;color:white" onclick="history.back()">← Back to Shop</button>
+</div>
+
+<script>
+const ENDPOINT="https://ytqymmayhzgdzqvbmfxy.supabase.co/functions/v1/clever-endpoint";
+const PUBLIC_KEY="sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
+
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+const initData=tg?.initData || "";
+let method="bkash";
+let settings={};
+
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Number(n||0).toFixed(2);
+
+async function api(action,extra={}){
+  if(!initData) throw new Error("Telegram Mini App-এর ভিতর থেকে Payment Page খুলুন।");
+  const response=await fetch(ENDPOINT,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":PUBLIC_KEY,
+      "x-telegram-init-data":initData
+    },
+    body:JSON.stringify({action,...extra})
+  });
+  const result=await response.json();
+  if(!response.ok || result.error) throw new Error(result.error||result.message||"Request failed");
+  return result;
+}
+
+function showMessage(message,type=""){
+  $("message").className=type;
+  $("message").textContent=message;
+}
+
+function renderInstructions(){
+  const s=settings;
+  let html="";
+  if(method==="bkash"){
+    html="<b>bKash Payment</b><br>Number: "+(s.bkash_number||"Admin এখনো নম্বর সেট করেননি")+
+    "<br>Type: "+(s.bkash_payment_type||"Send Money")+
+    "<br><br>"+(s.payment_instructions||"নির্দেশনা অনুযায়ী পেমেন্ট করুন।");
+    $("currencyNote").textContent="bKash-এর জন্য BDT দিতে হবে।";
+  }else if(method==="nagad"){
+    html="<b>Nagad Payment</b><br>Number: "+(s.nagad_number||"Admin এখনো নম্বর সেট করেননি")+
+    "<br>Type: "+(s.nagad_payment_type||"Send Money")+
+    "<br><br>"+(s.payment_instructions||"নির্দেশনা অনুযায়ী পেমেন্ট করুন।");
+    $("currencyNote").textContent="Nagad-এর জন্য BDT দিতে হবে।";
+  }else{
+    html="<b>Binance Payment</b><br>Pay ID: "+(s.binance_pay_id||"Admin এখনো সেট করেননি")+
+    "<br>Network: "+(s.binance_network||"")+
+    "<br>Wallet: "+(s.binance_wallet_address||"")+
+    "<br><br>"+(s.payment_instructions||"নির্দেশনা অনুযায়ী পেমেন্ট করুন।");
+    $("currencyNote").textContent="Binance-এর জন্য USD দিতে হবে।";
+  }
+  $("instructions").textContent="";
+  $("instructions").innerHTML=html.replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/&lt;br&gt;/g,"<br>").replace(/&lt;b&gt;/g,"<b>").replace(/&lt;\/b&gt;/g,"</b>");
+}
+
+function setMethod(value){
+  method=value;
+  document.querySelectorAll("[data-method]").forEach(b=>{
+    b.classList.toggle("active",b.dataset.method===value);
+  });
+  renderInstructions();
+}
+
+document.querySelectorAll("[data-method]").forEach(b=>{
+  b.addEventListener("click",()=>setMethod(b.dataset.method));
+});
+
+async function loadData(){
+  try{
+    const [s,w,h]=await Promise.all([
+      api("get_settings"),
+      api("get_wallet"),
+      api("get_history")
+    ]);
+    settings=s.settings||s;
+    $("balance").textContent=money(w.balance ?? w.wallet?.balance ?? 0);
+    renderInstructions();
+    const rows=h.history||h.transactions||h.data||[];
+    $("history").textContent="";
+    if(!Array.isArray(rows)||!rows.length){
+      $("history").textContent="এখনো কোনো Deposit Request নেই।";
+    }else{
+      rows.forEach(item=>{
+        const div=document.createElement("div");
+        div.className="history";
+        div.textContent=(item.payment_method||"")+" • "+(item.amount_currency==="USD"?"$":"৳")+
+          (item.amount||0)+" • "+(item.status||"pending").toUpperCase()+" • "+
+          (item.transaction_reference||"");
+        $("history").appendChild(div);
+      });
+    }
+  }catch(error){
+    showMessage("তথ্য লোড করা যায়নি: "+error.message,"red");
+    $("history").textContent="History লোড করা যায়নি।";
+  }
+}
+
+$("submitBtn").addEventListener("click",async()=>{
+  const amount=Number($("amount").value);
+  const reference=$("reference").value.trim();
+  if(!Number.isFinite(amount)||amount<=0){
+    showMessage("সঠিক Amount লিখুন।","red");return;
+  }
+  if(!reference){
+    showMessage("Transaction ID / Reference লিখুন।","red");return;
+  }
+  if(settings.payment_enabled==="false"||settings.payment_enabled===false){
+    showMessage("বর্তমানে Deposit বন্ধ আছে।","red");return;
+  }
+
+  const btn=$("submitBtn");
+  btn.disabled=true;
+  btn.textContent="Submitting...";
+  showMessage("Request পাঠানো হচ্ছে...");
+  try{
+    await api("create_deposit",{
+      amount,
+      payment_method:method,
+      transaction_reference:reference,
+      amount_currency:method==="binance"?"USD":"BDT"
+    });
+    showMessage("Deposit Request জমা হয়েছে। Admin যাচাই করার পর Wallet-এ যোগ হবে।","green");
+    $("amount").value="";
+    $("reference").value="";
+    await loadData();
+  }catch(error){
+    showMessage("Request জমা হয়নি: "+error.message,"red");
+  }finally{
+    btn.disabled=false;
+    btn.textContent="Submit Deposit Request";
+  }
+});
+
+loadData();
+</script>
+</body>
+</html>
