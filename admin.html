@@ -463,6 +463,12 @@ async function saveSettings(){
  }catch(e){
   message("settingsMsg","Save হয়নি: "+(e.message||"Unknown error"),true);
  }
+ }catch(e){
+  message("settingsMsg","Save হয়নি: "+(e.message||"Unknown error"),true);
+ }
+} // এই বন্ধনীটি নতুন যোগ করবে
+
+db.auth.getSession().then(({data,error})=>{
 
 db.auth.getSession().then(({data,error})=>{if(error){message("loginMsg",error.message,true);return}if(data.session)showDashboard(data.session.user)}).catch(e=>message("loginMsg",e.message||"Supabase connection failed",true));
 </script>
