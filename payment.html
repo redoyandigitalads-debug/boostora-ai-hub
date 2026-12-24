@@ -156,8 +156,11 @@ $("submitBtn").addEventListener("click",async()=>{
 async function loadSettings(){const result=await api("get_settings");settings=result.settings||{};$("confirmBtn").disabled=settings.payment_enabled!=="true";if(settings.payment_enabled!=="true")showStatus("statusOne","Deposits are temporarily disabled.");calculate();}
 async function loadWallet(){const result=await api("get_wallet");$("walletBalance").textContent=money(result.balance||0,"USD");}
 async function loadHistory(){
- const result=await api("get_history"),list=result.history||[];
- if(!list.length){$("history").innerHTML='<div class="muted">এখনো কোনো Deposit Request নেই।</div>';return;}
+ const result=await api("get_history"),allHistory=result.history||[];
+ // Customer History-তে শুধু Transaction ID জমা দেওয়া request দেখাবে।
+ // Awaiting Payment এবং Expired session ডেটাবেজে থাকবে, কিন্তু এখানে দেখাবে না।
+ const list=allHistory.filter(item=>["pending","approved","rejected"].includes(String(item.status||"").toLowerCase()) && !String(item.transaction_reference||"").startsWith("SESSION-"));
+ if(!list.length){$("history").innerHTML='<div class="muted">এখনো কোনো Transaction ID জমা দেওয়া Deposit নেই।</div>';return;}
  $("history").innerHTML=list.map(item=>{
   const status=String(item.status||"pending").toLowerCase();const statusText=status==="approved"?"Approved":status==="rejected"?"Rejected":status==="expired"?"Expired":status==="awaiting_payment"?"Awaiting Payment":"Pending";
   const currency=String(item.amount_currency||"BDT").toUpperCase()==="USD"?"USD":"BDT";const ref=String(item.transaction_reference||"").startsWith("SESSION-")?"Not submitted":item.transaction_reference;
