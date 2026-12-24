@@ -9,6 +9,9 @@
 <style>
 :root{--bg:#06140e;--panel:#0d2118;--panel2:#10291e;--green:#20d477;--lime:#a4f06b;--text:#effff5;--muted:#9bb6a5;--border:#214432;--red:#ff7777}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#123323 0,#06140e 48%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh;padding:18px 14px 40px}.wrap{max-width:520px;margin:auto}header{display:flex;align-items:center;gap:12px;margin:8px 0 20px}.logo{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--green)}h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:5px}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--border);border-radius:18px;padding:17px;margin-bottom:15px}.balance-label,.muted{color:var(--muted);font-size:13px}.balance{font-size:27px;font-weight:800;color:var(--lime);margin-top:7px}h2{font-size:16px;margin:0 0 15px}label{display:block;color:#c5ddce;font-size:13px;margin:14px 0 8px}input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--border);background:#06170f;color:white;font-size:16px;outline:none}input:focus{border-color:var(--green)}.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.method{padding:14px 5px;border:1px solid var(--border);background:#0a1b12;border-radius:13px;color:white;font-weight:bold;cursor:pointer}.method.active{border:1px solid var(--green);background:#123b27;color:var(--lime)}.preview{margin-top:12px;padding:13px;background:#07180f;border-radius:12px;border:1px dashed #315a40}.preview strong{color:var(--lime)}button{border:0;border-radius:12px;padding:14px;width:100%;font-weight:bold;font-size:15px;cursor:pointer}.primary{background:linear-gradient(90deg,#16bd68,#a4e85d);color:#062011;margin-top:17px}.secondary{background:#183526;color:#d9f8e4;margin-top:10px}.method:disabled,button:disabled{opacity:.5;cursor:not-allowed}.hidden{display:none!important}.details{background:#07180f;border:1px solid var(--border);padding:14px;border-radius:13px;margin:10px 0}.detail-row{margin:10px 0;overflow-wrap:anywhere}.detail-row span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.detail-row strong{font-size:15px;color:var(--lime)}.notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}.status{font-size:13px;margin:12px 0;padding:11px;border-radius:10px;display:none;line-height:1.5}.status.error{display:block;background:#3a1717;color:#ffc2c2}.status.success{display:block;background:#103a24;color:#b9ffd2}.status.warning{display:block;background:#493817;color:#ffe3a6}.history-item{border-top:1px solid var(--border);padding:12px 0;font-size:13px;line-height:1.7}.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#203d2c;color:#c5f6d5;font-size:11px}footer{text-align:center;color:#718d7c;font-size:11px;margin:25px 0 5px}.top-back{display:flex;align-items:center;gap:7px;width:auto;padding:10px 15px;margin:0 0 15px;background:#183526;color:#d9f8e4;border:1px solid var(--border);border-radius:10px;font-size:14px}.timerbox{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#07180f;border:1px solid #315a40;padding:13px;border-radius:12px;margin:12px 0}.timer{font-size:24px;font-weight:800;color:var(--lime);font-variant-numeric:tabular-nums}.rulebox{background:#0a1b12;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:12px;color:#c5ddce;line-height:1.7;margin-top:12px}
+.copy-btn{width:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;margin-top:9px;background:#183526;color:#a4f06b;border:1px solid #20d477;border-radius:8px;font-size:12px}
+.copy-btn:active{background:#20d477;color:#062011}
+.copy-btn.copied{background:#123b27;color:#b9ffd2;border-color:#20d477}
 </style>
 </head>
 <body>
@@ -74,18 +77,49 @@ function selectMethod(method){if(!["bkash","nagad","binance"].includes(method))r
 document.querySelectorAll(".method").forEach(btn=>btn.addEventListener("click",()=>selectMethod(btn.dataset.method)));
 $("amount").addEventListener("input",calculate);
 function paymentInfo(){
- const method=selectedMethod;let rows=[];
- if(method==="bkash")rows.push(["Payment Method",settings.bkash_payment_type||"Send Money"],["bKash Number",settings.bkash_number||"Admin এখনো নম্বর সেট করেননি"]);
- else if(method==="nagad")rows.push(["Payment Method",settings.nagad_payment_type||"Send Money"],["Nagad Number",settings.nagad_number||"Admin এখনো নম্বর সেট করেননি"]);
- else rows.push(["Binance Pay ID",settings.binance_pay_id||"Admin এখনো Pay ID সেট করেননি"],["Network",settings.binance_network||"Admin এখনো Network সেট করেননি"],["Wallet Address",settings.binance_wallet_address||"Admin এখনো Wallet Address সেট করেননি"]);
- $("paymentDetails").innerHTML=rows.map(([label,value])=>`<div class="detail-row"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join("");
+ const method=selectedMethod;
+ let rows=[];
+ if(method==="bkash"){
+  rows.push(["Payment Method",settings.bkash_payment_type||"Send Money",false],["bKash Number",settings.bkash_number||"Admin এখনো নম্বর সেট করেননি",true]);
+ }else if(method==="nagad"){
+  rows.push(["Payment Method",settings.nagad_payment_type||"Send Money",false],["Nagad Number",settings.nagad_number||"Admin এখনো নম্বর সেট করেননি",true]);
+ }else{
+  rows.push(["Binance Pay ID",settings.binance_pay_id||"Admin এখনো Pay ID সেট করেননি",true],["Network",settings.binance_network||"Admin এখনো Network সেট করেননি",false],["Wallet Address",settings.binance_wallet_address||"Admin এখনো Wallet Address সেট করেননি",true]);
+ }
+ $("paymentDetails").innerHTML=rows.map(([label,value,copyable])=>{
+  const canCopy=copyable&&!String(value).startsWith("Admin এখনো");
+  return `<div class="detail-row"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong>${canCopy?`<br><button type="button" class="copy-btn" data-copy="${escapeHTML(value)}">📋 Copy</button>`:""}</div>`;
+ }).join("");
  $("paymentNote").textContent=settings.payment_instructions||"পেমেন্ট করার পর Transaction ID এখানে লিখে Submit করুন।";
 }
+$("paymentDetails").addEventListener("click",async(event)=>{
+ const button=event.target.closest(".copy-btn");
+ if(!button)return;
+ const value=button.getAttribute("data-copy")||"";
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(value);
+  }else{
+   const field=document.createElement("textarea");
+   field.value=value;field.setAttribute("readonly","");
+   field.style.position="fixed";field.style.opacity="0";
+   document.body.appendChild(field);field.select();
+   const copied=document.execCommand("copy");field.remove();
+   if(!copied)throw new Error("Copy command failed");
+  }
+  button.textContent="✓ Copied!";
+  button.classList.add("copied");
+  setTimeout(()=>{if(button.isConnected){button.textContent="📋 Copy";button.classList.remove("copied");}},1800);
+ }catch(error){
+  button.textContent="Copy Failed";
+  setTimeout(()=>{if(button.isConnected)button.textContent="📋 Copy";},1800);
+ }
+});
 function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
 function runTimer(expiresAt){
- stopTimer();const end= new Date(expiresAt).getTime();
+ stopTimer();const end=new Date(expiresAt).getTime();
  const tick=()=>{const remaining=Math.max(0,end-Date.now());const mins=String(Math.floor(remaining/60000)).padStart(2,"0"),secs=String(Math.floor((remaining%60000)/1000)).padStart(2,"0");$("countdown").textContent=`${mins}:${secs}`;
-  if(remaining<=0){stopTimer();$("reference").disabled=true;$("submitBtn").disabled=true;$("submitBtn").textContent="সময় শেষ";showStatus("statusTwo","৫ মিনিট শেষ। এই Payment Session বাতিল হয়েছে। নতুন করে Deposit শুরু করুন।","warning");if(activeDeposit)api("expire_deposit",{deposit_id:activeDeposit.id}).catch(()=>{});}
+  if(remaining<=0){stopTimer();$("reference").disabled=true;$("submitBtn").disabled=true;showStatus("statusTwo","৫ মিনিট শেষ। এই Payment Session বাতিল হয়েছে। নতুন করে Deposit শুরু করুন।","warning");if(activeDeposit)api("expire_deposit",{deposit_id:activeDeposit.id}).catch(()=>{});}
  };
  tick();timerInterval=setInterval(tick,1000);
 }
