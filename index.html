@@ -389,7 +389,7 @@ async function loadProducts(){
 }
 function buildCategoryFilters(){
  const box=document.getElementById("categoryFilters"),cats=[...new Set(allProducts.map(p=>p.category).filter(Boolean))];
-  box.innerHTML='<button class="filter-btn active" data-category="All">All</button>';
+ box.innerHTML='<button class="filter-btn active" data-category="All">All</button>';
  cats.forEach(c=>{const b=document.createElement("button");b.className="filter-btn";b.dataset.category=c;b.textContent=c;box.appendChild(b);});
  box.querySelectorAll(".filter-btn").forEach(b=>b.addEventListener("click",()=>{selectedCategory=b.dataset.category;box.querySelectorAll(".filter-btn").forEach(x=>x.classList.toggle("active",x===b));renderShop();}));
 }
@@ -401,7 +401,7 @@ function productCard(p,i){
 function bindProductButtons(box,items){box.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{const p=items[Number(b.dataset.index)];if(!p)return;if(b.dataset.action==="details")showProductDetails(p);else buyProduct(p);}));}
 function renderFeatured(){const box=document.getElementById("featuredProducts"),items=allProducts.slice(0,4);if(!items.length){box.innerHTML='<div class="empty-products">এখনো কোনো পণ্য যোগ করা হয়নি।</div>';return;}box.innerHTML=items.map(productCard).join("");bindProductButtons(box,items);}
 function renderShop(){
- const box=document.getElementById("serviceProducts"),search=(document.getElementById("productSearch").value||"").toLowerCase().trim();
+  const box=document.getElementById("serviceProducts"),search=(document.getElementById("productSearch").value||"").toLowerCase().trim();
  visibleProducts=allProducts.filter(p=>(selectedCategory==="All"||String(p.category||"").toLowerCase()===selectedCategory.toLowerCase())&&[p.name,p.description,p.category].some(v=>String(v||"").toLowerCase().includes(search)));
  if(!visibleProducts.length){box.innerHTML='<div class="empty-products">কোনো পণ্য পাওয়া যায়নি।</div>';return;}
  box.innerHTML=visibleProducts.map(productCard).join("");bindProductButtons(box,visibleProducts);
@@ -482,7 +482,30 @@ function calculateSocialCharge(){
  document.getElementById("socialCharge").value=bdt(total*usdBdtRate);
 }
 async function submitSocialOrder(){
- document.getElementById("socialOrderMsg").textContent="এই অর্ডার ব্যবস্থা এখন চালু করা হয়নি। এখানে শুধু বৈধ বিজ্ঞাপন, কনটেন্ট তৈরি, ডিজাইন ও অ্যানালিটিক্স সেবা যোগ করা যাবে।";
+ const msg=document.getElementById("socialOrderMsg");
+ const button=document.querySelector('#socialOrderArea button.primary');
+ const target=document.getElementById("socialTarget").value.trim();
+ const quantity=Number(document.getElementById("socialQuantity").value);
+ if(!selectedSocial){msg.textContent="আগে একটি সার্ভিস নির্বাচন করো।";return;}
+ if(!/^https:\/\//i.test(target)){msg.textContent="সঠিক https:// লিংক দাও।";return;}
+ if(!Number.isSafeInteger(quantity)||quantity<Number(selectedSocial.min_quantity)||quantity>Number(selectedSocial.max_quantity)){
+  msg.textContent=`Quantity ${selectedSocial.min_quantity} থেকে ${selectedSocial.max_quantity} এর মধ্যে হতে হবে।`;return;
+ }
+ if(!telegramReady()){msg.textContent="Telegram Mini App-এর ভেতর থেকে খুলে অর্ডার করো।";return;}
+ if(button)button.disabled=true;
+ msg.textContent="অর্ডার জমা হচ্ছে...";
+ try{
+  const result=await callEdge("create_social_order",{service_id:Number(selectedSocial.id),quantity,target_url:target});
+  const order=result.order||{};
+  msg.textContent=`অর্ডার গ্রহণ করা হয়েছে। Order ID: ${order.id??"—"} · Status: ${statusLabel(order.status||"pending")}`;
+  document.getElementById("socialQuantity").value="";
+  document.getElementById("socialTarget").value="";
+  document.getElementById("socialChargeUSD").value="$0.00";
+  document.getElementById("socialCharge").value="৳0.00";
+  ordersLoadedAt=0;
+  loadMyOrders(true);
+ }catch(e){msg.textContent="অর্ডার জমা হয়নি: "+(e.message||"আবার চেষ্টা করো।");}
+ finally{if(button)button.disabled=false;}
 }
 async function loadPlans(category){
  const id=category==="AI Tools"?"aiPlanList":"vpnPlanList",box=document.getElementById(id);if(!box||plansLoading[category])return;
