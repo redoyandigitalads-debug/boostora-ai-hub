@@ -191,20 +191,20 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
  <div class="balance"><div class="balance-top"><span>MY WALLET</span><span>● Demo Account</span></div><div class="amount">৳ 0.00</div><div class="actions"><button class="primary" onclick="go('wallet')">＋ Deposit</button><button class="secondary" onclick="go('orders')">My Orders</button></div></div>
  <div class="section-head"><h2>Explore Categories</h2><button class="link" onclick="go('services')">View all →</button></div>
  <div class="grid">
-  <div class="category" onclick="openProductCategory('AI Tools')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>AI digital services</small></div>
-  <div class="category" onclick="openProductCategory('VPN Services')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Digital connectivity</small></div>
+  <div class="category" onclick="go('aiTools');loadPlans('AI Tools')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>AI digital services</small></div>
+  <div class="category" onclick="go('vpn');loadPlans('VPN')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Digital connectivity</small></div>
   <div class="category" onclick="go('social')"><div class="category-icon">📱</div><strong>Social Media</strong><small>SMM services</small></div>
+  <div class="category" onclick="openCategory('All')"><div class="category-icon">✨</div><strong>More Services</strong><small>Explore our shop</small></div>
  </div>
  <div class="section-head"><h2>Featured Services</h2><button class="link" onclick="go('services')">See all →</button></div><div class="grid" id="featuredProducts"><div class="loading-box">Loading featured products...</div></div>
 </section>
 
 <section class="page" id="services">
- <div class="page-title">Our Services</div><div class="description">Choose a service category to explore available products.</div>
- <div class="grid" id="serviceCategoryGrid">
-  <div class="category" onclick="openProductCategory('AI Tools')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>AI digital services</small></div>
-  <div class="category" onclick="openProductCategory('VPN Services')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Digital connectivity</small></div>
-  <div class="category" onclick="go('social')"><div class="category-icon">📱</div><strong>Social Media</strong><small>SMM services</small></div>
- </div>
+ <div class="page-title">Our Services</div><div class="description">Explore digital services available at Boostora AI Hub.</div>
+ <input class="shop-search" id="productSearch" type="search" placeholder="⌕ Search products..." oninput="renderShop()">
+ <div class="category-filters" id="categoryFilters"><button class="filter-btn active" data-category="All">All</button></div>
+ <div class="grid" id="serviceProducts"><div class="loading-box">Loading products...</div></div>
+ <div class="note" style="margin-top:16px">নতুন পণ্য Admin Panel থেকে যোগ করা হলে এখানে দেখা যাবে।</div>
 </section>
 
 <section class="page" id="social">
@@ -266,16 +266,8 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
  <button class="secondary" style="width:100%;margin-top:14px" onclick="go('orders');loadMyOrders(true)">▤ My Order History</button>
 </section>
 
-<section class="page" id="aiTools">
- <div class="page-title">AI Tools</div><div class="description">প্রথমে একটি Product নির্বাচন করো, তারপর তার Plan বেছে Order করো।</div>
- <div id="aiProductStage"><div class="grid" id="aiProductList"><div class="loading-box">Loading products...</div></div></div>
- <div id="aiPlanStage" class="hidden"><button class="secondary" type="button" onclick="backToCategoryProducts('AI Tools')">← Back to Products</button><h2 id="aiSelectedProduct" style="margin-top:16px">Plans</h2><div class="grid" id="aiPlanList"></div></div>
-</section>
-<section class="page" id="vpn">
- <div class="page-title">VPN Services</div><div class="description">প্রথমে একটি Product নির্বাচন করো, তারপর তার Plan বেছে Order করো।</div>
- <div id="vpnProductStage"><div class="grid" id="vpnProductList"><div class="loading-box">Loading products...</div></div></div>
- <div id="vpnPlanStage" class="hidden"><button class="secondary" type="button" onclick="backToCategoryProducts('VPN Services')">← Back to Products</button><h2 id="vpnSelectedProduct" style="margin-top:16px">Plans</h2><div class="grid" id="vpnPlanList"></div></div>
-</section>
+<section class="page" id="aiTools"><div class="page-title">AI Tools</div><div class="description">৩ দিন, ৭ দিন, ১৫ দিন, ৩০ দিন, ১ বছর ও Lifetime মেয়াদের প্ল্যান Admin Panel থেকে যোগ করা যাবে।</div><div class="grid" id="aiPlanList"><div class="loading-box">Loading...</div></div></section>
+<section class="page" id="vpn"><div class="page-title">VPN Services</div><div class="description">৩ দিন, ৭ দিন, ১৫ দিন, ৩০ দিন, ১ বছর ও Lifetime মেয়াদের প্ল্যান Admin Panel থেকে যোগ করা যাবে।</div><div class="grid" id="vpnPlanList"><div class="loading-box">Loading...</div></div></section>
 
 <section class="page" id="wallet">
  <div class="page-title">My Wallet</div><div class="description">Manage your deposits and payment information.</div>
@@ -297,7 +289,7 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
 <section class="page" id="support">
  <div class="page-title">Customer Support</div><div class="description">যেকোনো সমস্যা বা সহযোগিতার জন্য যোগাযোগ করুন।</div>
  <div class="info-card" style="display:grid;gap:12px">
-  <a class="support-contact" id="telegramSupportLink" href="#" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram" width="32" height="32"><span style="flex:1"><strong>Telegram Support</strong><small id="telegramSupportHint" style="display:block">লিংক শীঘ্রই যোগ করা হবে</small></span>→</a>
+   <a class="support-contact" id="telegramSupportLink" href="#" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/telegram/26A5E4" alt="Telegram" width="32" height="32"><span style="flex:1"><strong>Telegram Support</strong><small id="telegramSupportHint" style="display:block">লিংক শীঘ্রই যোগ করা হবে</small></span>→</a>
   <a class="support-contact" id="whatsappSupportLink" href="#" target="_blank" rel="noopener noreferrer"><img src="https://cdn.simpleicons.org/whatsapp/25D366" alt="WhatsApp" width="32" height="32"><span style="flex:1"><strong>WhatsApp Support</strong><small id="whatsappSupportHint" style="display:block">নম্বর শীঘ্রই যোগ করা হবে</small></span>→</a>
  </div><div class="description" style="margin-top:12px">যোগাযোগের লিংক Admin Panel থেকে আপডেট করা হবে।</div>
 </section>
@@ -401,7 +393,7 @@ function productCard(p,i){
 function bindProductButtons(box,items){box.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{const p=items[Number(b.dataset.index)];if(!p)return;if(b.dataset.action==="details")showProductDetails(p);else buyProduct(p);}));}
 function renderFeatured(){const box=document.getElementById("featuredProducts"),items=allProducts.slice(0,4);if(!items.length){box.innerHTML='<div class="empty-products">এখনো কোনো পণ্য যোগ করা হয়নি।</div>';return;}box.innerHTML=items.map(productCard).join("");bindProductButtons(box,items);}
 function renderShop(){
-  const box=document.getElementById("serviceProducts"),search=(document.getElementById("productSearch").value||"").toLowerCase().trim();
+ const box=document.getElementById("serviceProducts"),search=(document.getElementById("productSearch").value||"").toLowerCase().trim();
  visibleProducts=allProducts.filter(p=>(selectedCategory==="All"||String(p.category||"").toLowerCase()===selectedCategory.toLowerCase())&&[p.name,p.description,p.category].some(v=>String(v||"").toLowerCase().includes(search)));
  if(!visibleProducts.length){box.innerHTML='<div class="empty-products">কোনো পণ্য পাওয়া যায়নি।</div>';return;}
  box.innerHTML=visibleProducts.map(productCard).join("");bindProductButtons(box,visibleProducts);
@@ -482,30 +474,7 @@ function calculateSocialCharge(){
  document.getElementById("socialCharge").value=bdt(total*usdBdtRate);
 }
 async function submitSocialOrder(){
- const msg=document.getElementById("socialOrderMsg");
- const button=document.querySelector('#socialOrderArea button.primary');
- const target=document.getElementById("socialTarget").value.trim();
- const quantity=Number(document.getElementById("socialQuantity").value);
- if(!selectedSocial){msg.textContent="আগে একটি সার্ভিস নির্বাচন করো।";return;}
- if(!/^https:\/\//i.test(target)){msg.textContent="সঠিক https:// লিংক দাও।";return;}
- if(!Number.isSafeInteger(quantity)||quantity<Number(selectedSocial.min_quantity)||quantity>Number(selectedSocial.max_quantity)){
-  msg.textContent=`Quantity ${selectedSocial.min_quantity} থেকে ${selectedSocial.max_quantity} এর মধ্যে হতে হবে।`;return;
- }
- if(!telegramReady()){msg.textContent="Telegram Mini App-এর ভেতর থেকে খুলে অর্ডার করো।";return;}
- if(button)button.disabled=true;
- msg.textContent="অর্ডার জমা হচ্ছে...";
- try{
-  const result=await callEdge("create_social_order",{service_id:Number(selectedSocial.id),quantity,target_url:target});
-  const order=result.order||{};
-  msg.textContent=`অর্ডার গ্রহণ করা হয়েছে। Order ID: ${order.id??"—"} · Status: ${statusLabel(order.status||"pending")}`;
-  document.getElementById("socialQuantity").value="";
-  document.getElementById("socialTarget").value="";
-  document.getElementById("socialChargeUSD").value="$0.00";
-  document.getElementById("socialCharge").value="৳0.00";
-  ordersLoadedAt=0;
-  loadMyOrders(true);
- }catch(e){msg.textContent="অর্ডার জমা হয়নি: "+(e.message||"আবার চেষ্টা করো।");}
- finally{if(button)button.disabled=false;}
+ document.getElementById("socialOrderMsg").textContent="এই অর্ডার ব্যবস্থা এখন চালু করা হয়নি। এখানে শুধু বৈধ বিজ্ঞাপন, কনটেন্ট তৈরি, ডিজাইন ও অ্যানালিটিক্স সেবা যোগ করা যাবে।";
 }
 async function loadPlans(category){
  const id=category==="AI Tools"?"aiPlanList":"vpnPlanList",box=document.getElementById(id);if(!box||plansLoading[category])return;
@@ -734,73 +703,9 @@ function initializeLanguage() {
   });
 }
 
-
-// Boostora category/product/plan flow: AI Tools and VPN are separate categories.
-function normalizeBoostoraCategory(value){
- const v=String(value||"").trim().toLowerCase();
- if(v.includes("vpn")) return "VPN Services";
- if(v.includes("ai")) return "AI Tools";
- if(v.includes("social")||v.includes("smm")) return "Social Media";
- return "Other";
-}
-function openProductCategory(category){
- const target=category==="VPN Services"?"vpn":"aiTools";
- go(target);
- const productStage=document.getElementById(target==="vpn"?"vpnProductStage":"aiProductStage");
- const planStage=document.getElementById(target==="vpn"?"vpnPlanStage":"aiPlanStage");
- if(productStage)productStage.classList.remove("hidden");
- if(planStage)planStage.classList.add("hidden");
- renderBoostoraCategoryProducts(category);
-}
-function renderBoostoraCategoryProducts(category){
- const isVpn=category==="VPN Services";
- const box=document.getElementById(isVpn?"vpnProductList":"aiProductList");
- if(!box)return;
- const items=allProducts.filter(p=>normalizeBoostoraCategory(p.category)===category);
- if(!items.length){box.innerHTML='<div class="empty-products">এই ক্যাটাগরিতে এখনো কোনো Product যোগ করা হয়নি। Admin Panel থেকে Product যোগ করো।</div>';return;}
- box.innerHTML=items.map((p,i)=>`<article class="product-card">${p.image_url?`<img class="product-image" src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`:'<div class="product-placeholder">✨</div>'}<div class="product-info"><div class="product-category">${escapeHTML(p.category||category)}</div><div class="product-name">${escapeHTML(p.name)}</div><div class="product-description">${escapeHTML(p.description||'Choose a plan for this product.')}</div><div class="product-price">৳ ${money(p.price)}</div><div class="product-buttons"><button class="order-button" type="button" data-product-index="${i}">View Plans</button></div></div></article>`).join("");
- box.querySelectorAll('[data-product-index]').forEach(b=>b.addEventListener('click',()=>openBoostoraProductPlans(category,items[Number(b.dataset.productIndex)])));
-}
-async function openBoostoraProductPlans(category,product){
- if(!product)return;
- const isVpn=category==="VPN Services",stage=document.getElementById(isVpn?"vpnPlanStage":"aiPlanStage"),productStage=document.getElementById(isVpn?"vpnProductStage":"aiProductStage"),box=document.getElementById(isVpn?"vpnPlanList":"aiPlanList");
- document.getElementById(isVpn?"vpnSelectedProduct":"aiSelectedProduct").textContent=product.name+" — Plans";
- productStage.classList.add("hidden");stage.classList.remove("hidden");box.innerHTML='<div class="loading-box">Plans loading...</div>';
- try{
-  const {data,error}=await db.from('service_plans').select('id,category,product_name,duration,price,description,image_url,created_at').eq('is_active',true).order('created_at',{ascending:false});
-  if(error)throw error;
-  const wanted=String(product.name||'').trim().toLowerCase();
-  const plans=(data||[]).filter(p=>normalizeBoostoraCategory(p.category)===category&&String(p.product_name||'').trim().toLowerCase()===wanted);
-  if(!plans.length){box.innerHTML='<div class="empty-products">এই Product-এর কোনো Plan পাওয়া যায়নি। Admin Panel-এ Plan-এর product_name ঘরে Product-এর নাম হুবহু একইভাবে লিখো এবং সঠিক Category নির্বাচন করো।</div>';return;}
-  box.innerHTML=plans.map(p=>`<article class="service">${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.product_name)}" loading="lazy" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:''}<div class="muted">${escapeHTML(p.category)}</div><h3>${escapeHTML(p.product_name)}</h3><p>${escapeHTML(p.description||'')}</p><div class="muted">Duration: ${escapeHTML(p.duration)}</div><div class="price">৳ ${money(p.price)}</div><button class="buy" type="button" data-plan-id="${Number(p.id)}">Order This Plan</button></article>`).join('');
-  box.querySelectorAll('[data-plan-id]').forEach(b=>b.addEventListener('click',()=>submitPlanOrder(Number(b.dataset.planId))));
- }catch(e){box.innerHTML='<div class="empty-products">Plan load হয়নি: '+escapeHTML(e.message||e)+'</div>';}
-}
-function backToCategoryProducts(category){
- const isVpn=category==="VPN Services";
- document.getElementById(isVpn?"vpnPlanStage":"aiPlanStage").classList.add("hidden");
- document.getElementById(isVpn?"vpnProductStage":"aiProductStage").classList.remove("hidden");
-}
-// Override product loading so each category gets its own live product list.
-async function loadProducts(){
- const featured=document.getElementById('featuredProducts');
- try{
-  const {data,error}=await db.from('products').select('id,name,description,price,category,image_url,created_at').eq('is_active',true).order('created_at',{ascending:false});
-  if(error)throw error;
-  allProducts=data||[];
-  renderFeatured();
-  renderBoostoraCategoryProducts('AI Tools');
-  renderBoostoraCategoryProducts('VPN Services');
- }catch(e){
-  const message=escapeHTML(e.message||'Unknown error');
-  if(featured)featured.innerHTML='<div class="loading-box">Products load হয়নি: '+message+'</div>';
-  ['aiProductList','vpnProductList'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<div class="loading-box">Supabase error: '+message+'</div>';});
- }
-}
-
 initializeLanguage();
 loadProducts();
 loadShopSettings();
 </script>
 </body>
-   </html>
+</html>
