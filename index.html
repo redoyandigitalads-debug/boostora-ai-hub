@@ -46,7 +46,7 @@ h1{font-size:25px;margin:7px 0 20px}h2{font-size:19px;margin:25px 0 13px}
 .section-head h2{margin:25px 0 13px}.link{color:var(--green);font-size:12px;background:none;border:0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .category,.service,.info-card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:15px;min-width:0}
-.category-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#164b30,#0c2c1c);display:grid;place-items:center;font-size:21px;margin-bottom:12px}
+.category-card{cursor:pointer;transition:transform .18s,border-color .18s;min-height:132px}.category-card:active{transform:scale(.98)}.category-card .category-icon{width:48px;height:48px}.service-hub-balance{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-12px 0 18px;padding:10px 13px;background:linear-gradient(110deg,#0e2c1c,#123c27);border:1px solid var(--border);border-radius:13px}.service-hub-balance small{display:block;color:var(--muted);font-size:9px}.service-hub-balance strong{color:var(--lime);font-size:14px}.service-hub-balance button{border:0;background:transparent;color:var(--green);font-size:11px;font-weight:800}.duration-filters{display:flex;gap:7px;overflow-x:auto;padding:4px 0 14px;margin-top:4px}.duration-filters::-webkit-scrollbar{display:none}.duration-filter{white-space:nowrap;border:1px solid var(--border);border-radius:20px;padding:8px 12px;background:var(--panel);color:var(--muted);font-size:11px}.duration-filter.active{background:var(--green);border-color:var(--green);color:#052015;font-weight:800}.profile-hero{background:linear-gradient(135deg,#123c27,#0b7045);border:1px solid #8affb533;border-radius:22px;padding:20px;margin-bottom:13px;display:flex;align-items:center;gap:14px}.profile-avatar{width:58px;height:58px;border-radius:19px;background:linear-gradient(135deg,var(--lime),var(--green));color:#062116;display:grid;place-items:center;font-size:24px;font-weight:900}.profile-name{font-size:18px;font-weight:900}.profile-id{font-size:11px;color:#c7e9d4;margin-top:5px}.profile-wallet{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:16px;margin-bottom:13px}.profile-wallet strong{display:block;font-size:26px;color:var(--lime);margin:8px 0}.profile-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.profile-actions button{font-size:11px;padding:11px 5px}.category-icon{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#164b30,#0c2c1c);display:grid;place-items:center;font-size:21px;margin-bottom:12px}
 .category strong{font-size:13px}.category small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 .page-title{font-size:24px;margin:12px 0 7px}
 .description{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:20px}
@@ -177,6 +177,7 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
   <div class="avatar" id="avatar" onclick="go('profile')" role="button">B</div>
  </div>
 </header>
+<div class="service-hub-balance"><div><small>WALLET BALANCE</small><strong id="navWalletBalance">$0.00 USD</strong></div><button onclick="go('wallet')">＋ ADD FUNDS</button></div>
 
 <div id="smmQuickMenu" class="smm-panel-box hidden" style="margin:-12px 0 16px">
  <button class="secondary" style="margin:3px" onclick="go('home');toggleSmmMenu(true)">Home</button>
@@ -191,22 +192,30 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
  <div class="balance"><div class="balance-top"><span>MY WALLET</span><span id="homeAccountState">● Telegram Account</span></div><div class="amount" id="homeWalletBalance">$0.00 USD</div><div class="actions"><button class="primary" onclick="go('wallet')">＋ Deposit</button><button class="secondary" onclick="go('orders')">My Orders</button></div></div>
  <div class="section-head"><h2>Explore Categories</h2><button class="link" onclick="go('services')">View all →</button></div>
  <div class="grid">
-  <div class="category" onclick="go('aiTools');loadPlans('AI Tools')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>AI digital services</small></div>
-  <div class="category" onclick="go('vpn');loadPlans('VPN')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Digital connectivity</small></div>
-  <div class="category" onclick="go('social')"><div class="category-icon">📱</div><strong>Social Media</strong><small>SMM services</small></div>
-  <div class="category" onclick="openCategory('All')"><div class="category-icon">✨</div><strong>More Services</strong><small>Explore our shop</small></div>
+  <div class="category category-card" onclick="go('services');openServiceCategory('aiTools')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>AI digital services</small></div>
+  <div class="category category-card" onclick="go('services');openServiceCategory('vpn')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Digital connectivity</small></div>
+  <div class="category category-card" onclick="go('social')"><div class="category-icon">📱</div><strong>Social Media</strong><small>Social media services</small></div>
+  <div class="category category-card" onclick="go('services');openServiceCategory('creativeTools')"><div class="category-icon">🎨</div><strong>Creative Tools</strong><small>Design & creative tools</small></div>
  </div>
  <div class="section-head"><h2>Featured Services</h2><button class="link" onclick="go('services')">See all →</button></div><div class="grid" id="featuredProducts"><div class="loading-box">Loading featured products...</div></div>
 </section>
 
 <section class="page" id="services">
- <div class="page-title">Our Services</div><div class="description">Explore digital services available at Boostora AI Hub.</div>
- <input class="shop-search" id="productSearch" type="search" placeholder="⌕ Search products..." oninput="renderShop()">
- <div class="category-filters" id="categoryFilters"><button class="filter-btn active" data-category="All">All</button></div>
- <div class="grid" id="serviceProducts"><div class="loading-box">Loading products...</div></div>
- <div class="note" style="margin-top:16px">নতুন পণ্য Admin Panel থেকে যোগ করা হলে এখানে দেখা যাবে।</div>
+ <div class="page-title">Explore Services</div><div class="description">Choose a category to explore available services and packages.</div>
+ <div id="serviceCategoryHub" class="grid">
+  <div class="category category-card" onclick="openServiceCategory('social')"><div class="category-icon">📱</div><strong>Social Media Services</strong><small>Choose platform and service</small></div>
+  <div class="category category-card" onclick="openServiceCategory('aiTools')"><div class="category-icon">🤖</div><strong>AI Tools</strong><small>Choose a subscription duration</small></div>
+  <div class="category category-card" onclick="openServiceCategory('vpn')"><div class="category-icon">🌐</div><strong>VPN Services</strong><small>Choose a subscription duration</small></div>
+  <div class="category category-card" onclick="openServiceCategory('creativeTools')"><div class="category-icon">🎨</div><strong>Creative Tools</strong><small>Creative and design packages</small></div>
+ </div>
+ <div id="serviceProductBrowser" class="hidden">
+  <button class="secondary" onclick="showServiceCategoryHub()">← All Categories</button>
+  <div class="page-title" style="margin-top:15px">Shop Products</div>
+  <input class="shop-search" id="productSearch" type="search" placeholder="⌕ Search products..." oninput="renderShop()">
+  <div class="category-filters" id="categoryFilters"><button class="filter-btn active" data-category="All">All</button></div>
+  <div class="grid" id="serviceProducts"><div class="loading-box">Loading products...</div></div>
+ </div>
 </section>
-
 <section class="page" id="social">
  <div class="smm-head-tools">
   <div><div class="page-title">Social Media Panel</div><div class="description" style="margin:4px 0 0">Choose a platform, find a service and place your order.</div></div>
@@ -263,16 +272,19 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
  <button class="secondary" style="width:100%;margin-top:14px" onclick="go('orders');loadMyOrders(true)">▤ My Order History</button>
 </section>
 
-<section class="page" id="aiTools"><div class="page-title">AI Tools</div><div class="description">৩ দিন, ৭ দিন, ১৫ দিন, ৩০ দিন, ১ বছর ও Lifetime মেয়াদের প্ল্যান Admin Panel থেকে যোগ করা যাবে।</div><div class="grid" id="aiPlanList"><div class="loading-box">Loading...</div></div></section>
-<section class="page" id="vpn"><div class="page-title">VPN Services</div><div class="description">৩ দিন, ৭ দিন, ১৫ দিন, ৩০ দিন, ১ বছর ও Lifetime মেয়াদের প্ল্যান Admin Panel থেকে যোগ করা যাবে।</div><div class="grid" id="vpnPlanList"><div class="loading-box">Loading...</div></div></section>
+<section class="page" id="aiTools"><div class="page-title">AI Tools</div><div class="description">Choose the subscription duration you need.</div><div class="duration-filters" id="aiDurationFilters"></div><div class="grid" id="aiPlanList"><div class="loading-box">Loading...</div></div></section>
+<section class="page" id="vpn"><div class="page-title">VPN Services</div><div class="description">Choose the subscription duration you need.</div><div class="duration-filters" id="vpnDurationFilters"></div><div class="grid" id="vpnPlanList"><div class="loading-box">Loading...</div></div></section>
+<section class="page" id="creativeTools"><div class="page-title">Creative Tools</div><div class="description">Choose the creative tool and subscription duration you need.</div><div class="duration-filters" id="creativeDurationFilters"></div><div class="grid" id="creativePlanList"><div class="loading-box">Loading...</div></div></section>
 
 
 <section class="page" id="orders">
  <div class="page-title">My Orders</div><div class="description">Track your service orders.</div><div class="orders-toolbar"><button class="secondary" id="refreshOrdersButton" onclick="loadMyOrders(true)">↻ Refresh</button></div><div class="orders-list" id="myOrdersList"><div class="orders-message">📦 অর্ডার লোড হচ্ছে...</div></div>
 </section>
 <section class="page" id="profile">
- <div class="page-title">My Profile</div><div class="description">Your account information.</div><div class="info-card"><div class="list-row"><span>Name</span><strong id="profileName">Guest User</strong></div><div class="list-row"><span>Telegram ID</span><strong id="profileId">Not connected</strong></div><div class="list-row"><span>Account</span><strong id="profileAccount">Telegram</strong></div></div>
- <h2>More</h2><div class="info-card"><div class="list-row"><span>📦 Order History</span><button class="link" onclick="go('orders')">Open</button></div><div class="list-row"><span>💳 Wallet</span><button class="link" onclick="go('wallet')">Open</button></div><div class="list-row"><span>💬 Support</span><button class="link" onclick="go('support')">Open</button></div></div>
+ <div class="page-title">My Profile</div><div class="description">Your Boostora account at a glance.</div>
+ <div class="profile-hero"><div class="profile-avatar" id="profileAvatar">B</div><div><div class="profile-name" id="profileName">Guest User</div><div class="profile-id">Telegram ID: <span id="profileId">Not connected</span></div><div class="profile-id" id="profileAccount">Telegram Account</div></div></div>
+ <div class="profile-wallet"><div class="muted">AVAILABLE WALLET BALANCE</div><strong id="profileWalletBalance">$0.00 USD</strong><div class="profile-actions"><button class="primary" onclick="go('wallet')">＋ Add Funds</button><button class="secondary" onclick="go('orders')">My Orders</button><button class="secondary" onclick="loadHomeWallet()">↻ Refresh</button></div></div>
+ <div class="info-card"><div class="list-row"><span>📦 Order History</span><button class="link" onclick="go('orders')">Open →</button></div><div class="list-row"><span>💳 Wallet & Deposits</span><button class="link" onclick="go('wallet')">Open →</button></div><div class="list-row"><span>💬 Customer Support</span><button class="link" onclick="go('support')">Open →</button></div></div>
 </section>
 <section class="page" id="support">
  <div class="page-title">Customer Support</div><div class="description">যেকোনো সমস্যা বা সহযোগিতার জন্য যোগাযোগ করুন।</div>
@@ -299,7 +311,7 @@ body.light-mode .smm-select,body.light-mode .smm-mini-select{color:#10251a}
 <div class="product-modal" id="productModal" onclick="if(event.target===this)closeProductModal()"><div class="modal-content"><button class="modal-close" onclick="closeProductModal()">✕ Close</button><div id="modalProductContent"></div></div></div>
 
 <script>
-  const SUPABASE_URL="https://ytqymmayhzgdzqvbmfxy.supabase.co";
+const SUPABASE_URL="https://ytqymmayhzgdzqvbmfxy.supabase.co";
 const SUPABASE_KEY="sb_publishable_spgmTz_EcSkeAU2fO4PWWA_He4z2pQD";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const tg=window.Telegram?.WebApp;
@@ -335,6 +347,10 @@ function showPage(page,scroll=true){
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  if(tg?.BackButton){if(page==="home")tg.BackButton.hide();else tg.BackButton.show();}
  if(page==="orders")loadMyOrders();
+ if(page==="aiTools")loadPlans("AI Tools");
+ if(page==="vpn")loadPlans("VPN");
+ if(page==="creativeTools")loadPlans("Creative Tools");
+ if(page==="profile")loadHomeWallet();
  /* FIX: Social Media page প্রথমবার খুললেই সার্ভিস লোড */
  if(page==="social"&&!socialLoaded){
   socialLoaded=true;
@@ -359,7 +375,7 @@ document.querySelectorAll(".page:not(#home)").forEach(section=>{const b=document
 try{history.replaceState({boostoraPage:"home"},"",location.pathname+location.search);history.pushState({boostoraPage:"home"},"","#home");}catch(_){}
 window.addEventListener("popstate",e=>{if(pageHistory.length>1)pageHistory.pop();const p=e.state?.boostoraPage||pageHistory[pageHistory.length-1]||"home";while(pageHistory.length>1&&pageHistory[pageHistory.length-1]!==p)pageHistory.pop();if(pageHistory[pageHistory.length-1]!==p)pageHistory=[p];showPage(p);});
 if(tg?.BackButton){try{tg.BackButton.onClick(goBack);}catch(_){}tg.BackButton.hide();}
-if(tg?.initDataUnsafe?.user){const u=tg.initDataUnsafe.user,n=u.first_name||"User";document.getElementById("welcome").textContent="Welcome, "+n+" 👋";document.getElementById("profileName").textContent=n;document.getElementById("profileId").textContent=u.id||"Connected";document.getElementById("avatar").textContent=n.charAt(0).toUpperCase();}
+if(tg?.initDataUnsafe?.user){const u=tg.initDataUnsafe.user,n=u.first_name||"User";document.getElementById("welcome").textContent="Welcome, "+n+" 👋";document.getElementById("profileName").textContent=n;document.getElementById("profileId").textContent=u.id||"Connected";document.getElementById("avatar").textContent=n.charAt(0).toUpperCase();document.getElementById("profileAvatar").textContent=n.charAt(0).toUpperCase();}
 
 async function loadProducts(){
  const featured=document.getElementById("featuredProducts"),services=document.getElementById("serviceProducts");
@@ -375,6 +391,8 @@ function buildCategoryFilters(){
  box.querySelectorAll(".filter-btn").forEach(b=>b.addEventListener("click",()=>{selectedCategory=b.dataset.category;box.querySelectorAll(".filter-btn").forEach(x=>x.classList.toggle("active",x===b));renderShop();}));
 }
 function openCategory(category){go("services");selectedCategory=category;document.querySelectorAll("#categoryFilters .filter-btn").forEach(b=>b.classList.toggle("active",b.dataset.category===category));renderShop();}
+function showServiceCategoryHub(){document.getElementById("serviceCategoryHub").classList.remove("hidden");document.getElementById("serviceProductBrowser").classList.add("hidden");}
+function openServiceCategory(category){if(category==="social"){go("social");return;}if(category==="aiTools"||category==="vpn"||category==="creativeTools"){go(category);return;}document.getElementById("serviceCategoryHub").classList.add("hidden");document.getElementById("serviceProductBrowser").classList.remove("hidden");go("services");selectedCategory=category;renderShop();}
 function productCard(p,i){
  const img=p.image_url?'<img class="product-image" src="'+escapeHTML(p.image_url)+'" alt="'+escapeHTML(p.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<div class="product-placeholder">✨</div>';
  return `<article class="product-card">${img}<div class="product-info"><div class="product-category">${escapeHTML(p.category||"Digital Service")}</div><div class="product-name">${escapeHTML(p.name)}</div><div class="product-description">${escapeHTML((p.description||"Premium digital service").slice(0,75))}</div><div class="product-price">৳ ${money(p.price)}</div><div class="product-buttons"><button class="details-button" data-action="details" data-index="${i}">Details</button><button class="order-button" data-action="buy" data-index="${i}">Buy Now</button></div></div></article>`;
@@ -405,10 +423,10 @@ async function callMainEdge(action,extra={}){
  if(!r.ok||d.success===false||d.error)throw new Error(d.error||"Request failed");return d;
 }
 async function loadHomeWallet(){
- const amount=document.getElementById("homeWalletBalance"),state=document.getElementById("homeAccountState");
- if(!telegramReady()){if(state)state.textContent="● Open in Telegram";if(amount)amount.textContent="—";return;}
- try{const d=await callMainEdge("get_wallet");if(amount)amount.textContent=usd(d.balance||0)+" USD";if(state)state.textContent="● Live Wallet";}
- catch(e){if(state)state.textContent="● Wallet unavailable";if(amount)amount.textContent="Unavailable";console.warn("Wallet load:",e.message);}
+ const amount=document.getElementById("homeWalletBalance"),state=document.getElementById("homeAccountState"),nav=document.getElementById("navWalletBalance"),profile=document.getElementById("profileWalletBalance");
+ if(!telegramReady()){if(state)state.textContent="● Open in Telegram";if(amount)amount.textContent="—";if(nav)nav.textContent="—";if(profile)profile.textContent="—";return;}
+ try{const d=await callMainEdge("get_wallet");const value=usd(d.balance||0)+" USD";if(amount)amount.textContent=value;if(nav)nav.textContent=value;if(profile)profile.textContent=value;if(state)state.textContent="● Live Wallet";}
+ catch(e){if(state)state.textContent="● Wallet unavailable";if(amount)amount.textContent="Unavailable";if(nav)nav.textContent="Unavailable";if(profile)profile.textContent="Unavailable";console.warn("Wallet load:",e.message);}
 }
 
 function toggleSmmMenu(forceClose=false){const m=document.getElementById("smmQuickMenu");if(!m)return;if(forceClose)m.classList.add("hidden");else m.classList.toggle("hidden");}
@@ -484,19 +502,14 @@ async function submitSocialOrder(){
  }catch(e){msg.textContent="অর্ডার জমা হয়নি: "+(e.message||String(e));}
  finally{if(btn){btn.disabled=false;btn.textContent="Submit Order →";}}
 }
-async function loadPlans(category){
- const id=category==="AI Tools"?"aiPlanList":"vpnPlanList",box=document.getElementById(id);if(!box||plansLoading[category])return;
- plansLoading[category]=true;box.innerHTML='<div class="loading-box">Loading...</div>';
- try{
-  const {data,error}=await db.from("service_plans").select("id,category,product_name,duration,price,description,image_url,created_at").eq("is_active",true).eq("category",category).order("created_at",{ascending:false});
-  if(error)throw error;
-  if(!data?.length){box.innerHTML='<div class="empty-products">এখনো কোনো প্ল্যান যোগ করা হয়নি। Admin Panel থেকে ৩/৭/১৫/৩০ দিন, ১ বছর ও Lifetime প্ল্যান যোগ করো।</div>';return;}
-  box.innerHTML=data.map(p=>`<article class="service">${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.product_name)}" loading="lazy" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}<div class="muted">${escapeHTML(p.category)}</div><h3>${escapeHTML(p.product_name)}</h3><p>${escapeHTML(p.description||"")}</p><div class="muted">Duration: ${escapeHTML(p.duration)}</div><div class="price">৳ ${money(p.price)}</div><button class="buy" data-plan-id="${Number(p.id)}">Order This Plan</button></article>`).join("");
-  box.querySelectorAll("[data-plan-id]").forEach(b=>b.addEventListener("click",()=>submitPlanOrder(Number(b.dataset.planId))));
- }catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}
- finally{plansLoading[category]=false;}
-}
+const PLAN_DURATIONS=["3 days","7 days","15 days","30 days / 1 month","1 year","Lifetime"];
+const planCache={};const planDurationChoice={"AI Tools":"All","VPN":"All","Creative Tools":"All"};
+function durationLabel(v){return ({"3 days":"৩ দিন","7 days":"৭ দিন","15 days":"১৫ দিন","30 days / 1 month":"৩০ দিন","1 year":"১ বছর","Lifetime":"Lifetime"})[v]||v;}
+function renderPlanDurationFilters(category,rows){const id=category==="AI Tools"?"aiDurationFilters":category==="VPN"?"vpnDurationFilters":"creativeDurationFilters",box=document.getElementById(id);if(!box)return;const available=PLAN_DURATIONS;box.innerHTML=["All",...available].map(d=>`<button class="duration-filter ${planDurationChoice[category]===d?"active":""}" data-duration="${escapeHTML(d)}">${d==="All"?"সব মেয়াদ":durationLabel(d)}</button>`).join("");box.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{planDurationChoice[category]=b.dataset.duration;renderPlanDurationFilters(category,rows);renderPlanCards(category,rows);}));}
+function renderPlanCards(category,rows){const id=category==="AI Tools"?"aiPlanList":category==="VPN"?"vpnPlanList":"creativePlanList",box=document.getElementById(id);if(!box)return;const choice=planDurationChoice[category]||"All",filtered=choice==="All"?rows:rows.filter(p=>String(p.duration).toLowerCase()===choice.toLowerCase());if(!filtered.length){box.innerHTML='<div class="empty-products">এই মেয়াদের কোনো Active Package এখন পাওয়া যাচ্ছে না।</div>';return;}box.innerHTML=filtered.map(p=>`<article class="service">${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.product_name)}" loading="lazy" style="width:100%;max-height:170px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}<div class="muted">${escapeHTML(p.category)} · ${escapeHTML(durationLabel(p.duration))}</div><h3>${escapeHTML(p.product_name)}</h3><p>${escapeHTML(p.description||"")}</p><div class="price">৳ ${money(p.price)}</div><button class="buy" data-plan-id="${escapeHTML(p.id)}">Order This Plan</button></article>`).join("");box.querySelectorAll("[data-plan-id]").forEach(b=>b.addEventListener("click",()=>submitPlanOrder(b.dataset.planId)));}
+async function loadPlans(category){const id=category==="AI Tools"?"aiPlanList":category==="VPN"?"vpnPlanList":"creativePlanList",box=document.getElementById(id);if(!box||plansLoading[category])return;plansLoading[category]=true;box.innerHTML='<div class="loading-box">Loading...</div>';try{const {data,error}=await db.from("service_plans").select("id,category,product_name,duration,price,description,image_url,created_at").eq("is_active",true).eq("category",category).order("created_at",{ascending:false});if(error)throw error;planCache[category]=data||[];if(!data?.length){box.innerHTML='<div class="empty-products">এখনো কোনো Active Package পাওয়া যায়নি।</div>';const fid=category==="AI Tools"?"aiDurationFilters":category==="VPN"?"vpnDurationFilters":"creativeDurationFilters";document.getElementById(fid).innerHTML="";return;}planDurationChoice[category]="All";renderPlanDurationFilters(category,data);renderPlanCards(category,data);}catch(e){box.innerHTML='<div class="empty-products">'+escapeHTML(e.message)+'</div>';}finally{plansLoading[category]=false;}}
 async function submitPlanOrder(planId){try{const d=await callMainEdge("create_plan_order",{plan_id:String(planId)});alert("অর্ডার রিকোয়েস্ট জমা হয়েছে। Admin যাচাই করে Processing শুরু করবেন। Order ID: "+(d.order?.id??"Submitted"));loadMyOrders(true).catch(()=>{});}catch(e){alert(e.message);}}
+
 function formatOrderDate(v){try{return new Date(v).toLocaleString("en-BD",{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}catch(_){return String(v||"");}}
 function statusLabel(s){const labels={pending:"Pending",processing:"Processing",in_progress:"In Progress",paid:"Paid",completed:"Completed",partial:"Partial",canceled:"Canceled",cancelled:"Canceled"};return labels[String(s||"pending").toLowerCase()]||String(s||"Pending");}
 async function loadMyOrders(force=false){
@@ -557,6 +570,7 @@ async function loadShopSettings(){
   "Social Media": "সোশ্যাল মিডিয়া",
   "SMM services": "এসএমএম সার্ভিস",
   "More Services": "আরও সার্ভিস",
+  "Creative Tools": "ক্রিয়েটিভ টুলস",
   "Explore our shop": "আমাদের শপ দেখুন",
   "Featured Services": "বিশেষ সার্ভিস",
   "See all →": "সব দেখুন →",
@@ -712,4 +726,4 @@ loadShopSettings();
 loadHomeWallet();
 </script>
 </body>
-   </html>
+</html>
